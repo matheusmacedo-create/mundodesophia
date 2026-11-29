@@ -1,0 +1,174 @@
+/* =====================================================================
+   OFERTAS DA PÁGINA — edite só este arquivo para mudar preços, planos,
+   textos e links. O layout (index.html) se ajusta sozinho.
+
+   • Textos podem ser uma frase só (vale para todos os idiomas)
+     ou { pt: "...", en: "...", es: "..." }.
+   • Preços em reais, com ponto: 29.90
+   • Economia, preço por dia/mês e "pelo preço de X meses" são
+     calculados automaticamente a partir do primeiro plano com "dias".
+
+   FOTOS — salve em public/laranjinha/img/ com os nomes usados abaixo.
+   Enquanto um arquivo não existir, a página mostra um degradê no lugar.
+   Prévias bloqueadas aparecem desfocadas, mas o arquivo original fica
+   público (o desfoque é só visual) e este repositório é público no
+   GitHub: use apenas prévias sem nudez.
+   ===================================================================== */
+
+window.OFERTAS = {
+  marca: "Mundo de Sophya",
+
+  perfil: {
+    nome: "Sophya",
+    usuario: "@mundodesophya",
+    bio: {
+      pt: "Oi, amor 💋 Aqui eu mostro o que não posto em nenhum outro lugar: fotos e vídeos inéditos toda semana e um chat só nosso.",
+      en: "Hi, love 💋 This is where I share what I don't post anywhere else: new photos and videos every week and a chat just for us.",
+      es: "Hola, amor 💋 Aquí muestro lo que no publico en ningún otro lugar: fotos y videos inéditos cada semana y un chat solo nuestro."
+    },
+    avatar: "img/avatar.jpg", // quadrada
+    capa: "img/capa.jpg",     // horizontal
+    // Números do perfil — coloque os reais (0 esconde o item).
+    fotos: 480,
+    videos: 95,
+    frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
+  },
+
+  // Para onde vai o botão de assinar. {plano} vira o id do plano (mensal, trimestral, vitalicio).
+  // Para usar um link de pagamento diferente por plano, preencha "link" dentro do plano.
+  checkout: "https://t.me/mundodesophya_bot?start={plano}",
+
+  // O que TODO plano inclui.
+  inclui: [
+    { pt: "Todo o feed liberado: fotos e vídeos inéditos", en: "The whole feed unlocked: never-seen photos and videos", es: "Todo el feed desbloqueado: fotos y videos inéditos" },
+    { pt: "Conteúdo novo toda semana", en: "New content every week", es: "Contenido nuevo cada semana" },
+    { pt: "Chat direto comigo", en: "Direct chat with me", es: "Chat directo conmigo" }
+  ],
+
+  // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
+  // dias: null = vitalício (pagamento único, acesso para sempre).
+  planos: [
+    {
+      id: "mensal",
+      nome: { pt: "Mensal", en: "Monthly", es: "Mensual" },
+      dias: 30,
+      preco: 29.90
+      // link: "https://..."  (opcional: link de pagamento só deste plano)
+    },
+    {
+      id: "trimestral",
+      nome: { pt: "Trimestral", en: "3 months", es: "Trimestral" },
+      dias: 90,
+      preco: 59.90,
+      destaque: true,
+      selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
+      bonus: [
+        { pt: "Bônus: pack de boas-vindas com fotos inéditas", en: "Bonus: welcome pack with unseen photos", es: "Bono: pack de bienvenida con fotos inéditas" }
+      ]
+    },
+    {
+      id: "vitalicio",
+      nome: { pt: "Vitalício", en: "Lifetime", es: "Vitalicio" },
+      dias: null,
+      preco: 119.90,
+      bonus: [
+        { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
+        { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
+        { pt: "10% off em conteúdos personalizados", en: "10% off custom content", es: "10% de descuento en contenido personalizado" }
+      ]
+    }
+  ],
+
+  // Promoção com data para acabar (mostra contagem regressiva real e some sozinha
+  // quando a data passa). Deixe null para não mostrar. Exemplo:
+  // promocao: {
+  //   texto: { pt: "Natal: bônus em dobro em todos os planos", en: "Christmas: double bonus on every plan", es: "Navidad: bono doble en todos los planes" },
+  //   ate: "2026-12-25T23:59:00-03:00"
+  // },
+  promocao: null,
+
+  // Prévias do feed (aparecem em grade de 3 colunas).
+  // gratis: true = aparece nítida e abre ao tocar; as outras ficam bloqueadas.
+  // Para vídeo grátis, acrescente video: "img/arquivo.mp4".
+  previa: [
+    { tipo: "foto",  img: "img/previa-1.jpg", gratis: true },
+    { tipo: "video", img: "img/previa-2.jpg", duracao: "04:12" },
+    { tipo: "foto",  img: "img/previa-3.jpg" },
+    { tipo: "foto",  img: "img/previa-4.jpg" },
+    { tipo: "video", img: "img/previa-5.jpg", duracao: "02:47" },
+    { tipo: "foto",  img: "img/previa-6.jpg", gratis: true },
+    { tipo: "foto",  img: "img/previa-7.jpg" },
+    { tipo: "video", img: "img/previa-8.jpg", duracao: "06:05" },
+    { tipo: "foto",  img: "img/previa-9.jpg" }
+  ],
+
+  // Ofertas extras abaixo do feed. Deixe [] para esconder.
+  extras: [
+    {
+      titulo: { pt: "Quer algo só seu?", en: "Want something just for you?", es: "¿Quieres algo solo para ti?" },
+      texto: {
+        pt: "Fotos e vídeos personalizados, do jeitinho que você pedir. Me conta sua ideia no chat.",
+        en: "Custom photos and videos, exactly the way you ask. Tell me your idea in the chat.",
+        es: "Fotos y videos personalizados, como tú los pidas. Cuéntame tu idea en el chat."
+      },
+      botao: { pt: "Pedir meu personalizado", en: "Request a custom", es: "Pedir mi personalizado" },
+      link: "https://t.me/mundodesophya_bot?start=personalizado"
+    }
+  ],
+
+  perguntas: [
+    {
+      p: { pt: "Como eu recebo o acesso?", en: "How do I get access?", es: "¿Cómo recibo el acceso?" },
+      r: {
+        pt: "Escolha o plano e pague com PIX. Assim que o pagamento é confirmado (normalmente em segundos), você recebe o seu link de acesso.",
+        en: "Pick a plan and pay with PIX. As soon as the payment is confirmed (usually within seconds), you get your access link.",
+        es: "Elige el plan y paga con PIX. En cuanto se confirma el pago (normalmente en segundos), recibes tu enlace de acceso."
+      }
+    },
+    {
+      p: { pt: "Vai ter cobrança automática?", en: "Will I be charged automatically?", es: "¿Habrá cobros automáticos?" },
+      r: {
+        pt: "Não. O PIX é um pagamento único: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
+        en: "No. PIX is a one-time payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
+        es: "No. PIX es un pago único: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+      }
+    },
+    {
+      p: { pt: "Qual plano vale mais a pena?", en: "Which plan is the best deal?", es: "¿Qué plan conviene más?" },
+      r: {
+        pt: "O Trimestral é o mais escolhido: sai bem mais barato por mês e ainda vem com bônus. Se você não quer se preocupar com renovação, o Vitalício é pagamento único e acesso para sempre.",
+        en: "3 months is the most popular: it costs much less per month and comes with a bonus. If you don't want to think about renewing, Lifetime is a one-time payment with access forever.",
+        es: "El Trimestral es el más elegido: sale mucho más barato por mes y además trae un bono. Si no quieres preocuparte por renovar, el Vitalicio es pago único y acceso para siempre."
+      }
+    },
+    {
+      p: { pt: "É discreto?", en: "Is it discreet?", es: "¿Es discreto?" },
+      r: {
+        pt: "Sim. Seus dados são usados só para liberar o seu acesso.",
+        en: "Yes. Your details are only used to unlock your access.",
+        es: "Sí. Tus datos solo se usan para liberar tu acceso."
+      }
+    },
+    {
+      p: { pt: "Posso pedir conteúdo personalizado?", en: "Can I request custom content?", es: "¿Puedo pedir contenido personalizado?" },
+      r: {
+        pt: "Pode! Me chama no chat e conta sua ideia. Quem tem o Vitalício ganha 10% de desconto.",
+        en: "Yes! Message me in the chat and tell me your idea. Lifetime members get 10% off.",
+        es: "¡Sí! Escríbeme en el chat y cuéntame tu idea. Quien tiene el Vitalicio tiene 10% de descuento."
+      }
+    },
+    {
+      p: { pt: "E se der algum problema?", en: "What if something goes wrong?", es: "¿Y si hay algún problema?" },
+      r: {
+        pt: "Fala com o suporte no Telegram que a gente resolve rapidinho.",
+        en: "Message support on Telegram and we'll sort it out quickly.",
+        es: "Escribe al soporte en Telegram y lo resolvemos rapidito."
+      }
+    }
+  ],
+
+  links: {
+    bio: "https://bio.mundodesophya.com/",
+    sair: "https://www.google.com"
+  }
+};

@@ -2,22 +2,860 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Meu Laranjinha — em breve</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="rating" content="adult">
+<title>Sophya · Mundo de Sophya</title>
+<meta name="description" content="Conteúdo exclusivo da Sophya. Somente para maiores de 18 anos.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Sophya · Mundo de Sophya">
+<meta property="og:description" content="Conteúdo exclusivo. Somente para maiores de 18 anos.">
+<meta name="theme-color" content="#0f0a10">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237a1747'/%3E%3Cstop offset='1' stop-color='%23ff4f8b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("ms18")==="1")document.documentElement.className+=" ok18"}catch(e){}</script>
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff7ef;color:#3a2413;text-align:center;padding:24px}
-  .o{font-size:56px}
-  h1{font-size:24px;margin:12px 0 6px}
-  p{margin:0;color:#7a5a41}
-  a{color:#c8560a}
+  :root{
+    --bg:#0f0a10; --panel:#1a1119; --panel2:#24161f; --line:#3a2433; --line2:#56344b;
+    --ink:#f6eef3; --soft:#e8dbe3; --mut:#b9a3b1; --mut2:#8e7686;
+    --rose:#ff4f8b; --rose2:#ff7aa8; --rose3:#e0336f; --wine:#7a1747; --gold:#ffc66b; --green:#3ddc84;
+    --col:600px;
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);
+    font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(900px 520px at 50% -160px,rgba(122,23,71,.42),transparent 70%) no-repeat,var(--bg);
+  }
+  body.noscroll{overflow:hidden}
+  a{color:var(--rose2)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  img{display:block;max-width:100%}
+  .ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  :focus-visible{outline:2px solid var(--rose2);outline-offset:3px}
+
+  /* ---------- botões ---------- */
+  .btn{
+    position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:54px;padding:14px 18px;border:0;border-radius:14px;
+    background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;
+    font-weight:800;font-size:16px;line-height:1.2;text-align:center;text-decoration:none;
+    box-shadow:0 14px 30px -12px rgba(255,79,139,.75),inset 0 1px 0 rgba(255,255,255,.22);
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:scale(.985)}
+  .btn::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.26) 50%,transparent 65%);
+    transform:translateX(-120%);animation:shine 4s ease-in-out infinite;
+  }
+  @keyframes shine{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  .btn .ic{font-size:18px}
+  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:600;font-size:14px;min-height:44px;box-shadow:none}
+  .btn.soft{background:rgba(255,79,139,.12);border:1px solid rgba(255,79,139,.42);color:var(--rose2);font-size:14px;font-weight:700;min-height:42px;padding:10px 16px;box-shadow:none}
+  .btn.ghost::after,.btn.soft::after{display:none}
+
+  /* ---------- portão 18+ ---------- */
+  .gate{
+    position:fixed;inset:0;z-index:100;overflow:auto;display:grid;place-items:center;padding:24px 16px;
+    background:
+      radial-gradient(circle at 30% 18%,rgba(122,23,71,.45),transparent 60%),
+      radial-gradient(circle at 80% 85%,rgba(255,79,139,.2),transparent 50%),
+      var(--bg);
+  }
+  .ok18 .gate{display:none}
+  .gate-card{
+    width:100%;max-width:400px;padding:30px 24px 22px;text-align:center;
+    background:rgba(26,17,25,.94);border:1px solid var(--line);border-radius:24px;
+    box-shadow:0 30px 80px -30px rgba(255,79,139,.4);
+  }
+  .gate-card .ava{margin:0 auto}
+  .eighteen{display:inline-block;margin:16px 0 2px;padding:1px 10px;border:2px solid var(--rose);border-radius:10px;color:var(--rose);font-weight:800;font-size:14px;letter-spacing:.5px}
+  .gate h1{font-family:var(--serif);font-size:28px;line-height:1.2;margin:6px 0 8px}
+  .gate p{margin:0;color:var(--mut)}
+  .gate .btn{margin-top:22px}
+  .gate .btn.ghost{margin-top:10px}
+  .gate small{display:block;margin:14px 0 10px;color:var(--mut2);font-size:12px}
+  .langs{display:flex;justify-content:center;gap:2px}
+  .langs button{background:none;border:0;color:var(--mut);font-size:12.5px;font-weight:700;letter-spacing:.4px;padding:6px 9px;border-radius:8px}
+  .langs button[aria-pressed="true"]{color:var(--ink);background:var(--panel2)}
+  .nojs{padding:40px 20px;text-align:center;color:var(--mut)}
+
+  /* ---------- topo ---------- */
+  .top{position:sticky;top:0;z-index:40;background:rgba(15,10,16,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top-in{max-width:var(--col);height:56px;margin:0 auto;padding:0 10px 0 16px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.2px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--rose)}
+
+  /* ---------- capa e perfil ---------- */
+  .col{max-width:var(--col);margin:0 auto}
+  .pad{padding:0 16px}
+  .cover{
+    position:relative;height:200px;overflow:hidden;
+    background:
+      radial-gradient(55% 90% at 88% 0%,rgba(255,198,107,.3),transparent 60%),
+      radial-gradient(70% 110% at 8% 100%,rgba(255,79,139,.55),transparent 60%),
+      linear-gradient(135deg,#3d0d27,#7a1747 55%,#ff4f8b);
+  }
+  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--bg))}
+  @media (min-width:600px){.cover{height:250px;border-radius:0 0 22px 22px}}
+  .profile{position:relative;z-index:2;margin-top:-60px}
+  .ava{
+    position:relative;width:112px;height:112px;border-radius:50%;overflow:hidden;flex:none;
+    display:grid;place-items:center;border:4px solid var(--bg);
+    background:linear-gradient(140deg,var(--wine),var(--rose));
+    box-shadow:0 0 0 2px var(--rose),0 14px 30px -10px rgba(255,79,139,.55);
+    font:700 44px/1 var(--serif);color:#fff;
+  }
+  .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ava.sm{width:76px;height:76px;font-size:30px;margin:0 auto}
+  .gate-card .ava{width:96px;height:96px;font-size:38px}
+  .name{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+  .verified{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--rose);color:#fff;font-size:13px;flex:none}
+  .verified .ic{stroke-width:3}
+  .handle{margin-top:2px;color:var(--mut);font-size:14px}
+  .bio{margin:12px 0 0;color:var(--soft);max-width:540px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+  .stats li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--mut);font-size:13px}
+  .stats b{color:var(--ink);font-weight:700}
+  .stats .ic{color:var(--rose2);font-size:15px}
+
+  /* ---------- planos ---------- */
+  .plans{
+    margin-top:22px;padding:22px 16px 18px;border-radius:22px;border:1px solid transparent;
+    background:
+      linear-gradient(var(--panel),var(--panel)) padding-box,
+      linear-gradient(150deg,rgba(255,79,139,.75),var(--line) 35%,var(--line) 65%,rgba(255,198,107,.45)) border-box;
+    box-shadow:0 30px 60px -40px rgba(255,79,139,.5);
+  }
+  .plans h2,.sec h2,.final h2{font-family:var(--serif);font-weight:700;line-height:1.2;margin:0}
+  .plans h2{font-size:25px}
+  .plans .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+  .promo{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,198,107,.38);background:linear-gradient(135deg,rgba(255,198,107,.15),rgba(255,79,139,.12));color:#ffe9c4;font-size:13.5px}
+  .promo .ic{color:var(--gold);font-size:16px}
+  .promo .cd{margin-left:auto;white-space:nowrap;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .incl-t{margin:18px 0 8px;color:var(--mut2);font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+  .incl{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .incl li{display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:14px}
+  .incl .ic{color:var(--rose);margin-top:3px;font-size:14px}
+  .plan-list{display:grid;gap:12px;margin-top:20px}
+  .plan{
+    position:relative;display:block;padding:14px;cursor:pointer;
+    border:1.5px solid var(--line);border-radius:16px;background:var(--panel2);
+    transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  }
+  .plan:hover{border-color:var(--line2)}
+  .plan.on{
+    border-color:var(--rose);
+    background:linear-gradient(180deg,rgba(255,79,139,.11),rgba(255,79,139,.03)),var(--panel2);
+    box-shadow:0 12px 30px -14px rgba(255,79,139,.55);
+  }
+  .plan:has(input:focus-visible){outline:2px solid var(--rose2);outline-offset:3px}
+  .plan.best{margin-top:6px}
+  .plan .tag{
+    position:absolute;top:-11px;left:14px;padding:3px 10px;border-radius:99px;
+    background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;
+    font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+    box-shadow:0 6px 14px -6px rgba(255,79,139,.9);
+  }
+  .prow{display:flex;align-items:center;gap:12px}
+  .radio{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line2);transition:.15s ease}
+  .plan.on .radio{border-color:var(--rose);background:var(--rose);box-shadow:inset 0 0 0 3.5px var(--panel2)}
+  .pmain{flex:1;min-width:0}
+  .pname{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-weight:700;font-size:16px}
+  .save{padding:1px 7px;border-radius:99px;border:1px solid rgba(255,198,107,.38);background:rgba(255,198,107,.13);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.3px}
+  .pdur{display:block;margin-top:1px;color:var(--mut);font-size:13px}
+  .pprice{flex:none;text-align:right}
+  .strike{display:block;color:var(--mut2);font-size:12px;text-decoration:line-through}
+  .price{display:block;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+  .per{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
+  .bonus{display:grid;gap:6px;margin:12px 0 0;padding:12px 0 0 34px;list-style:none;border-top:1px dashed var(--line)}
+  .bonus li{position:relative;color:var(--soft);font-size:13px}
+  .bonus .ic{position:absolute;left:-22px;top:2px;color:var(--gold);font-size:14px}
+  .plan.mini{padding:12px 14px}
+  .cta{margin-top:18px}
+  .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;color:var(--mut);font-size:12.5px}
+  .trust li{display:inline-flex;align-items:center;gap:6px}
+  .trust .ic{color:var(--green);font-size:14px}
+
+  /* ---------- prévia do feed ---------- */
+  .sec{margin-top:36px}
+  .sec h2{font-size:23px}
+  .sec .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+  .tabs{display:flex;gap:4px;margin:14px 0 10px;border-bottom:1px solid var(--line)}
+  .tabs button{display:inline-flex;align-items:center;gap:6px;margin-bottom:-1px;padding:10px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font-weight:600;font-size:14px}
+  .tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--rose)}
+  .tabs small{color:var(--mut2);font-weight:500;font-size:12.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .tile{position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel2);text-align:left}
+  .tile::before{content:"";position:absolute;inset:0;z-index:-1}
+  .g1::before{background:radial-gradient(60% 45% at 32% 30%,rgba(255,122,168,.65),transparent 70%),radial-gradient(55% 60% at 75% 82%,#7a1747,transparent 70%),linear-gradient(160deg,#3d0d27,#1a1119)}
+  .g2::before{background:radial-gradient(50% 42% at 70% 24%,rgba(255,198,107,.42),transparent 70%),radial-gradient(60% 60% at 25% 76%,rgba(255,79,139,.6),transparent 70%),linear-gradient(200deg,#2a0f1f,#140b12)}
+  .g3::before{background:radial-gradient(70% 50% at 50% 36%,rgba(224,51,111,.62),transparent 70%),radial-gradient(40% 40% at 80% 86%,rgba(255,198,107,.28),transparent 70%),linear-gradient(140deg,#24161f,#3d0d27)}
+  .g4::before{background:radial-gradient(50% 60% at 22% 30%,rgba(255,79,139,.55),transparent 70%),radial-gradient(60% 50% at 80% 72%,rgba(176,48,111,.8),transparent 70%),linear-gradient(180deg,#1a1119,#2d1020)}
+  .g5::before{background:radial-gradient(65% 55% at 60% 62%,rgba(255,122,168,.48),transparent 70%),radial-gradient(35% 35% at 25% 20%,rgba(255,198,107,.36),transparent 70%),linear-gradient(120deg,#3d0d27,#160d15)}
+  .g6::before{background:radial-gradient(60% 50% at 40% 72%,#7a1747,transparent 70%),radial-gradient(50% 50% at 70% 25%,rgba(255,79,139,.6),transparent 70%),linear-gradient(220deg,#24161f,#0f0a10)}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+  .tile.is-locked img{filter:blur(16px) saturate(1.15);transform:scale(1.18)}
+  .tile:hover img{transform:scale(1.05)}
+  .tile.is-locked:hover img{transform:scale(1.24)}
+  .tile .lock{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;color:#fff;font-size:12px;font-weight:700;background:linear-gradient(180deg,rgba(15,10,16,0),rgba(15,10,16,.42))}
+  .tile .lock i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(15,10,16,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px}
+  @media (max-width:520px){.tile .lock span{display:none}.tile .lock i{width:38px;height:38px;font-size:16px}}
+  .tile .kind{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(15,10,16,.55);color:#fff;font-size:12px}
+  .tile .dur{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:99px;background:rgba(15,10,16,.62);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tile .free{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;background:var(--green);color:#06210f;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .tile.is-free:not(.has-img) .free,.tile.is-free.has-img .lock{display:none}
+  .more{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .more-t{color:var(--mut);font-size:14px;line-height:1.35}
+  .more-t b{display:block;color:var(--ink);font-size:18px}
+  .more .btn{width:auto;flex:none}
+
+  /* ---------- extras ---------- */
+  .extra{display:flex;align-items:flex-start;gap:14px;margin-top:28px;padding:16px;border:1px dashed rgba(255,79,139,.6);border-radius:18px;background:linear-gradient(135deg,rgba(122,23,71,.28),rgba(26,17,25,.6))}
+  .extra .eic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:rgba(255,79,139,.15);color:var(--rose2);font-size:22px}
+  .extra h3{margin:0;font-size:16px}
+  .extra p{margin:4px 0 12px;color:var(--mut);font-size:14px}
+  .extra .btn{display:inline-flex;width:auto}
+
+  /* ---------- perguntas ---------- */
+  .faq{display:grid;gap:8px;margin-top:14px}
+  .faq details{padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .ic{color:var(--rose2);font-size:18px;transition:transform .2s ease}
+  .faq details[open] summary .ic{transform:rotate(45deg)}
+  .faq p{margin:0 0 14px;color:var(--mut);font-size:14px}
+
+  /* ---------- chamada final e rodapé ---------- */
+  .final{margin-top:36px;padding:28px 18px 22px;text-align:center;border:1px solid var(--line);border-radius:22px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,79,139,.22),transparent 60%),var(--panel)}
+  .final h2{font-size:25px;margin-top:14px}
+  .final p{margin:4px 0 18px;color:var(--mut)}
+  footer{padding:30px 16px calc(112px + env(safe-area-inset-bottom));text-align:center;color:var(--mut2);font-size:12px}
+  footer p{margin:4px 0}
+  footer a{color:var(--mut)}
+
+  /* ---------- barra fixa ---------- */
+  .sticky{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(15,10,16,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    transform:translateY(110%);transition:transform .25s ease;
+  }
+  .sticky.on{transform:none}
+  .sticky-in{max-width:var(--col);margin:0 auto;display:flex;align-items:center;gap:14px}
+  .sticky .sel{flex:none;padding:0;border:0;background:none;text-align:left;line-height:1.2}
+  .sticky .sel b{display:block;font-size:15px}
+  .sticky .sel small{color:var(--mut);font-size:12.5px}
+  .sticky .btn{flex:1;min-height:48px;font-size:15px}
+
+  /* ---------- janela de assinatura e visualizador ---------- */
+  .sheet-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .sheet{width:100%;max-width:var(--col);max-height:92vh;overflow:auto;padding:10px 16px calc(16px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:var(--panel);animation:up .25s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  @media (min-width:600px){.sheet-bg{align-items:center;padding:16px}.sheet{border-bottom:1px solid var(--line);border-radius:24px}}
+  .grab{width:42px;height:4px;margin:0 auto 16px;border-radius:9px;background:var(--line2)}
+  .sheet .lk{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;background:rgba(255,79,139,.14);color:var(--rose2);font-size:24px}
+  .sheet h3{margin:12px 0 2px;text-align:center;font-family:var(--serif);font-size:23px}
+  .sheet > p{margin:0 0 4px;text-align:center;color:var(--mut);font-size:14px}
+  .sheet .plan-list{margin-top:16px;gap:10px}
+  .sheet .plan.best{margin-top:0}
+  .later{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:var(--mut);font-size:14px}
+  .viewer{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.93)}
+  .vbox img,.vbox video{max-width:100%;max-height:84vh;margin:auto;border-radius:14px;background:#000}
+  .viewer .x{position:fixed;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="o" aria-hidden="true">🍊</div>
-  <h1>Em breve</h1>
-  <p>Estamos preparando esta página. <a href="https://bio.mundodesophya.com/">Voltar para a bio</a></p>
-</main>
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"></div>
+<div id="app" hidden></div>
+<noscript><p class="nojs">Ative o JavaScript para ver esta página. · Enable JavaScript to view this page.</p></noscript>
+
+<!-- Preços, planos, textos e links ficam em ofertas.js -->
+<script src="ofertas.js"></script>
+<script>
+(() => {
+  "use strict";
+  const C = window.OFERTAS;
+  const doc = document, ROOT = doc.documentElement;
+  const gate = doc.getElementById("gate"), app = doc.getElementById("app");
+  const $ = (s, r) => (r || doc).querySelector(s);
+  const $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  if (!C) {
+    gate.innerHTML = '<div class="gate-card"><p>Não foi possível carregar a página. Tente de novo em instantes.</p></div>';
+    return;
+  }
+
+  /* ---------- textos fixos da interface ---------- */
+  const HTML_LANG = { pt: "pt-BR", en: "en", es: "es" };
+  const UI = {
+    pt: {
+      lang: "Idioma",
+      gateTitle: "Conteúdo adulto",
+      gateText: "Esta página tem conteúdo sensual e explícito, só para maiores de 18 anos.",
+      gateEnter: "Tenho 18 anos ou mais — entrar",
+      gateLeave: "Sair",
+      gateNote: "Ao entrar, você confirma que é maior de idade.",
+      verified: "Perfil verificado",
+      photos: "fotos", videos: "vídeos",
+      plansTitle: "Escolha seu acesso",
+      plansSub: "Quanto mais tempo, menos você paga por mês.",
+      included: "Todo plano inclui",
+      plansAria: "Planos",
+      days: n => `${n} dias de acesso`,
+      forever: m => m ? `Para sempre · preço de ${m} meses` : "Acesso para sempre",
+      perDay: v => `${v}/dia`,
+      perMonth: v => `${v}/mês`,
+      oneTime: "pagamento único",
+      cta: (n, v) => `Quero o ${n} · ${v}`,
+      trust: ["Pagamento seguro via PIX", "Acesso liberado na hora", "Sem renovação automática"],
+      endsIn: "termina em",
+      feedTitle: "Uma prévia do que te espera",
+      feedSub: "Assinantes veem tudo, sem desfoque.",
+      all: "Tudo", photosTab: "Fotos", videosTab: "Vídeos",
+      locked: "Assine para ver", lockedAria: "Conteúdo exclusivo para assinantes",
+      free: "Grátis", freeAria: "Prévia grátis",
+      moreTxt: "fotos e vídeos te esperando",
+      moreCta: "Ver planos",
+      faqTitle: "Perguntas frequentes",
+      finalTitle: "Tô te esperando lá dentro 😘",
+      finalSub: "Escolha seu plano e libere tudo agora.",
+      sticky: "Liberar acesso",
+      stickyAria: "Ver todos os planos",
+      sheetTitle: "Conteúdo exclusivo",
+      sheetText: n => `Assine para ver esse e mais ${n} fotos e vídeos.`,
+      sheetLater: "Agora não",
+      close: "Fechar",
+      bio: "Voltar para a bio",
+      adults: "Conteúdo para maiores de 18 anos."
+    },
+    en: {
+      lang: "Language",
+      gateTitle: "Adult content",
+      gateText: "This page contains sensual and explicit content, for adults 18+ only.",
+      gateEnter: "I'm 18 or older — enter",
+      gateLeave: "Leave",
+      gateNote: "By entering, you confirm you are of legal age.",
+      verified: "Verified profile",
+      photos: "photos", videos: "videos",
+      plansTitle: "Choose your access",
+      plansSub: "The longer the plan, the less you pay per month.",
+      included: "Every plan includes",
+      plansAria: "Plans",
+      days: n => `${n} days of access`,
+      forever: m => m ? `Forever · the price of ${m} months` : "Lifetime access",
+      perDay: v => `${v}/day`,
+      perMonth: v => `${v}/mo`,
+      oneTime: "one-time payment",
+      cta: (n, v) => `Get ${n} · ${v}`,
+      trust: ["Secure payment via PIX", "Instant access", "No auto-renewal"],
+      endsIn: "ends in",
+      feedTitle: "A peek at what's waiting for you",
+      feedSub: "Subscribers see everything, no blur.",
+      all: "All", photosTab: "Photos", videosTab: "Videos",
+      locked: "Subscribe to see", lockedAria: "Subscriber-only content",
+      free: "Free", freeAria: "Free preview",
+      moreTxt: "photos and videos waiting for you",
+      moreCta: "See plans",
+      faqTitle: "FAQ",
+      finalTitle: "I'm waiting for you inside 😘",
+      finalSub: "Pick your plan and unlock everything now.",
+      sticky: "Unlock access",
+      stickyAria: "See all plans",
+      sheetTitle: "Exclusive content",
+      sheetText: n => `Subscribe to see this and ${n} more photos and videos.`,
+      sheetLater: "Not now",
+      close: "Close",
+      bio: "Back to bio",
+      adults: "Content for adults 18+ only."
+    },
+    es: {
+      lang: "Idioma",
+      gateTitle: "Contenido para adultos",
+      gateText: "Esta página tiene contenido sensual y explícito, solo para mayores de 18 años.",
+      gateEnter: "Tengo 18 años o más — entrar",
+      gateLeave: "Salir",
+      gateNote: "Al entrar, confirmas que eres mayor de edad.",
+      verified: "Perfil verificado",
+      photos: "fotos", videos: "videos",
+      plansTitle: "Elige tu acceso",
+      plansSub: "Cuanto más tiempo, menos pagas por mes.",
+      included: "Todos los planes incluyen",
+      plansAria: "Planes",
+      days: n => `${n} días de acceso`,
+      forever: m => m ? `Para siempre · precio de ${m} meses` : "Acceso de por vida",
+      perDay: v => `${v}/día`,
+      perMonth: v => `${v}/mes`,
+      oneTime: "pago único",
+      cta: (n, v) => `Quiero el ${n} · ${v}`,
+      trust: ["Pago seguro con PIX", "Acceso inmediato", "Sin renovación automática"],
+      endsIn: "termina en",
+      feedTitle: "Un adelanto de lo que te espera",
+      feedSub: "Los suscriptores ven todo, sin desenfoque.",
+      all: "Todo", photosTab: "Fotos", videosTab: "Videos",
+      locked: "Suscríbete para ver", lockedAria: "Contenido exclusivo para suscriptores",
+      free: "Gratis", freeAria: "Adelanto gratis",
+      moreTxt: "fotos y videos te esperan",
+      moreCta: "Ver planes",
+      faqTitle: "Preguntas frecuentes",
+      finalTitle: "Te espero adentro 😘",
+      finalSub: "Elige tu plan y desbloquea todo ahora.",
+      sticky: "Desbloquear acceso",
+      stickyAria: "Ver todos los planes",
+      sheetTitle: "Contenido exclusivo",
+      sheetText: n => `Suscríbete para ver esto y ${n} fotos y videos más.`,
+      sheetLater: "Ahora no",
+      close: "Cerrar",
+      bio: "Volver a la bio",
+      adults: "Contenido solo para mayores de 18 años."
+    }
+  };
+
+  /* ---------- ícones ---------- */
+  const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const I = {
+    check: svg('<path d="M5 12.5l4.2 4.2L19 7"/>'),
+    lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/>'),
+    play: svg('<path d="M8.5 5.8v12.4L18.5 12z" fill="currentColor" stroke="none"/>'),
+    camera: svg('<path d="M4 8.6A2.6 2.6 0 0 1 6.6 6h1.5l1.5-2h4.8l1.5 2h1.5A2.6 2.6 0 0 1 20 8.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.4z"/><circle cx="12" cy="12.4" r="3.4"/>'),
+    video: svg('<rect x="3" y="6" width="13" height="12" rx="2.6"/><path d="M16 10.4l5-2.9v9l-5-2.9z"/>'),
+    spark: svg('<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>'),
+    shield: svg('<path d="M12 3l7 3v5.6c0 4.3-2.9 7.9-7 9.4-4.1-1.5-7-5.1-7-9.4V6z"/><path d="M9 12l2.1 2.1L15 10.2"/>'),
+    bolt: svg('<path d="M13 3L5.5 13.2h5.8L10.5 21l8-10.2h-5.8z"/>'),
+    calendar: svg('<rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M8 3.5v4M16 3.5v4M4 10h16M9.5 15l2 2 3.5-3.5"/>'),
+    heart: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="none"/>'),
+    gift: svg('<rect x="4" y="9" width="16" height="11" rx="2.2"/><path d="M12 9v11M4 13.5h16M12 9C10.6 6 7.5 5.6 7.5 7.6 7.5 8.8 9.3 9 12 9zm0 0c1.4-3 4.5-3.4 4.5-1.4 0 1.2-1.8 1.4-4.5 1.4z"/>'),
+    chat: svg('<path d="M5 19V7.6A2.6 2.6 0 0 1 7.6 5h8.8A2.6 2.6 0 0 1 19 7.6v6.3a2.6 2.6 0 0 1-2.6 2.6H9.2z"/><path d="M9 10.5h6M9 13.5h4"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
+  };
+
+  /* ---------- dados ---------- */
+  const P = C.perfil || {};
+  const plans = (C.planos || []).filter(p => p && p.id && p.preco > 0);
+  const tiles = C.previa || [];
+  const base = plans.find(p => p.dias > 0);
+  const baseDay = base ? base.preco / base.dias : 0;
+  const photos = +P.fotos || 0, videos = +P.videos || 0, total = photos + videos;
+  const rest = Math.max(total - tiles.length, 0);
+
+  const pickLang = () => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (UI[q]) return q;
+    const s = store.get("mslang");
+    if (UI[s]) return s;
+    for (const l of navigator.languages || [navigator.language || ""]) {
+      const k = String(l).slice(0, 2).toLowerCase();
+      if (UI[k]) return k;
+    }
+    return "pt";
+  };
+
+  let lang = pickLang(), L = UI[lang];
+  let sel = (plans.find(p => p.destaque) || plans[0] || {}).id;
+  let tab = "all", openEl = null, lastFocus = null, io = null;
+  const seen = new Map();
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const t = v => v == null ? "" : typeof v === "object" ? (v[lang] != null ? v[lang] : v.pt != null ? v.pt : "") : String(v);
+  const brl = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
+  const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
+  const planById = id => plans.find(p => p.id === id) || plans[0];
+  const checkoutURL = p => String(p.link || C.checkout || "#").split("{plano}").join(encodeURIComponent(p.id));
+  const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
+  function math(p) {
+    const m = {};
+    if (p.dias > 0) {
+      m.day = p.preco / p.dias;
+      m.month = m.day * 30;
+      if (p !== base && baseDay) {
+        m.full = Math.round(baseDay * p.dias * 100) / 100;
+        const pct = Math.round((1 - p.preco / m.full) * 100);
+        if (pct >= 5) m.pct = pct; else m.full = 0;
+      }
+    } else if (baseDay) {
+      const months = p.preco / (baseDay * 30);
+      if (months >= 1.5) m.months = Math.round(months);
+    }
+    return m;
+  }
+
+  /* ---------- pedaços de HTML ---------- */
+  const brandHTML = () => {
+    const b = String(C.marca || P.nome || ""), i = b.lastIndexOf(" ");
+    return i > 0 ? `${esc(b.slice(0, i + 1))}<span>${esc(b.slice(i + 1))}</span>` : `<span>${esc(b)}</span>`;
+  };
+  const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
+  const langsHTML = () => `<div class="langs" role="group" aria-label="${esc(L.lang)}">${Object.keys(UI).map(k => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${k.toUpperCase()}</button>`).join("")}</div>`;
+  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(L.trust[0])}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
+
+  function planHTML(p, mini) {
+    const m = math(p), on = p.id === sel;
+    const dur = p.dias > 0 ? L.days(p.dias) : L.forever(m.months);
+    const per = p === base ? L.perDay(brl(m.day)) : p.dias > 0 ? L.perMonth(brl(m.month)) : L.oneTime;
+    const bonus = !mini && Array.isArray(p.bonus) && p.bonus.length
+      ? `<ul class="bonus">${p.bonus.map(b => `<li>${I.gift}${esc(t(b))}</li>`).join("")}</ul>` : "";
+    return `<label class="plan${on ? " on" : ""}${p.destaque && !mini ? " best" : ""}${mini ? " mini" : ""}" data-plan="${esc(p.id)}">
+      <input class="sr" type="radio" name="${mini ? "plano-m" : "plano"}" value="${esc(p.id)}"${on ? " checked" : ""}>
+      ${p.selo && !mini ? `<span class="tag">${esc(t(p.selo))}</span>` : ""}
+      <span class="prow">
+        <span class="radio" aria-hidden="true"></span>
+        <span class="pmain">
+          <span class="pname">${esc(t(p.nome))}${m.pct ? `<span class="save">-${m.pct}%</span>` : ""}</span>
+          <span class="pdur">${esc(dur)}</span>
+        </span>
+        <span class="pprice">
+          ${m.full ? `<s class="strike">${brl(m.full)}</s>` : ""}
+          <span class="price">${brl(p.preco)}</span>
+          <span class="per">${esc(per)}</span>
+        </span>
+      </span>
+      ${bonus}
+    </label>`;
+  }
+
+  function promoHTML() {
+    const pr = C.promocao, end = pr && Date.parse(pr.ate);
+    if (!pr || !(end > Date.now())) return "";
+    return `<div class="promo" data-end="${end}">${I.bolt}<span>${esc(t(pr.texto))}</span><b class="cd"></b></div>`;
+  }
+
+  function tilesHTML() {
+    return tiles.map((it, i) => {
+      const video = it.tipo === "video", free = !!it.gratis;
+      // Prévia grátis só aparece como grátis quando a foto existe; sem foto, fica bloqueada como as outras.
+      return `<button type="button" class="tile g${i % 6 + 1} ${free ? "is-free" : "is-locked"}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
+        ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">` : ""}
+        ${video ? `<span class="kind">${I.play}</span>` : ""}
+        ${video && it.duracao ? `<span class="dur">${esc(it.duracao)}</span>` : ""}
+        ${free ? `<span class="free">${esc(L.free)}</span>` : ""}
+        <span class="lock"><i>${I.lock}</i><span>${esc(L.locked)}</span></span>
+      </button>`;
+    }).join("");
+  }
+
+  function appHTML() {
+    const year = new Date().getFullYear();
+    return `
+    <header class="top"><div class="top-in">
+      <a class="logo" href="#topo">${brandHTML()}</a>
+      ${langsHTML()}
+    </div></header>
+
+    <main id="topo" class="col">
+      <div class="cover">${P.capa ? `<img src="${esc(P.capa)}" alt="">` : ""}</div>
+      <div class="pad">
+        <section class="profile">
+          ${avaHTML()}
+          <h1 class="name">${esc(P.nome)}<span class="verified" role="img" aria-label="${esc(L.verified)}" title="${esc(L.verified)}">${I.check}</span></h1>
+          ${P.usuario ? `<div class="handle">${esc(P.usuario)}</div>` : ""}
+          ${P.bio ? `<p class="bio">${esc(t(P.bio))}</p>` : ""}
+          <ul class="stats">
+            ${photos ? `<li>${I.camera}<span><b>${num(photos)}</b> ${esc(L.photos)}</span></li>` : ""}
+            ${videos ? `<li>${I.video}<span><b>${num(videos)}</b> ${esc(L.videos)}</span></li>` : ""}
+            ${P.frequencia ? `<li>${I.spark}<span>${esc(t(P.frequencia))}</span></li>` : ""}
+          </ul>
+        </section>
+
+        <section class="plans" id="planos" aria-labelledby="planos-t">
+          <h2 id="planos-t">${esc(L.plansTitle)}</h2>
+          <p class="sub">${esc(L.plansSub)}</p>
+          ${promoHTML()}
+          ${(C.inclui || []).length ? `<p class="incl-t">${esc(L.included)}</p>
+          <ul class="incl">${C.inclui.map(x => `<li>${I.heart}<span>${esc(t(x))}</span></li>`).join("")}</ul>` : ""}
+          <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
+          ${ctaHTML("main")}
+          ${trustHTML()}
+        </section>
+
+        ${tiles.length ? `<section class="sec" aria-labelledby="feed-t">
+          <h2 id="feed-t">${esc(L.feedTitle)}</h2>
+          <p class="sub">${esc(L.feedSub)}</p>
+          <div class="tabs" role="tablist" aria-label="${esc(L.feedTitle)}">
+            <button type="button" role="tab" data-tab="all">${esc(L.all)}${total ? ` <small>${num(total)}</small>` : ""}</button>
+            <button type="button" role="tab" data-tab="foto">${esc(L.photosTab)}${photos ? ` <small>${num(photos)}</small>` : ""}</button>
+            <button type="button" role="tab" data-tab="video">${esc(L.videosTab)}${videos ? ` <small>${num(videos)}</small>` : ""}</button>
+          </div>
+          <div class="grid" role="tabpanel">${tilesHTML()}</div>
+          ${rest ? `<div class="more"><p class="more-t"><b>+${num(rest)}</b>${esc(L.moreTxt)}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>` : ""}
+        </section>` : ""}
+
+        ${(C.extras || []).map(x => `<section class="extra">
+          <div class="eic">${I.chat}</div>
+          <div>
+            <h3>${esc(t(x.titulo))}</h3>
+            <p>${esc(t(x.texto))}</p>
+            <a class="btn soft" href="${esc(x.link || "#")}" rel="noopener">${esc(t(x.botao))}</a>
+          </div>
+        </section>`).join("")}
+
+        ${(C.perguntas || []).length ? `<section class="sec" aria-labelledby="faq-t">
+          <h2 id="faq-t">${esc(L.faqTitle)}</h2>
+          <div class="faq">${C.perguntas.map(q => `<details><summary>${esc(t(q.p))}${I.plus}</summary><p>${esc(t(q.r))}</p></details>`).join("")}</div>
+        </section>` : ""}
+
+        <section class="final">
+          ${avaHTML("sm")}
+          <h2>${esc(L.finalTitle)}</h2>
+          <p>${esc(L.finalSub)}</p>
+          ${ctaHTML("final")}
+          ${trustHTML()}
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p>© ${year} ${esc(C.marca || P.nome)} · ${esc(L.adults)}</p>
+      ${C.links && C.links.bio ? `<p><a href="${esc(C.links.bio)}">${esc(L.bio)}</a></p>` : ""}
+    </footer>
+
+    <div class="sticky" aria-hidden="true" inert>
+      <div class="sticky-in">
+        <button type="button" class="sel" data-goplans aria-label="${esc(L.stickyAria)}"></button>
+        ${ctaHTML("sticky")}
+      </div>
+    </div>
+
+    <div class="overlay sheet-bg" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="lk">${I.lock}</div>
+        <h3 id="sheet-t">${esc(L.sheetTitle)}</h3>
+        <p>${esc(L.sheetText(num(Math.max(total - 1, 0))))}</p>
+        <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p, true)).join("")}</div>
+        ${ctaHTML("sheet")}
+        <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>
+      </div>
+    </div>
+
+    <div class="overlay viewer" role="dialog" aria-modal="true" aria-label="${esc(L.freeAria)}" hidden>
+      <button type="button" class="x" data-close data-autofocus aria-label="${esc(L.close)}">${I.x}</button>
+      <div class="vbox"></div>
+    </div>`;
+  }
+
+  /* ---------- comportamento ---------- */
+  // Foto que ainda não existe some e deixa o degradê aparecer.
+  function wireImages(root) {
+    $$("img", root).forEach(img => {
+      const ok = () => {
+        const el = img.parentElement;
+        if (!el) return;
+        el.classList.add("has-img");
+        if (el.classList.contains("is-free")) el.setAttribute("aria-label", L.freeAria);
+      };
+      const bad = () => img.remove();
+      if (img.complete) { if (img.naturalWidth) ok(); else bad(); return; }
+      img.addEventListener("load", ok, { once: true });
+      img.addEventListener("error", bad, { once: true });
+    });
+  }
+
+  function select(id) {
+    const p = planById(id);
+    if (!p) return;
+    sel = p.id;
+    $$(".plan", app).forEach(el => {
+      const on = el.dataset.plan === sel;
+      el.classList.toggle("on", on);
+      const r = $("input", el);
+      if (r) r.checked = on;
+    });
+    const href = checkoutURL(p), full = L.cta(t(p.nome), brl(p.preco));
+    $$("[data-cta]", app).forEach(a => {
+      a.href = href;
+      a.dataset.plan = p.id;
+      $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
+    });
+    const s = $(".sticky .sel", app);
+    if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${brl(p.preco)}</small>`;
+  }
+
+  function filter(k) {
+    tab = k;
+    $$("[data-tab]", app).forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
+    $$(".tile", app).forEach(el => { el.hidden = !(k === "all" || el.dataset.kind === k); });
+  }
+
+  function setSticky(on) {
+    const s = $(".sticky", app);
+    if (!s) return;
+    s.classList.toggle("on", on);
+    s.inert = !on;
+    s.setAttribute("aria-hidden", String(!on));
+  }
+  const updateSticky = () => setSticky(!openEl && ![...seen.values()].some(Boolean));
+
+  // A barra fixa aparece quando nenhum botão principal de assinatura está na tela.
+  function observe() {
+    if (io) io.disconnect();
+    seen.clear();
+    if (!("IntersectionObserver" in window)) { setSticky(true); return; }
+    io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); updateSticky(); });
+    $$('[data-cta="main"],[data-cta="final"]', app).forEach(el => io.observe(el));
+  }
+
+  function openOverlay(el) {
+    if (openEl) closeOverlay();
+    lastFocus = doc.activeElement;
+    openEl = el;
+    el.hidden = false;
+    doc.body.classList.add("noscroll");
+    updateSticky();
+    const f = $("[data-autofocus]", el);
+    if (f) f.focus({ preventScroll: true });
+  }
+  function closeOverlay() {
+    if (!openEl) return;
+    const el = openEl;
+    openEl = null;
+    el.hidden = true;
+    if (el.classList.contains("viewer")) $(".vbox", el).innerHTML = "";
+    doc.body.classList.remove("noscroll");
+    updateSticky();
+    if (lastFocus && doc.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+
+  function onTile(el) {
+    const it = tiles[+el.dataset.i];
+    if (!it) return;
+    if (it.gratis && el.classList.contains("has-img")) {
+      const v = $(".viewer", app);
+      $(".vbox", v).innerHTML = it.video
+        ? `<video src="${esc(it.video)}" poster="${esc(it.img)}" controls playsinline autoplay></video>`
+        : `<img src="${esc(it.img)}" alt="">`;
+      openOverlay(v);
+    } else {
+      openOverlay($(".sheet-bg", app));
+    }
+  }
+
+  function tick() {
+    const el = $(".promo", app);
+    if (!el) return;
+    const left = +el.dataset.end - Date.now();
+    if (left <= 0) { el.remove(); return; }
+    const pad = n => String(n).padStart(2, "0");
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, mi = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    $(".cd", el).textContent = `${L.endsIn} ${d ? d + "d " : ""}${pad(h)}:${pad(mi)}:${pad(s)}`;
+  }
+
+  // Avisa Meta Pixel / Google Tag Manager, se estiverem instalados na página.
+  function track(p) {
+    if (!p) return;
+    const data = { value: p.preco, currency: "BRL" };
+    try { if (window.fbq) window.fbq("track", "InitiateCheckout", Object.assign({ content_name: p.id }, data)); } catch (e) {}
+    try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout", plano: p.id }, data)); } catch (e) {}
+  }
+
+  function meta() {
+    ROOT.lang = HTML_LANG[lang];
+    doc.title = [P.nome, C.marca].filter(Boolean).join(" · ");
+  }
+
+  function renderGate() {
+    gate.innerHTML = `<div class="gate-card">
+      ${avaHTML()}
+      <div class="eighteen">18+</div>
+      <h1 id="gate-t">${esc(L.gateTitle)}</h1>
+      <p>${esc(L.gateText)}</p>
+      <button type="button" class="btn" data-enter>${esc(L.gateEnter)}</button>
+      <a class="btn ghost" href="${esc((C.links && C.links.sair) || "https://www.google.com")}" rel="nofollow noopener">${esc(L.gateLeave)}</a>
+      <small>${esc(L.gateNote)}</small>
+      ${langsHTML()}
+    </div>`;
+    wireImages(gate);
+  }
+
+  function renderApp() {
+    app.innerHTML = appHTML();
+    wireImages(app);
+    select(sel);
+    filter(tab);
+    observe();
+    tick();
+  }
+
+  function enter() {
+    store.set("ms18", "1");
+    ROOT.classList.add("ok18");
+    gate.hidden = true;
+    gate.innerHTML = "";
+    app.hidden = false;
+    renderApp();
+    scrollTo(0, 0);
+  }
+
+  function setLang(k) {
+    if (!UI[k] || k === lang) return;
+    lang = k;
+    L = UI[k];
+    store.set("mslang", k);
+    try { const u = new URL(location.href); u.searchParams.set("lang", k); history.replaceState(null, "", u); } catch (e) {}
+    meta();
+    if (!gate.hidden) { renderGate(); const b = $(`[data-lang="${k}"]`, gate); if (b) b.focus(); }
+    if (!app.hidden) { const y = scrollY; closeOverlay(); renderApp(); scrollTo(0, y); const b = $(`.top [data-lang="${k}"]`, app); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  doc.addEventListener("click", e => {
+    const tg = e.target;
+    const lb = tg.closest("[data-lang]");
+    if (lb) return setLang(lb.dataset.lang);
+    if (tg.closest("[data-enter]")) return enter();
+    const tb = tg.closest("[data-tab]");
+    if (tb) return filter(tb.dataset.tab);
+    const tile = tg.closest(".tile");
+    if (tile) return onTile(tile);
+    if (tg.closest("[data-close]") || tg.classList.contains("overlay")) return closeOverlay();
+    if (tg.closest("[data-goplans]")) {
+      e.preventDefault();
+      closeOverlay();
+      const s = $("#planos", app);
+      if (s) s.scrollIntoView({ behavior: smooth(), block: "start" });
+      return;
+    }
+    const cta = tg.closest("[data-cta]");
+    if (cta) track(planById(cta.dataset.plan));
+  });
+  doc.addEventListener("change", e => {
+    if (e.target.matches('input[name="plano"],input[name="plano-m"]')) select(e.target.value);
+  });
+  doc.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay(); });
+
+  meta();
+  if (ROOT.classList.contains("ok18")) {
+    gate.hidden = true;
+    app.hidden = false;
+    renderApp();
+  } else {
+    renderGate();
+  }
+  setInterval(tick, 1000);
+})();
+</script>
 </body>
 </html>
