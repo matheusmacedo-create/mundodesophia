@@ -3,15 +3,20 @@
   "name": "mundodesophia",
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
+  // Conta Cloudflare onde está a zona mundodesophya.com.
+  "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  // Domínios ligados a este Worker. Para publicar outro subdomínio, acrescente uma linha aqui
-  // e a pasta correspondente em SITES (src/index.js).
+  // Subdomínios servidos por este Worker. A rota passa na frente do projeto Pages que o
+  // registro DNS do subdomínio ainda aponta, então para trocar de volta basta remover a rota.
+  // bio.mundodesophya.com continua no projeto Pages "sophya-bio" (fora deste Worker).
+  // Para servir outro subdomínio daqui, acrescente uma rota e a pasta em SITES (src/index.js).
   "routes": [
-    { "pattern": "bio.mundodesophya.com", "custom_domain": true },
-    { "pattern": "meularanjinha.mundodesophya.com", "custom_domain": true }
+    { "pattern": "meularanjinha.mundodesophya.com/*", "zone_name": "mundodesophya.com" }
   ]
 }
