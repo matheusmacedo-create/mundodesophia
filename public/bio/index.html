@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sophia Coutinho</title>
+<meta name="description" content="Todos os links da Sophia Coutinho em um só lugar.">
+<link rel="canonical" href="https://bio.mundodesophya.com/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Sophia Coutinho">
+<meta property="og:description" content="Todos os links da Sophia Coutinho em um só lugar.">
+<meta property="og:url" content="https://bio.mundodesophya.com/">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#16130f; --muted:#6f6860; --line:#ebe6df;
+    --card:#ffffff; --accent:#ff7a1a; --accent-2:#ff3d77;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.4;-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+  /* Capa: troque o degradê por uma imagem em img/capa.jpg (veja LEIAME no fim do arquivo) */
+  .cover{
+    height:clamp(150px,34vw,210px);
+    background:
+      radial-gradient(120% 140% at 0% 0%, #ffd9a8 0%, transparent 55%),
+      radial-gradient(120% 140% at 100% 0%, #ffb3cf 0%, transparent 55%),
+      linear-gradient(135deg,var(--accent),var(--accent-2));
+    background-size:cover;background-position:center;
+  }
+  @media (min-width:560px){ .cover{border-radius:0 0 24px 24px} }
+
+  .head{padding:0 20px;text-align:center;margin-top:-56px}
+  .avatar{
+    width:112px;height:112px;border-radius:50%;margin:0 auto;
+    border:4px solid var(--bg);background:linear-gradient(135deg,#ffe2c4,#ffc4d8);
+    display:grid;place-items:center;overflow:hidden;
+    font-size:44px;font-weight:700;color:#b4470b;
+    box-shadow:0 6px 20px rgba(22,19,15,.10);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  h1{font-size:24px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
+  .handle{margin:0;color:var(--muted);font-size:15px}
+  .handle a{color:inherit;text-decoration:none}
+  .handle a:hover{text-decoration:underline}
+
+  .links{list-style:none;margin:26px 0 0;padding:0 16px;display:grid;gap:12px}
+  .link{
+    display:grid;grid-template-columns:56px 1fr 20px;align-items:center;gap:14px;
+    padding:10px 16px 10px 10px;min-height:76px;
+    background:var(--card);color:var(--ink);text-decoration:none;
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 1px 2px rgba(22,19,15,.04);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .link:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(22,19,15,.09);border-color:#dcd5cb}
+  .link:active{transform:translateY(0)}
+  .link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .thumb{
+    width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
+    font-size:26px;overflow:hidden;background:#fff1e3;
+  }
+  .thumb.pink{background:#ffe6ef}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .label{font-weight:650;font-size:16px;line-height:1.25}
+  .sub{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+  .chev{color:#b8b0a5}
+
+  footer{margin-top:auto;padding:36px 20px 28px;text-align:center;color:var(--muted);font-size:12px}
+
+  @media (prefers-reduced-motion:reduce){ .link{transition:none} }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="cover"></div>
+
+  <header class="head">
+    <div class="avatar" aria-hidden="true">S</div>
+    <h1>Sophia Coutinho</h1>
+    <p class="handle"><a href="https://www.instagram.com/sophia.coutinhofsp/" rel="noopener">@sophia.coutinhofsp</a></p>
+  </header>
+
+  <main>
+    <ul class="links">
+      <li>
+        <a class="link" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener">
+          <span class="thumb pink" aria-hidden="true">🔒</span>
+          <span class="label">Meu conteúdo Exclusivo<span class="sub">Canal no Telegram</span></span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="link" href="https://meularanjinha.mundodesophya.com/" rel="noopener">
+          <span class="thumb" aria-hidden="true">🍊</span>
+          <span class="label">Meu Laranjinha</span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+    </ul>
+  </main>
+
+  <footer>© Sophia Coutinho</footer>
+</div>
+<!--
+  LEIAME — como trocar os placeholders por imagens (coloque os arquivos em public/bio/img/):
+  - Capa:    em .cover, acrescente  style="background-image:url('img/capa.jpg')"
+  - Avatar:  troque o "S" por      <img src="img/avatar.jpg" alt="">
+  - Botões:  troque o emoji por    <img src="img/exclusivo.jpg" alt="">  /  <img src="img/laranjinha.jpg" alt="">
+-->
+</body>
+</html>
