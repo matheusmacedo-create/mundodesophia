@@ -318,6 +318,7 @@
       gateNote: "Ao entrar, você confirma que é maior de idade.",
       verified: "Perfil verificado",
       photos: "fotos", videos: "vídeos",
+      photosChip: "Fotos inéditas", videosChip: "Vídeos exclusivos",
       plansTitle: "Escolha seu acesso",
       plansSub: "Quanto mais tempo, menos você paga por mês.",
       included: "Todo plano inclui",
@@ -336,6 +337,7 @@
       locked: "Assine para ver", lockedAria: "Conteúdo exclusivo para assinantes",
       free: "Grátis", freeAria: "Prévia grátis",
       moreTxt: "fotos e vídeos te esperando",
+      moreAll: "Muito mais te esperando lá dentro",
       moreCta: "Ver planos",
       faqTitle: "Perguntas frequentes",
       finalTitle: "Tô te esperando lá dentro 😘",
@@ -344,6 +346,7 @@
       stickyAria: "Ver todos os planos",
       sheetTitle: "Conteúdo exclusivo",
       sheetText: n => `Assine para ver esse e mais ${n} fotos e vídeos.`,
+      sheetAll: "Assine para ver esse e todo o resto do conteúdo.",
       sheetLater: "Agora não",
       close: "Fechar",
       bio: "Voltar para a bio",
@@ -358,6 +361,7 @@
       gateNote: "By entering, you confirm you are of legal age.",
       verified: "Verified profile",
       photos: "photos", videos: "videos",
+      photosChip: "Unseen photos", videosChip: "Exclusive videos",
       plansTitle: "Choose your access",
       plansSub: "The longer the plan, the less you pay per month.",
       included: "Every plan includes",
@@ -376,6 +380,7 @@
       locked: "Subscribe to see", lockedAria: "Subscriber-only content",
       free: "Free", freeAria: "Free preview",
       moreTxt: "photos and videos waiting for you",
+      moreAll: "Much more waiting for you inside",
       moreCta: "See plans",
       faqTitle: "FAQ",
       finalTitle: "I'm waiting for you inside 😘",
@@ -384,6 +389,7 @@
       stickyAria: "See all plans",
       sheetTitle: "Exclusive content",
       sheetText: n => `Subscribe to see this and ${n} more photos and videos.`,
+      sheetAll: "Subscribe to see this and everything else.",
       sheetLater: "Not now",
       close: "Close",
       bio: "Back to bio",
@@ -398,6 +404,7 @@
       gateNote: "Al entrar, confirmas que eres mayor de edad.",
       verified: "Perfil verificado",
       photos: "fotos", videos: "videos",
+      photosChip: "Fotos inéditas", videosChip: "Videos exclusivos",
       plansTitle: "Elige tu acceso",
       plansSub: "Cuanto más tiempo, menos pagas por mes.",
       included: "Todos los planes incluyen",
@@ -416,6 +423,7 @@
       locked: "Suscríbete para ver", lockedAria: "Contenido exclusivo para suscriptores",
       free: "Gratis", freeAria: "Adelanto gratis",
       moreTxt: "fotos y videos te esperan",
+      moreAll: "Mucho más te espera adentro",
       moreCta: "Ver planes",
       faqTitle: "Preguntas frecuentes",
       finalTitle: "Te espero adentro 😘",
@@ -424,6 +432,7 @@
       stickyAria: "Ver todos los planes",
       sheetTitle: "Contenido exclusivo",
       sheetText: n => `Suscríbete para ver esto y ${n} fotos y videos más.`,
+      sheetAll: "Suscríbete para ver esto y todo lo demás.",
       sheetLater: "Ahora no",
       close: "Cerrar",
       bio: "Volver a la bio",
@@ -575,8 +584,8 @@
           ${P.usuario ? `<div class="handle">${esc(P.usuario)}</div>` : ""}
           ${P.bio ? `<p class="bio">${esc(t(P.bio))}</p>` : ""}
           <ul class="stats">
-            ${photos ? `<li>${I.camera}<span><b>${num(photos)}</b> ${esc(L.photos)}</span></li>` : ""}
-            ${videos ? `<li>${I.video}<span><b>${num(videos)}</b> ${esc(L.videos)}</span></li>` : ""}
+            <li>${I.camera}<span>${photos ? `<b>${num(photos)}</b> ${esc(L.photos)}` : esc(L.photosChip)}</span></li>
+            <li>${I.video}<span>${videos ? `<b>${num(videos)}</b> ${esc(L.videos)}` : esc(L.videosChip)}</span></li>
             ${P.frequencia ? `<li>${I.spark}<span>${esc(t(P.frequencia))}</span></li>` : ""}
           </ul>
         </section>
@@ -601,7 +610,7 @@
             <button type="button" role="tab" data-tab="video">${esc(L.videosTab)}${videos ? ` <small>${num(videos)}</small>` : ""}</button>
           </div>
           <div class="grid" role="tabpanel">${tilesHTML()}</div>
-          ${rest ? `<div class="more"><p class="more-t"><b>+${num(rest)}</b>${esc(L.moreTxt)}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>` : ""}
+          <div class="more"><p class="more-t">${rest ? `<b>+${num(rest)}</b>${esc(L.moreTxt)}` : `<b>${esc(L.moreAll)}</b>`}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>
         </section>` : ""}
 
         ${(C.extras || []).map(x => `<section class="extra">
@@ -645,7 +654,7 @@
         <div class="grab" aria-hidden="true"></div>
         <div class="lk">${I.lock}</div>
         <h3 id="sheet-t">${esc(L.sheetTitle)}</h3>
-        <p>${esc(L.sheetText(num(Math.max(total - 1, 0))))}</p>
+        <p>${esc(total > 1 ? L.sheetText(num(total - 1)) : L.sheetAll)}</p>
         <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p, true)).join("")}</div>
         ${ctaHTML("sheet")}
         <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>

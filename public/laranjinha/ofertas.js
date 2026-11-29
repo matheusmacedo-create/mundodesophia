@@ -20,7 +20,7 @@ window.OFERTAS = {
 
   perfil: {
     nome: "Sophya",
-    usuario: "@mundodesophya",
+    usuario: "", // ex.: "@seuperfil" (vazio esconde a linha)
     bio: {
       pt: "Oi, amor 💋 Aqui eu mostro o que não posto em nenhum outro lugar: fotos e vídeos inéditos toda semana e um chat só nosso.",
       en: "Hi, love 💋 This is where I share what I don't post anywhere else: new photos and videos every week and a chat just for us.",
@@ -28,9 +28,11 @@ window.OFERTAS = {
     },
     avatar: "img/avatar.jpg", // quadrada
     capa: "img/capa.jpg",     // horizontal
-    // Números do perfil — coloque os reais (0 esconde o item).
-    fotos: 480,
-    videos: 95,
+    // Quantidade de fotos e vídeos do conteúdo pago. Com 0, a página mostra
+    // "Fotos inéditas" / "Vídeos exclusivos" sem número. Coloque os números reais
+    // para aparecerem no perfil, nas abas e no "+N te esperando".
+    fotos: 0,
+    videos: 0,
     frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
   },
 
@@ -90,15 +92,16 @@ window.OFERTAS = {
   // Prévias do feed (aparecem em grade de 3 colunas).
   // gratis: true = aparece nítida e abre ao tocar; as outras ficam bloqueadas.
   // Para vídeo grátis, acrescente video: "img/arquivo.mp4".
+  // Em vídeos, duracao: "04:12" mostra a duração no canto da prévia.
   previa: [
     { tipo: "foto",  img: "img/previa-1.jpg", gratis: true },
-    { tipo: "video", img: "img/previa-2.jpg", duracao: "04:12" },
+    { tipo: "video", img: "img/previa-2.jpg" },
     { tipo: "foto",  img: "img/previa-3.jpg" },
     { tipo: "foto",  img: "img/previa-4.jpg" },
-    { tipo: "video", img: "img/previa-5.jpg", duracao: "02:47" },
+    { tipo: "video", img: "img/previa-5.jpg" },
     { tipo: "foto",  img: "img/previa-6.jpg", gratis: true },
     { tipo: "foto",  img: "img/previa-7.jpg" },
-    { tipo: "video", img: "img/previa-8.jpg", duracao: "06:05" },
+    { tipo: "video", img: "img/previa-8.jpg" },
     { tipo: "foto",  img: "img/previa-9.jpg" }
   ],
 
