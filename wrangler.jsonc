@@ -7,5 +7,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  // Domínios ligados a este Worker. Para publicar outro subdomínio, acrescente uma linha aqui
+  // e a pasta correspondente em SITES (src/index.js).
+  "routes": [
+    { "pattern": "bio.mundodesophya.com", "custom_domain": true }
+  ]
 }
