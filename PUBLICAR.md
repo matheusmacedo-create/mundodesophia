@@ -58,7 +58,18 @@ internacional em `ofertas.js`, todo mundo vê o pagamento do Brasil, como antes.
 Preços e links ficam em `public/exclusivo/ofertas.js`: `internacional` (moeda e o link do botão de
 acesso) e `internacional: { preco, link }` em cada plano.
 
-Para criar os links no Stripe (Dashboard → Payment Links → New), um por plano:
+Links no Stripe (conta `acct_1TjMcXPf2pdHCTAv`, pagamento único em USD, voltam para `/obrigado/`):
+
+| Plano | Preço | Payment Link |
+| --- | --- | --- |
+| Mensal | US$ 4,99 | https://buy.stripe.com/dRm9AV0i76VE5C44WCe3e01 |
+| Trimestral | US$ 9,99 | https://buy.stripe.com/eVq4gB6Gveo6ggIfBge3e02 |
+| Vitalício | US$ 19,99 | https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03 |
+
+O link de um Payment Link não muda de preço: para mudar o preço, crie um link novo e troque em
+`ofertas.js` (e desative o antigo no Stripe).
+
+Para criar um link novo (Dashboard → Payment Links → New), um por plano:
 
 1. Produto com o nome do plano e o preço em USD, pagamento único (não recorrente), igual ao `preco` do plano.
 2. After payment → "Don't show confirmation page" → redirecionar para

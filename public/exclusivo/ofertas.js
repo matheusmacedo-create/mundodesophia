@@ -97,7 +97,7 @@ window.OFERTAS = {
       dias: 30,
       preco: 19.90,
       link: "https://pay.unicopag.com.br/9vojh2ujyf",
-      internacional: { preco: 4.99, link: "" }
+      internacional: { preco: 4.99, link: "https://buy.stripe.com/dRm9AV0i76VE5C44WCe3e01?locale={idioma}&client_reference_id={visitante}" }
     },
     {
       id: "trimestral",
@@ -105,7 +105,7 @@ window.OFERTAS = {
       dias: 90,
       preco: 39.90,
       link: "https://pay.unicopag.com.br/fwfaray9lc",
-      internacional: { preco: 9.99, link: "" },
+      internacional: { preco: 9.99, link: "https://buy.stripe.com/eVq4gB6Gveo6ggIfBge3e02?locale={idioma}&client_reference_id={visitante}" },
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -118,7 +118,7 @@ window.OFERTAS = {
       dias: null,
       preco: 79.90,
       link: "https://pay.unicopag.com.br/m4w6jm378v",
-      internacional: { preco: 19.99, link: "" },
+      internacional: { preco: 19.99, link: "https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03?locale={idioma}&client_reference_id={visitante}" },
       bonus: [
         { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
         { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
