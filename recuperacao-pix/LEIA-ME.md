@@ -40,6 +40,8 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
   da lista da linha.
 - Pagou: a sequência para. PIX vencido ou cancelado: pula para a mensagem de 24 h. Pagamento
   recusado: para tudo. Nunca saem duas mensagens com menos de 30 min entre elas.
+- Mensagem que passou mais de 2 h do horário dela é pulada (fila parada, WhatsApp ligado depois):
+  ninguém recebe a mensagem de 10 min horas depois, nem "seu Pix de ontem" três dias depois.
 - Com `UNICO_API_TOKEN`, cada envio confere antes a venda na Unico Pag (os avisos da Unico Pag não
   têm reenvio: se o "pago" se perder, essa conferência evita cobrar quem já pagou).
 - Os textos não falam de conteúdo adulto de propósito: é o que a Meta aprova e o que protege o número.
@@ -56,11 +58,13 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 2. **Token permanente**: Configurações do negócio → Usuários do sistema → (admin) → Atribuir ativos →
    a conta do WhatsApp com controle total → Gerar token, sem validade, com
    `whatsapp_business_messaging` e `whatsapp_business_management`.
-3. **Cloudflare** → Workers → `sophya-pix` → Settings → Variables and Secrets → Add → **Secret**:
-   - `WHATSAPP_TOKEN`: o token do passo 2.
-   - `UNICO_API_TOKEN` (recomendado): Unico Pag → Configurações → API.
-4. **Unico Pag** → Integrações → Webhooks → nova URL `https://pix.mundodesophya.com/unico/<WEBHOOK_SECRET>`
-   com os eventos de PIX gerado (aguardando pagamento), pago, cancelado e recusado.
+3. **Cloudflare** → Workers → `sophya-pix` → Settings → Variables and Secrets → Add → **Secret**
+   `WHATSAPP_TOKEN` com o token do passo 2. (`UNICO_API_TOKEN` já está salvo.)
+4. **Unico Pag**: feito. A assinatura `bmmodtdg4erk` (loja `gk1rx8bl64`) manda PIX gerado, pago,
+   cancelado e recusado para `https://pix.mundodesophya.com/unico/<WEBHOOK_SECRET>`. Ela foi criada pela
+   API, então não aparece no painel: veja em `GET /admin/<ADMIN_SECRET>/unico`. Para recriar (se trocar o
+   segredo), `POST /admin/<ADMIN_SECRET>/unico-webhook`; para apagar, `DELETE /webhooks/subscriptions/{id}`
+   na API da Unico Pag.
 5. Com o token salvo, `GET /admin/<ADMIN_SECRET>` mostra as contas e números que ele enxerga. Ponha
    `WABA_ID` e `PHONE_NUMBER_ID` em `wrangler.jsonc`, publique e então:
    - `POST /admin/<ADMIN_SECRET>/registrar` com `{"pin":"123456"}`, se o número aparecer sem `CONNECTED`
@@ -85,6 +89,8 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 - os 25 PIX mais recentes (telefone mascarado) e a situação do número (inclusive a nota de qualidade).
 
 `POST /admin/<ADMIN_SECRET>/sincronizar` busca na hora a situação dos modelos na Meta.
+`GET /admin/<ADMIN_SECRET>/unico-amostra?evento=transaction.waiting_payment` mostra como o Worker lê um
+aviso real da conta (só os nomes dos campos e o que foi reconhecido, sem dados do comprador).
 Logs: Cloudflare → `sophya-pix` → Logs.
 
 | Estado | Quer dizer |

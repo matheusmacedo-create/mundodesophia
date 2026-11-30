@@ -69,7 +69,7 @@ async function receberUnico(request, env) {
 
   const agora = Date.now();
   if (evento === "transaction.waiting_payment" || (status === "waiting_payment" && evento !== "transaction.paid")) {
-    const telefone = normalizarTelefone(ev.customer?.phone_number);
+    const telefone = normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code);
     await env.DB.prepare(
       `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, qr, loja, oferta, criado_em, enviar_em, estado, atualizado_em)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO NOTHING`,
@@ -129,6 +129,24 @@ function ofertaDe(ev) {
   if (m) return m[1];
   const v = String(ev?.products?.[0]?.variation?.hash || "");
   return /^[A-Za-z0-9]{4,40}$/.test(v) ? v : null;
+}
+
+async function unico(env, caminho, metodo = "GET", corpo) {
+  if (!env.UNICO_API_TOKEN) return { status: 0, dados: { erro: "Falta o segredo UNICO_API_TOKEN" } };
+  const r = await fetch(`${UNICO_API}${caminho}`, {
+    method: metodo,
+    headers: {
+      authorization: `Bearer ${env.UNICO_API_TOKEN}`,
+      accept: "application/json",
+      ...(corpo ? { "content-type": "application/json" } : {}),
+    },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  let dados = null;
+  try {
+    dados = await r.json();
+  } catch {}
+  return { status: r.status, dados };
 }
 
 async function statusNaUnico(env, hash) {
@@ -197,8 +215,11 @@ async function avancar(env, pix, aprovados) {
   if (status && RECUSADAS.has(status)) return atualizar(env, pix.hash, { estado: "cancelado", detalhe: `${status} (conferido na Unico Pag)` });
 
   const codigoVale = !pix.vencido && status !== "cancelled" && agora < pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN - 10 * MIN;
+  // Pula a mensagem com código se o código venceu, e qualquer uma que passou mais de 2 h do horário
+  // (fila parada, WhatsApp ligado depois): ninguém recebe "seu Pix de ontem" três dias depois.
+  const atrasada = (k) => agora > pix.criado_em + (HORARIOS[k].aposMin + 120) * MIN;
   let i = pix.etapa;
-  while (i < HORARIOS.length && HORARIOS[i].codigo && !codigoVale) i++; // código vencido: pula para "gerar outro"
+  while (i < HORARIOS.length && ((HORARIOS[i].codigo && !codigoVale) || atrasada(i))) i++;
   if (i >= HORARIOS.length) return atualizar(env, pix.hash, { estado: pix.enviadas > 0 ? "enviado" : "expirado", etapa: i });
   if (i !== pix.etapa) {
     const quando = pix.criado_em + HORARIOS[i].aposMin * MIN;
@@ -470,8 +491,60 @@ async function admin(acao, request, env) {
       modelos: Object.entries(MODELOS).map(([nome, m]) => ({ nome, ...m })),
     });
   }
+  // Unico Pag (com UNICO_API_TOKEN): loja do token e assinaturas de webhook criadas pela API.
+  if (request.method === "GET" && acao === "unico") {
+    const [me, assinaturas] = await Promise.all([unico(env, "/me"), unico(env, "/webhooks/subscriptions")]);
+    const d = me.dados?.data || me.dados || {};
+    return json({
+      token: me.status === 200 ? "ok" : `falhou (${me.status})`,
+      loja: d.store || d.hash || d.stores || null,
+      usuario: d.email ? String(d.email).replace(/^(.).*@/, "$1***@") : null,
+      assinaturas: (assinaturas.dados?.data || assinaturas.dados || []).map?.((a) => ({
+        ...a,
+        url: String(a.url || "").replace(/\/unico\/[^/]+$/, "/unico/<segredo>"),
+      })) ?? assinaturas.dados,
+    });
+  }
+  // Forma (só os nomes dos campos, sem dados de comprador) de um aviso real da conta.
+  if (request.method === "GET" && acao === "unico-amostra") {
+    const evento = new URL(request.url).searchParams.get("evento") || "transaction.waiting_payment";
+    const r = await unico(env, `/webhooks/sample/${encodeURIComponent(evento)}?limit=1`);
+    const amostra = [].concat(r.dados?.data ?? r.dados ?? [])[0] || {};
+    const forma = (v) =>
+      Array.isArray(v) ? [v.length ? forma(v[0]) : []] : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, forma(x)])) : v === null ? null : typeof v;
+    return json({
+      status: r.status,
+      forma: forma(amostra),
+      leitura: {
+        metodo: amostra.payment_method ?? null,
+        status: amostra.payment_status ?? null,
+        loja: lojaDe(amostra),
+        oferta: ofertaDe(amostra),
+        telefone_reconhecido: Boolean(normalizarTelefone(amostra.customer?.phone_number)),
+        tem_codigo_pix: Boolean(amostra.pix?.pix_qr_code),
+        tem_qr: Boolean(qrBase64(amostra.pix?.pix_base64)),
+      },
+    });
+  }
+
   if (request.method !== "POST") return texto("Use POST.", 405);
   const corpo = await request.json().catch(() => ({}));
+
+  // Assina na Unico Pag os avisos que a recuperação usa, apontando para este Worker (uma vez só).
+  if (acao === "unico-webhook") {
+    const url = `${env.SITE || "https://pix.mundodesophya.com"}/unico/${env.WEBHOOK_SECRET}`;
+    const atuais = await unico(env, "/webhooks/subscriptions");
+    const lista = atuais.dados?.data || atuais.dados || [];
+    if (Array.isArray(lista) && lista.some((a) => a.url === url)) return json({ ok: true, ja_existia: true });
+    const r = await unico(env, "/webhooks/subscriptions", "POST", {
+      url,
+      events: ["transaction.waiting_payment", "transaction.paid", "transaction.cancelled", "transaction.refused"],
+      title: "Recuperação de PIX (WhatsApp)",
+      ...(corpo.store ? { store: corpo.store } : {}),
+    });
+    const a = r.dados?.data || {};
+    return json({ status: r.status, id: a.id ?? null, eventos: a.events ?? null, situacao: a.status ?? null, erro: r.status >= 300 ? r.dados : null });
+  }
 
   // Cria na Meta os modelos que ainda não existem lá ({"modelos": [...]} para escolher quais).
   if (acao === "modelos" || acao === "modelo") {
@@ -620,10 +693,13 @@ async function situacao(env) {
 
 // ---------------------------------------------------------------- utilidades
 
-function normalizarTelefone(bruto) {
+// ddi: o phone_coutry_code do checkout (vazio = Brasil).
+function normalizarTelefone(bruto, ddi) {
   let d = String(bruto || "").replace(/\D/g, "").replace(/^0+/, "");
-  if (d.length === 10 || d.length === 11) d = "55" + d; // DDD + número, sem o 55
-  return d.length >= 12 && d.length <= 15 ? d : null;
+  const pais = String(ddi || "").replace(/\D/g, "") || "55";
+  if (pais !== "55" && d && !d.startsWith(pais)) d = pais + d;
+  else if (d.length === 10 || d.length === 11) d = "55" + d; // DDD + número, sem o 55
+  return d.length >= 11 && d.length <= 15 ? d : null;
 }
 
 // Primeiro nome com a primeira letra maiúscula, ou "" (cada modelo tem o seu jeito de falar sem nome).
