@@ -12,11 +12,10 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  // Subdomínios servidos por este Worker. A rota passa na frente do projeto Pages que o
-  // registro DNS do subdomínio ainda aponta, então para trocar de volta basta remover a rota.
-  // bio.mundodesophya.com continua no projeto Pages "sophya-bio" (fora deste Worker).
-  // Para servir outro subdomínio daqui, acrescente uma rota e a pasta em SITES (src/index.js).
+  // Subdomínios servidos por este Worker. Para servir outro, acrescente uma linha aqui
+  // e a pasta correspondente em SITES (src/index.js).
+  // bio.mundodesophya.com fica no projeto Pages "sophya-bio" (publicado a partir de public/bio/).
   "routes": [
-    { "pattern": "meularanjinha.mundodesophya.com/*", "zone_name": "mundodesophya.com" }
+    { "pattern": "meuexclusivo.mundodesophya.com", "custom_domain": true }
   ]
 }

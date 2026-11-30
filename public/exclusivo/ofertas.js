@@ -8,7 +8,7 @@
    • Economia, preço por dia/mês e "pelo preço de X meses" são
      calculados automaticamente a partir do primeiro plano com "dias".
 
-   FOTOS — salve em public/laranjinha/img/ com os nomes usados abaixo.
+   FOTOS — salve em public/exclusivo/img/ com os nomes usados abaixo.
    Enquanto um arquivo não existir, a página mostra um degradê no lugar.
    Prévias bloqueadas aparecem desfocadas, mas o arquivo original fica
    público (o desfoque é só visual) e este repositório é público no

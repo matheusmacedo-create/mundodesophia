@@ -1,8 +1,8 @@
 // Cada subdomínio serve uma pasta de public/.
-// Em qualquer outro endereço (workers.dev, prévias) as pastas ficam acessíveis pelo caminho: /bio/, /laranjinha/.
+// Em qualquer outro endereço (prévias) as pastas ficam acessíveis pelo caminho: /bio/, /exclusivo/.
 const SITES = {
   bio: "/bio",
-  meularanjinha: "/laranjinha",
+  meuexclusivo: "/exclusivo",
 };
 
 export default {
