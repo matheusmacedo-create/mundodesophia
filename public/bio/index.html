@@ -103,7 +103,7 @@
   <p class="hello">Bem-vindo ao meu mundo 💋</p>
 
   <nav class="links" aria-label="Links">
-    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram">
+    <a class="btn" href="https://telegram.me/mundodesophya_bot" rel="noopener" data-track="telegram" data-telegram>
       <span class="thumb t1" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg>
       </span>
@@ -131,7 +131,44 @@
   var PIXEL = "1848243426381805"; // Meta (Facebook/Instagram): pixel "Mundo de Sophya"
   var GA = "";                    // Google Analytics 4: ID da métrica, começa com G-
   var d = document, pixelOn = false, gaOn = false;
-  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent);
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|Bytedance|TikTok/i.test(navigator.userAgent);
+
+  /* Telegram conforme a origem da visita. O bot separa quem chega pelo Facebook, Instagram,
+     TikTok ou direto pelo ?start= do link, então cada origem leva o seu.
+     Vazio = link sem ?start= (o bot conta como direto). */
+  var TELEGRAM = "https://telegram.me/mundodesophya_bot";
+  var START = { facebook: "fb", instagram: "ig", tiktok: "tiktok", direto: "" }; // ig, tiktok e direto: confirmar com os links do bot
+
+  // Ordem: utm_source do link (o mais confiável: use ?utm_source=instagram no link da bio de cada
+  // rede), navegador do app, site de onde veio, e a última origem guardada pelo rastreio.js.
+  function origem() {
+    var q = new URLSearchParams(location.search);
+    var pela = function (v) {
+      v = String(v || "").toLowerCase();
+      if (/^(ig|insta)/.test(v)) return "instagram";
+      if (/^(fb|face|meta)/.test(v)) return "facebook";
+      if (/^(tt|tiktok|tik)/.test(v)) return "tiktok";
+      return "";
+    };
+    var o = pela(q.get("utm_source"));
+    if (o) return o;
+    var ua = navigator.userAgent || "";
+    if (/Instagram/i.test(ua)) return "instagram";
+    if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return "facebook";
+    if (/musical_ly|Bytedance|TikTok/i.test(ua)) return "tiktok";
+    var ref = "";
+    try { ref = new URL(d.referrer).hostname; } catch (e) {}
+    if (/(^|\.)instagram\.com$/.test(ref)) return "instagram";
+    if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(ref)) return "facebook";
+    if (/(^|\.)tiktok\.com$/.test(ref)) return "tiktok";
+    if (q.get("ttclid")) return "tiktok";
+    if (q.get("fbclid")) return "facebook";
+    try { o = window.Rastreio ? pela(window.Rastreio.dados().utm_source) : ""; } catch (e) {}
+    return o || "direto";
+  }
+  var ORIGEM = origem();
+  var tg = d.querySelector("[data-telegram]");
+  if (tg) tg.href = TELEGRAM + (START[ORIGEM] ? "?start=" + encodeURIComponent(START[ORIGEM]) : "");
 
   if (/^\d{8,20}$/.test(PIXEL)) {
     pixelOn = true;
@@ -162,9 +199,9 @@
     var id = a.getAttribute("data-track");
     if (gaOn) gtag("event", "select_content", { content_type: "link", content_id: id });
     if (id !== "telegram") return;
-    if (gaOn) gtag("event", "generate_lead", { lead_source: "bio_telegram" });
+    if (gaOn) gtag("event", "generate_lead", { lead_source: "bio_telegram", origem: ORIGEM });
     if (!pixelOn) return;
-    fbq("track", "Lead", { content_name: "telegram" });
+    fbq("track", "Lead", { content_name: "telegram", content_category: ORIGEM });
     // Dentro do Instagram/Facebook e no computador o Telegram abre nesta mesma aba e a página
     // fecharia antes de o aviso chegar à Meta: espera um instante antes de seguir.
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

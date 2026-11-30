@@ -11,12 +11,18 @@
 <meta property="og:title" content="Sophya · Mundo de Sophya">
 <meta property="og:description" content="Conteúdo exclusivo. Somente para maiores de 18 anos.">
 <meta name="theme-color" content="#fff8f5">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b6c8'/%3E%3Cstop offset='1' stop-color='%23c8285a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("ms18")==="1")document.documentElement.className+=" ok18"}catch(e){}</script>
+<script>
+/* Antes de desenhar: quem já confirmou 18+ entra direto, e o tema (claro/escuro) segue a escolha
+   salva ou, sem escolha, o do aparelho. */
+(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+if(g("ms18")==="1")d.className+=" ok18";var th=g("mstheme");
+if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)){d.className+=" dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0f0a10"}})();
+</script>
 <style>
   :root{
     /* Paleta da Sophia: rosa-bebê, azul-bebê e o vermelho-cereja das unhas, sobre um creme quente (igual à bio). */
@@ -24,8 +30,24 @@
     --ink:#2b1a21; --soft:#4f3b43; --mut:#806a73; --mut2:#9c8890;
     --rose:#ec4f82; --rose2:#d43a6c; --rose3:#c8285a; --blush:#fde3ea; --sky:#9cc3ef; --sky2:#e7f1fc; --sky3:#3f6fa8;
     --cherry:#c8143c; --peach:#ffe7cf; --peach2:#9b5512; --green:#1d9255;
+    /* --card: fundo dos cartões; --hi: rosa dos textos em destaque; --badge: selo de verificado */
+    --card:#fff; --hi:#c8285a; --badge:#3f6fa8; --softline:#f6c3d3; --promoline:#f6c9a2;
+    --topbg:rgba(255,248,245,.86); --stickybg:rgba(255,255,255,.94); --gatebg:rgba(255,255,255,.92);
+    --planon:linear-gradient(180deg,#fff0f4,#fff);
     --col:600px;
     --hand:"Caveat","Segoe Script","Bradley Hand",cursive;
+    color-scheme:light;
+  }
+  /* Modo escuro: mesma paleta do checkout (checkout/sophya.css). */
+  html.dark{
+    --bg:#0f0a10; --panel:#1a1119; --panel2:#24151f; --line:#3a2433; --line2:#553548;
+    --ink:#f6eef3; --soft:#dccbd4; --mut:#b9a3b1; --mut2:#8f7a87;
+    --rose:#ff4f8b; --rose2:#ff7aa8; --rose3:#e0336f; --blush:#3a1a2b; --sky:#5d86b8; --sky2:#1b2738; --sky3:#9cc3ef;
+    --cherry:#ff5a7a; --peach:#3a2614; --peach2:#f3b678; --green:#2fbf75;
+    --card:#1a1119; --hi:#ff8fb3; --softline:#5a2a42; --promoline:#6b4423;
+    --topbg:rgba(15,10,16,.82); --stickybg:rgba(26,17,25,.94); --gatebg:rgba(26,17,25,.92);
+    --planon:linear-gradient(180deg,#2a1422,#1a1119);
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -39,6 +61,7 @@
       radial-gradient(800px 500px at 0% -120px,rgba(253,214,226,.7),transparent 70%) no-repeat,
       var(--bg);
   }
+  html.dark body{background:radial-gradient(900px 520px at 50% -160px,rgba(122,23,71,.42),transparent 70%) no-repeat,var(--bg)}
   body.noscroll{overflow:hidden}
   a{color:var(--rose2)}
   button{font:inherit;color:inherit;cursor:pointer}
@@ -66,7 +89,7 @@
   @keyframes shine{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
   .btn .ic{font-size:18px}
   .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:700;font-size:14px;min-height:44px;box-shadow:none}
-  .btn.soft{background:var(--blush);border:1px solid #f6c3d3;color:var(--rose3);font-size:14px;font-weight:900;min-height:42px;padding:10px 18px;box-shadow:none}
+  .btn.soft{background:var(--blush);border:1px solid var(--softline);color:var(--hi);font-size:14px;font-weight:900;min-height:42px;padding:10px 18px;box-shadow:none}
   .btn.ghost::after,.btn.soft::after{display:none}
 
   /* ---------- portão 18+ ---------- */
@@ -77,14 +100,15 @@
       radial-gradient(circle at 85% 90%,rgba(156,195,239,.45),transparent 50%),
       var(--bg);
   }
+  html.dark .gate{background:radial-gradient(circle at 20% 12%,rgba(122,23,71,.55),transparent 55%),radial-gradient(circle at 85% 90%,rgba(63,111,168,.22),transparent 50%),var(--bg)}
   .ok18 .gate{display:none}
   .gate-card{
     width:100%;max-width:400px;padding:30px 24px 22px;text-align:center;
-    background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:28px;
+    background:var(--gatebg);border:1px solid var(--line);border-radius:28px;
     box-shadow:0 30px 70px -34px rgba(200,40,90,.45);
   }
   .gate-card .ava{margin:0 auto}
-  .gate .gate-name{margin:10px 0 0;font-family:var(--hand);font-size:30px;line-height:1;color:var(--rose3)}
+  .gate .gate-name{margin:10px 0 0;font-family:var(--hand);font-size:30px;line-height:1;color:var(--hi)}
   .eighteen{display:inline-block;margin:14px 0 2px;padding:1px 10px;border:2px solid var(--cherry);border-radius:10px;color:var(--cherry);font-weight:900;font-size:14px;letter-spacing:.5px}
   .gate h1{font-size:25px;font-weight:900;line-height:1.2;margin:6px 0 8px}
   .gate p{margin:0;color:var(--mut)}
@@ -92,12 +116,16 @@
   .gate .btn.ghost{margin-top:10px}
   .gate small{display:block;margin:14px 0 10px;color:var(--mut2);font-size:12px}
   .langs{display:flex;justify-content:center;gap:2px}
+  .tools{display:flex;align-items:center;gap:2px}
+  .gate-foot{display:flex;justify-content:center;align-items:center;gap:4px}
+  .theme{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:17px}
+  .theme:hover{background:var(--blush);color:var(--hi)}
   .langs button{background:none;border:0;color:var(--mut);font-size:12.5px;font-weight:900;letter-spacing:.4px;padding:6px 9px;border-radius:8px}
-  .langs button[aria-pressed="true"]{color:var(--rose3);background:var(--blush)}
+  .langs button[aria-pressed="true"]{color:var(--hi);background:var(--blush)}
   .nojs{padding:40px 20px;text-align:center;color:var(--mut)}
 
   /* ---------- topo ---------- */
-  .top{position:sticky;top:0;z-index:40;background:rgba(255,248,245,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top{position:sticky;top:0;z-index:40;background:var(--topbg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .top-in{max-width:var(--col);height:56px;margin:0 auto;padding:0 10px 0 16px;display:flex;align-items:center;justify-content:space-between}
   .logo{font-family:var(--hand);font-weight:700;font-size:27px;line-height:1;color:var(--ink);text-decoration:none}
   .logo span{color:var(--rose)}
@@ -112,13 +140,20 @@
       radial-gradient(70% 110% at 8% 100%,rgba(236,79,130,.35),transparent 60%),
       linear-gradient(135deg,#fde3ea,#f8cbd7 55%,#e7f1fc);
   }
+  html.dark .cover{background:radial-gradient(60% 90% at 90% 0%,rgba(63,111,168,.35),transparent 60%),radial-gradient(70% 110% at 8% 100%,rgba(236,79,130,.3),transparent 60%),linear-gradient(135deg,#3a1a2b,#24151f 55%,#1b2738)}
   .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,248,245,0) 40%,var(--bg))}
   @media (min-width:600px){.cover{height:240px;border-radius:0 0 26px 26px}}
   .profile{position:relative;z-index:2;margin-top:-66px;text-align:center}
+  /* Foto de perfil com stories: anel colorido (cinza depois de ver), como no Instagram. */
+  .ava-btn{display:block;margin:-4px auto 0;padding:4px;border:0;border-radius:50%;background:conic-gradient(from 210deg,#ffd36e,#ff7a59,#ec4f82,#c8285a,#9cc3ef,#ffd36e);transition:transform .15s ease}
+  .ava-btn:hover{transform:scale(1.03)}
+  .ava-btn:active{transform:scale(.97)}
+  .ava-btn.seen{background:var(--line2)}
+  .ava-btn .ava{border-color:var(--bg);box-shadow:0 16px 30px -12px rgba(200,40,90,.45)}
   .ava{
     position:relative;width:124px;height:124px;border-radius:50%;overflow:hidden;flex:none;
-    display:grid;place-items:center;border:5px solid #fff;margin:0 auto;
+    display:grid;place-items:center;border:5px solid var(--card);margin:0 auto;
     background:linear-gradient(140deg,#f7b6c8,var(--rose));
     box-shadow:0 0 0 3px var(--sky),0 16px 30px -12px rgba(200,40,90,.45);
     font:900 46px/1 Lato,sans-serif;color:#fff;
@@ -127,37 +162,37 @@
   .ava.sm{width:84px;height:84px;font-size:32px;border-width:4px}
   .gate-card .ava{width:120px;height:120px;font-size:44px}
   .name{font-size:28px;font-weight:900;letter-spacing:-.01em;line-height:1.15;margin:12px 0 0;display:flex;align-items:center;justify-content:center;gap:8px}
-  .verified{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sky3);color:#fff;font-size:13px;flex:none}
+  .verified{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--badge);color:#fff;font-size:13px;flex:none}
   .verified .ic{stroke-width:3}
   .handle{margin-top:2px;color:var(--mut);font-size:14px}
   .bio{margin:10px auto 0;color:var(--soft);max-width:460px;font-size:16px}
   .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0;padding:0;list-style:none}
-  .stats li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--soft);font-size:13px;font-weight:700}
+  .stats li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--soft);font-size:13px;font-weight:700}
   .stats b{color:var(--ink);font-weight:900}
   .stats .ic{color:var(--rose);font-size:15px}
   .stats li:nth-child(2) .ic{color:var(--sky3)}
   .hero-cta{max-width:420px;margin:18px auto 0}
   .hero-note{margin:8px 0 0;color:var(--mut);font-size:13px}
-  .hero-note b{color:var(--rose3)}
+  .hero-note b{color:var(--hi)}
 
   /* ---------- recadinho ---------- */
-  .note{position:relative;margin-top:26px;padding:20px 18px 16px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -30px rgba(200,40,90,.45)}
+  .note{position:relative;margin-top:26px;padding:20px 18px 16px 18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -30px rgba(200,40,90,.45)}
   .note::before{content:"";position:absolute;top:-9px;left:50%;width:84px;height:20px;transform:translateX(-50%) rotate(-2deg);background:rgba(156,195,239,.55);border-radius:3px}
   .note p{margin:0;color:var(--soft);font-size:15.5px}
-  .note .sig{display:block;margin-top:8px;text-align:right;font-family:var(--hand);font-size:28px;line-height:1;color:var(--rose3)}
+  .note .sig{display:block;margin-top:8px;text-align:right;font-family:var(--hand);font-size:28px;line-height:1;color:var(--hi)}
 
   /* ---------- planos ---------- */
   .plans{
     margin-top:26px;padding:24px 16px 18px;border-radius:26px;border:1px solid transparent;
     background:
-      linear-gradient(#fff,#fff) padding-box,
+      linear-gradient(var(--card),var(--card)) padding-box,
       linear-gradient(150deg,rgba(236,79,130,.7),var(--line) 35%,var(--line) 65%,rgba(156,195,239,.9)) border-box;
     box-shadow:0 30px 60px -42px rgba(200,40,90,.55);
   }
   .plans h2,.sec h2,.final h2{font-weight:900;letter-spacing:-.01em;line-height:1.2;margin:0}
   .plans h2{font-size:24px}
   .plans .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
-  .promo{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px solid #f6c9a2;background:var(--peach);color:var(--peach2);font-size:13.5px;font-weight:700}
+  .promo{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--promoline);background:var(--peach);color:var(--peach2);font-size:13.5px;font-weight:700}
   .promo .ic{font-size:16px}
   .promo .cd{margin-left:auto;white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums}
   .incl-t{margin:18px 0 8px;color:var(--mut2);font-size:11.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
@@ -167,13 +202,13 @@
   .plan-list{display:grid;gap:12px;margin-top:20px}
   .plan{
     position:relative;display:block;padding:14px;cursor:pointer;
-    border:1.5px solid var(--line);border-radius:18px;background:#fff;
+    border:1.5px solid var(--line);border-radius:18px;background:var(--card);
     transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
   }
   .plan:hover{border-color:var(--line2)}
   .plan.on{
     border-color:var(--rose);
-    background:linear-gradient(180deg,#fff0f4,#fff);
+    background:var(--planon);
     box-shadow:0 12px 28px -16px rgba(200,40,90,.55);
   }
   .plan:has(input:focus-visible){outline:3px solid var(--sky3);outline-offset:3px}
@@ -185,8 +220,8 @@
     box-shadow:0 6px 14px -6px rgba(200,40,90,.8);
   }
   .prow{display:flex;align-items:center;gap:12px}
-  .radio{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line2);background:#fff;transition:.15s ease}
-  .plan.on .radio{border-color:var(--rose);background:var(--rose);box-shadow:inset 0 0 0 3.5px #fff}
+  .radio{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line2);background:var(--card);transition:.15s ease}
+  .plan.on .radio{border-color:var(--rose);background:var(--rose);box-shadow:inset 0 0 0 3.5px var(--card)}
   .pmain{flex:1;min-width:0}
   .pname{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-weight:900;font-size:16.5px}
   .save{padding:1px 8px;border-radius:99px;background:var(--sky2);color:var(--sky3);font-size:11px;font-weight:900;letter-spacing:.3px}
@@ -195,7 +230,7 @@
   .strike{display:block;color:var(--mut2);font-size:12px;text-decoration:line-through}
   .price{display:block;font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
   .per{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
-  .plan.on .per{color:var(--rose3);font-weight:700}
+  .plan.on .per{color:var(--hi);font-weight:700}
   .bonus{display:grid;gap:6px;margin:12px 0 0;padding:12px 0 0 34px;list-style:none;border-top:1px dashed var(--line2)}
   .bonus li{position:relative;color:var(--soft);font-size:13.5px}
   .bonus .ic{position:absolute;left:-22px;top:2px;color:var(--rose);font-size:14px}
@@ -207,8 +242,8 @@
 
   /* ---------- como funciona ---------- */
   .steps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
-  .steps li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--soft);font-size:14.5px}
-  .steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--blush);color:var(--rose3);font-weight:900}
+  .steps li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--soft);font-size:14.5px}
+  .steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--blush);color:var(--hi);font-weight:900}
   .steps li:nth-child(2)::before{background:var(--sky2);color:var(--sky3)}
   .steps b{color:var(--ink)}
 
@@ -230,31 +265,37 @@
   .g5::before{background:radial-gradient(65% 55% at 60% 62%,#ec4f82,transparent 70%),radial-gradient(35% 35% at 25% 20%,#ffe7cf,transparent 70%),linear-gradient(120deg,#f8cbd7,#f39ab5)}
   .g6::before{background:radial-gradient(60% 50% at 40% 72%,#9cc3ef,transparent 70%),radial-gradient(50% 50% at 70% 25%,#f7b6c8,transparent 70%),linear-gradient(220deg,#e7f1fc,#f8cbd7)}
   .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
-  .tile.is-locked img{filter:blur(16px) saturate(1.1);transform:scale(1.18)}
+  .tile.is-locked img{filter:blur(18px) saturate(1.1);transform:scale(1.2)}
+  .tile.is-leve img{filter:blur(7px) saturate(1.05);transform:scale(1.08)}
+  .tile.is-leve:hover img{transform:scale(1.12)}
+  html.dark .tile::before{filter:brightness(.5) saturate(1.2)}
   .tile:hover img{transform:scale(1.05)}
   .tile.is-locked:hover img{transform:scale(1.24)}
   .tile .lock{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 6px rgba(120,20,60,.45)}
   .tile .lock i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(120,25,60,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px}
-  @media (max-width:520px){.tile .lock span{display:none}.tile .lock i{width:38px;height:38px;font-size:16px}}
+  .tile .lock b{font-size:12px;line-height:1.15;text-align:center;padding:0 6px}
+  .tile .unlock{margin-top:2px;padding:5px 11px;border-radius:99px;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;font-size:11px;font-weight:900;text-shadow:none;box-shadow:0 6px 14px -6px rgba(200,40,90,.8)}
+  .tile.is-leve .lock i{width:34px;height:34px;font-size:15px}
+  @media (max-width:520px){.tile .lock{gap:5px}.tile .lock i{width:34px;height:34px;font-size:15px}.tile .lock b{font-size:10.5px}.tile .unlock{padding:4px 9px;font-size:10px}}
   .tile .kind{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(43,26,33,.45);color:#fff;font-size:12px}
   .tile .dur{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:99px;background:rgba(43,26,33,.55);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
   .tile .free{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;background:var(--green);color:#fff;font-size:10px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}
   .tile.is-free:not(.has-img) .free,.tile.is-free.has-img .lock{display:none}
-  .more{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:#fff}
+  .more{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
   .more-t{margin:0;color:var(--mut);font-size:14px;line-height:1.35}
   .more-t b{display:block;color:var(--ink);font-size:17px}
   .more .btn{width:auto;flex:none}
 
   /* ---------- extras ---------- */
-  .extra{display:flex;align-items:flex-start;gap:14px;margin-top:28px;padding:16px;border:1.5px dashed var(--sky);border-radius:20px;background:linear-gradient(135deg,var(--sky2),#fff)}
-  .extra .eic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#fff;color:var(--sky3);font-size:22px}
+  .extra{display:flex;align-items:flex-start;gap:14px;margin-top:28px;padding:16px;border:1.5px dashed var(--sky);border-radius:20px;background:linear-gradient(135deg,var(--sky2),var(--card))}
+  .extra .eic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:var(--card);color:var(--sky3);font-size:22px}
   .extra h3{margin:0;font-size:16.5px;font-weight:900}
   .extra p{margin:4px 0 12px;color:var(--soft);font-size:14px}
   .extra .btn{display:inline-flex;width:auto}
 
   /* ---------- perguntas ---------- */
   .faq{display:grid;gap:8px;margin-top:14px}
-  .faq details{padding:0 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .faq details{padding:0 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
   .faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;font-weight:700;font-size:15px}
   .faq summary::-webkit-details-marker{display:none}
   .faq summary .ic{color:var(--rose);font-size:18px;transition:transform .2s ease}
@@ -262,7 +303,7 @@
   .faq p{margin:0 0 14px;color:var(--soft);font-size:14px}
 
   /* ---------- chamada final e rodapé ---------- */
-  .final{margin-top:38px;padding:28px 18px 22px;text-align:center;border:1px solid var(--line);border-radius:26px;background:radial-gradient(120% 90% at 50% 0%,#fde3ea,transparent 65%),#fff}
+  .final{margin-top:38px;padding:28px 18px 22px;text-align:center;border:1px solid var(--line);border-radius:26px;background:radial-gradient(120% 90% at 50% 0%,var(--blush),transparent 65%),var(--card)}
   .final h2{font-size:24px;margin-top:14px}
   .final p{margin:4px 0 18px;color:var(--mut)}
   footer{padding:30px 16px calc(112px + env(safe-area-inset-bottom));text-align:center;color:var(--mut2);font-size:12px}
@@ -273,7 +314,7 @@
   .sticky{
     position:fixed;left:0;right:0;bottom:0;z-index:45;
     padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    background:var(--stickybg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);
     box-shadow:0 -10px 30px -20px rgba(200,40,90,.4);
     transform:translateY(110%);transition:transform .25s ease;
   }
@@ -290,7 +331,7 @@
   @keyframes up{from{transform:translateY(40px);opacity:0}}
   @media (min-width:600px){.sheet-bg{align-items:center;padding:16px}.sheet{border-bottom:1px solid var(--line);border-radius:26px}}
   .grab{width:42px;height:4px;margin:0 auto 16px;border-radius:9px;background:var(--line2)}
-  .sheet .lk{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;background:var(--blush);color:var(--rose3);font-size:24px}
+  .sheet .lk{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;background:var(--blush);color:var(--hi);font-size:24px}
   .sheet h3{margin:12px 0 2px;text-align:center;font-size:22px;font-weight:900}
   .sheet > p{margin:0 0 4px;text-align:center;color:var(--mut);font-size:14px}
   .sheet .plan-list{margin-top:16px;gap:10px}
@@ -299,6 +340,54 @@
   .viewer{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,8,14,.9)}
   .vbox img,.vbox video{max-width:100%;max-height:84vh;margin:auto;border-radius:16px;background:#000}
   .viewer .x{position:fixed;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+
+  /* ---------- aba Mensagens (conversa animada) ---------- */
+  .tabs button .ic{font-size:15px}
+  .chatbox{border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .chat-head .ava{width:40px;height:40px;border-width:2px;font-size:16px;box-shadow:none;margin:0}
+  .chat-head b{display:block;font-size:15px;line-height:1.2}
+  .chat-head small{display:flex;align-items:center;gap:5px;color:var(--green);font-size:12px;font-weight:700}
+  .chat-head small i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .chat-body{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;height:330px;padding:14px;overflow:hidden;
+    background:radial-gradient(80% 60% at 100% 0%,rgba(156,195,239,.16),transparent 70%),radial-gradient(80% 60% at 0% 100%,rgba(236,79,130,.1),transparent 70%)}
+  .msg{max-width:80%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.35;animation:pop .25s ease both}
+  .msg.fa{align-self:flex-end;border-bottom-right-radius:6px;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff}
+  .msg.ela{align-self:flex-start;border-bottom-left-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+  .msg.typing{display:flex;gap:4px;padding:12px 14px}
+  .msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut2);animation:dots 1s ease-in-out infinite}
+  .msg.typing i:nth-child(2){animation-delay:.15s}
+  .msg.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+  @keyframes dots{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+  .chat-input{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px 10px 16px;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--mut);font-size:14px;text-align:left}
+  .chat-input > .ic{color:var(--hi);font-size:16px}
+  .chat-input span{flex:1}
+  .chat-input .send{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;font-size:16px}
+
+  /* ---------- stories ---------- */
+  .stories{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(10,4,8,.96)}
+  .st-box{position:relative;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  @media (min-width:600px){.st-box{width:min(420px,calc(92vh * 9 / 16));height:auto;aspect-ratio:9/16;max-height:92vh;border-radius:18px}}
+  .st-media{position:absolute;inset:0;display:grid;place-items:center}
+  .st-media img,.st-media video{width:100%;height:100%;object-fit:cover}
+  .st-text{position:absolute;inset:0;display:grid;place-items:center;padding:80px 28px 120px;text-align:center;font-size:26px;font-weight:900;line-height:1.25;letter-spacing:-.01em;
+    background:radial-gradient(70% 50% at 20% 15%,rgba(255,211,110,.35),transparent 70%),radial-gradient(60% 60% at 90% 90%,rgba(156,195,239,.45),transparent 70%),linear-gradient(160deg,#ec4f82,#7a1747)}
+  .st-text.has-bg{background:none;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .st-media .st-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+  .st-top{position:absolute;inset:0 0 auto;z-index:3;padding:10px 10px 30px;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent)}
+  .st-bars{display:flex;gap:4px}
+  .st-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+  .st-bars b{display:block;width:0;height:100%;background:#fff}
+  .st-head{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .st-head .ava{width:34px;height:34px;border-width:2px;font-size:14px;box-shadow:none;margin:0}
+  .st-head b{flex:1;font-size:14.5px}
+  .st-x{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;font-size:22px}
+  .st-nav{position:absolute;top:0;bottom:0;z-index:2;border:0;background:none;padding:0}
+  .st-prev{left:0;width:35%}
+  .st-next{right:0;width:65%}
+  .st-cta{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 20px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.5),transparent)}
+  .st-cta:empty{display:none}
 
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -382,7 +471,14 @@
       heroNote: v => `A partir de <b>${v}/dia</b> · acesso na hora`,
       stepsTitle: "Como funciona",
       steps: ["<b>Escolha seu plano</b> aqui na página", "<b>Pague com PIX</b> em segundos, sem cartão", "<b>Receba seu acesso no Telegram</b> e aproveite"],
-      noteAria: "Recadinho da Sophia"
+      noteAria: "Recadinho da Sophia",
+      dark: "Modo escuro", light: "Modo claro",
+      unlock: "Desbloquear",
+      trustCard: "Pagamento no cartão, com segurança",
+      stepCard: "<b>Pague no cartão</b> em segundos",
+      chatTab: "Mensagens", online: "online agora",
+      chatLocked: "Assine para conversar comigo",
+      storiesAria: "Ver os stories", prev: "Anterior", next: "Próximo"
     },
     en: {
       lang: "Language",
@@ -430,7 +526,14 @@
       heroNote: v => `From <b>${v}/day</b> · instant access`,
       stepsTitle: "How it works",
       steps: ["<b>Pick your plan</b> right here", "<b>Pay with PIX</b> in seconds, no card needed", "<b>Get your access on Telegram</b> and enjoy"],
-      noteAria: "A note from Sophia"
+      noteAria: "A note from Sophia",
+      dark: "Dark mode", light: "Light mode",
+      unlock: "Unlock",
+      trustCard: "Card payment, securely",
+      stepCard: "<b>Pay by card</b> in seconds",
+      chatTab: "Messages", online: "online now",
+      chatLocked: "Subscribe to chat with me",
+      storiesAria: "Watch stories", prev: "Previous", next: "Next"
     },
     es: {
       lang: "Idioma",
@@ -478,7 +581,14 @@
       heroNote: v => `Desde <b>${v}/día</b> · acceso inmediato`,
       stepsTitle: "Cómo funciona",
       steps: ["<b>Elige tu plan</b> aquí en la página", "<b>Paga con PIX</b> en segundos, sin tarjeta", "<b>Recibe tu acceso en Telegram</b> y disfruta"],
-      noteAria: "Una notita de Sophia"
+      noteAria: "Una notita de Sophia",
+      dark: "Modo oscuro", light: "Modo claro",
+      unlock: "Desbloquear",
+      trustCard: "Pago con tarjeta, con seguridad",
+      stepCard: "<b>Paga con tarjeta</b> en segundos",
+      chatTab: "Mensajes", online: "en línea ahora",
+      chatLocked: "Suscríbete para hablar conmigo",
+      storiesAria: "Ver las historias", prev: "Anterior", next: "Siguiente"
     }
   };
 
@@ -499,15 +609,18 @@
     chat: svg('<path d="M5 19V7.6A2.6 2.6 0 0 1 7.6 5h8.8A2.6 2.6 0 0 1 19 7.6v6.3a2.6 2.6 0 0 1-2.6 2.6H9.2z"/><path d="M9 10.5h6M9 13.5h4"/>'),
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
     x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>')
   };
 
   /* ---------- dados ---------- */
   const P = C.perfil || {};
   const plans = (C.planos || []).filter(p => p && p.id && p.preco > 0);
   const tiles = C.previa || [];
+  const stories = (C.stories || []).filter(x => x && (x.img || x.video || x.texto));
+  const chatMsgs = (C.chat || []).filter(x => x && x.texto);
   const base = plans.find(p => p.dias > 0);
-  const baseDay = base ? base.preco / base.dias : 0;
   const photos = +P.fotos || 0, videos = +P.videos || 0, total = photos + videos;
   const rest = Math.max(total - tiles.length, 0);
 
@@ -524,31 +637,53 @@
   };
 
   let lang = pickLang(), L = UI[lang];
+
+  // MOEDA: português paga em reais; inglês e espanhol veem dólar; quem está na Europa (pelo fuso
+  // horário do aparelho) vê euro. Uma moeda só entra quando todos os planos têm preço e link de
+  // checkout nela (precos/links em ofertas.js); senão a página fica em reais.
+  // Para conferir antes de ter os links: ?moeda=usd ou ?moeda=eur no endereço (o botão segue o link em reais).
+  const MOEDAS = ["BRL", "USD", "EUR"];
+  const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-ES" };
+  const inEurope = (() => {
+    try { return /^(Europe\/|Atlantic\/(Canary|Madeira|Azores|Faroe|Reykjavik))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); }
+    catch (e) { return false; }
+  })();
+  const forcedCur = String(new URLSearchParams(location.search).get("moeda") || "").toUpperCase();
+  const hasCur = (c, preview) => c === "BRL" || plans.every(p => p.precos && p.precos[c] > 0 && (preview || (p.links && p.links[c])));
+  function pickCur() {
+    if (MOEDAS.includes(forcedCur) && hasCur(forcedCur, true)) return forcedCur;
+    const want = inEurope ? "EUR" : lang === "pt" ? "BRL" : "USD";
+    return hasCur(want) ? want : "BRL";
+  }
+  let cur = pickCur();
+  const priceOf = p => cur === "BRL" ? p.preco : p.precos[cur];
+  const linkOf = p => (cur !== "BRL" && p.links && p.links[cur]) || p.link || C.checkout || "#";
+  const baseDay = () => base ? priceOf(base) / base.dias : 0;
   let sel = (plans.find(p => p.destaque) || plans[0] || {}).id;
   let tab = "all", openEl = null, lastFocus = null, io = null;
   const seen = new Map();
 
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const t = v => v == null ? "" : typeof v === "object" ? (v[lang] != null ? v[lang] : v.pt != null ? v.pt : "") : String(v);
-  const brl = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
+  const money = n => new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency: cur }).format(n);
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
-  const checkoutURL = (p, fp) => String(p.link || C.checkout || "#").split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
+  const checkoutURL = (p, fp) => String(linkOf(p)).split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
   function math(p) {
-    const m = {};
+    const m = {}, v = priceOf(p), bd = baseDay();
     if (p.dias > 0) {
-      m.day = p.preco / p.dias;
+      m.day = v / p.dias;
       m.month = m.day * 30;
-      if (p !== base && baseDay) {
-        m.full = Math.round(baseDay * p.dias * 100) / 100;
-        const pct = Math.round((1 - p.preco / m.full) * 100);
+      if (p !== base && bd) {
+        m.full = Math.round(bd * p.dias * 100) / 100;
+        const pct = Math.round((1 - v / m.full) * 100);
         if (pct >= 5) m.pct = pct; else m.full = 0;
       }
-    } else if (baseDay) {
-      const months = p.preco / (baseDay * 30);
+    } else if (bd) {
+      const months = v / (bd * 30);
       if (months >= 1.5) m.months = Math.round(months);
     }
     return m;
@@ -560,14 +695,25 @@
     return i > 0 ? `${esc(b.slice(0, i + 1))}<span>${esc(b.slice(i + 1))}</span>` : `<span>${esc(b)}</span>`;
   };
   const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
+  const isDark = () => ROOT.classList.contains("dark");
+  const themeIcon = () => isDark() ? I.sun : I.moon;
+  const themeLabel = () => isDark() ? L.light : L.dark;
+  const themeHTML = () => `<button type="button" class="theme" data-tema aria-label="${esc(themeLabel())}" title="${esc(themeLabel())}">${themeIcon()}</button>`;
+  // Stories: o anel fica cinza depois que a pessoa viu os stories atuais (muda quando entram stories novos).
+  const storiesKey = () => { let h = 0; const k = stories.map(x => x.id || x.img || x.video || JSON.stringify(x.texto)).join("|"); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return String(h); };
+  const profileAvaHTML = () => stories.length
+    ? `<button type="button" class="ava-btn${store.get("msstories") === storiesKey() ? " seen" : ""}" data-stories aria-label="${esc(L.storiesAria)}">${avaHTML()}</button>`
+    : avaHTML();
   const langsHTML = () => `<div class="langs" role="group" aria-label="${esc(L.lang)}">${Object.keys(UI).map(k => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${k.toUpperCase()}</button>`).join("")}</div>`;
-  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(L.trust[0])}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  // Fora do real o pagamento é no cartão: sai o PIX dos textos.
+  const stepLines = () => cur === "BRL" ? L.steps : [L.steps[0], L.stepCard, L.steps[2]];
+  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
   function planHTML(p, mini) {
     const m = math(p), on = p.id === sel;
     const dur = p.dias > 0 ? L.days(p.dias) : L.forever(m.months);
-    const per = p === base ? L.perDay(brl(m.day)) : p.dias > 0 ? L.perMonth(brl(m.month)) : L.oneTime;
+    const per = p === base ? L.perDay(money(m.day)) : p.dias > 0 ? L.perMonth(money(m.month)) : L.oneTime;
     const bonus = !mini && Array.isArray(p.bonus) && p.bonus.length
       ? `<ul class="bonus">${p.bonus.map(b => `<li>${I.gift}${esc(t(b))}</li>`).join("")}</ul>` : "";
     return `<label class="plan${on ? " on" : ""}${p.destaque && !mini ? " best" : ""}${mini ? " mini" : ""}" data-plan="${esc(p.id)}">
@@ -580,8 +726,8 @@
           <span class="pdur">${esc(dur)}</span>
         </span>
         <span class="pprice">
-          ${m.full ? `<s class="strike">${brl(m.full)}</s>` : ""}
-          <span class="price">${brl(p.preco)}</span>
+          ${m.full ? `<s class="strike">${money(m.full)}</s>` : ""}
+          <span class="price">${money(priceOf(p))}</span>
           <span class="per">${esc(per)}</span>
         </span>
       </span>
@@ -597,14 +743,19 @@
 
   function tilesHTML() {
     return tiles.map((it, i) => {
-      const video = it.tipo === "video", free = !!it.gratis;
+      const video = it.tipo === "video", free = !!it.gratis, leve = !free && it.desfoque === "leve";
       // Prévia grátis só aparece como grátis quando a foto existe; sem foto, fica bloqueada como as outras.
-      return `<button type="button" class="tile g${i % 6 + 1} ${free ? "is-free" : "is-locked"}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
+      // Bloqueadas: "leve" deixa ver a silhueta (só o cadeado); as outras ficam bem desfocadas,
+      // com "Assine para ver" e o botão Desbloquear.
+      const cls = free ? "is-free" : leve ? "is-locked is-leve" : "is-locked";
+      const lock = leve ? `<span class="lock"><i>${I.lock}</i></span>`
+        : `<span class="lock"><i>${I.lock}</i><b>${esc(L.locked)}</b><span class="unlock">${esc(L.unlock)}</span></span>`;
+      return `<button type="button" class="tile g${i % 6 + 1} ${cls}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
         ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">` : ""}
         ${video ? `<span class="kind">${I.play}</span>` : ""}
         ${video && it.duracao ? `<span class="dur">${esc(it.duracao)}</span>` : ""}
         ${free ? `<span class="free">${esc(L.free)}</span>` : ""}
-        <span class="lock"><i>${I.lock}</i><span>${esc(L.locked)}</span></span>
+        ${lock}
       </button>`;
     }).join("");
   }
@@ -614,14 +765,14 @@
     return `
     <header class="top"><div class="top-in">
       <a class="logo" href="#topo">${brandHTML()}</a>
-      ${langsHTML()}
+      <div class="tools">${langsHTML()}${themeHTML()}</div>
     </div></header>
 
     <main id="topo" class="col">
       <div class="cover">${P.capa ? `<img src="${esc(P.capa)}" alt="">` : ""}</div>
       <div class="pad">
         <section class="profile">
-          ${avaHTML()}
+          ${profileAvaHTML()}
           <h1 class="name">${esc(P.nome)}<span class="verified" role="img" aria-label="${esc(L.verified)}" title="${esc(L.verified)}">${I.check}</span></h1>
           ${P.usuario ? `<div class="handle">${esc(P.usuario)}</div>` : ""}
           ${P.bio ? `<p class="bio">${esc(t(P.bio))}</p>` : ""}
@@ -632,7 +783,7 @@
           </ul>
           <div class="hero-cta">
             <button type="button" class="btn" data-goplans data-hero>${esc(L.heroCta)}${I.arrow}</button>
-            ${baseDay ? `<p class="hero-note">${L.heroNote(brl(baseDay))}</p>` : ""}
+            ${baseDay() ? `<p class="hero-note">${L.heroNote(money(baseDay()))}</p>` : ""}
           </div>
         </section>
 
@@ -659,14 +810,20 @@
             <button type="button" role="tab" data-tab="all">${esc(L.all)}${total ? ` <small>${num(total)}</small>` : ""}</button>
             <button type="button" role="tab" data-tab="foto">${esc(L.photosTab)}${photos ? ` <small>${num(photos)}</small>` : ""}</button>
             <button type="button" role="tab" data-tab="video">${esc(L.videosTab)}${videos ? ` <small>${num(videos)}</small>` : ""}</button>
+            ${chatMsgs.length ? `<button type="button" role="tab" data-tab="chat">${I.chat}${esc(L.chatTab)}</button>` : ""}
           </div>
           <div class="grid" role="tabpanel">${tilesHTML()}</div>
+          ${chatMsgs.length ? `<div class="chatbox" role="tabpanel" hidden>
+            <div class="chat-head">${avaHTML()}<div><b>${esc(P.nome)}</b><small><i></i>${esc(L.online)}</small></div></div>
+            <div class="chat-body"></div>
+            <button type="button" class="chat-input" data-lockchat>${I.lock}<span>${esc(L.chatLocked)}</span><i class="send">${I.arrow}</i></button>
+          </div>` : ""}
           <div class="more"><p class="more-t">${rest ? `<b>+${num(rest)}</b>${esc(L.moreTxt)}` : `<b>${esc(L.moreAll)}</b>`}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>
         </section>` : ""}
 
         <section class="sec" aria-labelledby="steps-t">
           <h2 id="steps-t">${esc(L.stepsTitle)}</h2>
-          <ol class="steps">${L.steps.map(x => `<li><span>${x}</span></li>`).join("")}</ol>
+          <ol class="steps">${stepLines().map(x => `<li><span>${x}</span></li>`).join("")}</ol>
         </section>
 
         ${(C.extras || []).map(x => `<section class="extra">
@@ -720,7 +877,20 @@
     <div class="overlay viewer" role="dialog" aria-modal="true" aria-label="${esc(L.freeAria)}" hidden>
       <button type="button" class="x" data-close data-autofocus aria-label="${esc(L.close)}">${I.x}</button>
       <div class="vbox"></div>
-    </div>`;
+    </div>
+
+    ${stories.length ? `<div class="overlay stories" role="dialog" aria-modal="true" aria-label="Stories" hidden>
+      <div class="st-box">
+        <div class="st-media"></div>
+        <button type="button" class="st-nav st-prev" data-st="-1" aria-label="${esc(L.prev)}"></button>
+        <button type="button" class="st-nav st-next" data-st="1" aria-label="${esc(L.next)}"></button>
+        <div class="st-top">
+          <div class="st-bars">${stories.map(() => "<i><b></b></i>").join("")}</div>
+          <div class="st-head">${avaHTML()}<b>${esc(P.nome)}</b><button type="button" class="st-x" data-close data-autofocus aria-label="${esc(L.close)}">${I.x}</button></div>
+        </div>
+        <div class="st-cta"></div>
+      </div>
+    </div>` : ""}`;
   }
 
   /* ---------- comportamento ---------- */
@@ -750,20 +920,125 @@
       const r = $("input", el);
       if (r) r.checked = on;
     });
-    const href = checkoutURL(p), full = L.cta(t(p.nome), brl(p.preco));
+    const href = checkoutURL(p), full = L.cta(t(p.nome), money(priceOf(p)));
     $$("[data-cta]", app).forEach(a => {
       a.href = href;
       a.dataset.plan = p.id;
       $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
     });
     const s = $(".sticky .sel", app);
-    if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${brl(p.preco)}</small>`;
+    if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${money(priceOf(p))}</small>`;
   }
 
-  function filter(k) {
+  function filter(k, instant) {
     tab = k;
     $$("[data-tab]", app).forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
+    const grid = $(".grid", app), box = $(".chatbox", app);
+    if (grid) grid.hidden = k === "chat";
+    if (box) box.hidden = k !== "chat";
+    if (k === "chat") return playChat(instant);
+    chatRun++;
     $$(".tile", app).forEach(el => { el.hidden = !(k === "all" || el.dataset.kind === k); });
+  }
+
+  /* ---------- aba Mensagens: a conversa aparece aos poucos, com "digitando..." antes da Sophia ---------- */
+  let chatRun = 0;
+  const bubble = m => `<div class="msg ${m.de === "ela" ? "ela" : "fa"}">${esc(t(m.texto))}</div>`;
+  function playChat(instant) {
+    const body = $(".chat-body", app);
+    if (!body) return;
+    const run = ++chatRun;
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { body.innerHTML = chatMsgs.map(bubble).join(""); return; }
+    body.innerHTML = "";
+    let i = 0;
+    const later = (fn, ms) => setTimeout(() => { if (run === chatRun) fn(); }, ms);
+    const next = () => {
+      if (i >= chatMsgs.length) return;
+      const m = chatMsgs[i++];
+      if (m.de === "ela") {
+        body.insertAdjacentHTML("beforeend", '<div class="msg ela typing" aria-hidden="true"><i></i><i></i><i></i></div>');
+        later(() => { const ty = $(".typing", body); if (ty) ty.remove(); body.insertAdjacentHTML("beforeend", bubble(m)); later(next, 900); }, 1500);
+      } else {
+        later(() => { body.insertAdjacentHTML("beforeend", bubble(m)); later(next, 700); }, 500);
+      }
+    };
+    next();
+  }
+
+  /* ---------- stories (abertos a todos, assinante ou não) ---------- */
+  let stI = 0, stRAF = 0, stDur = 5000, stElapsed = 0, stLast = 0, stPaused = false, stDown = 0;
+  const stBox = () => $(".stories", app);
+  function openStories() {
+    const el = stBox();
+    if (!el) return;
+    openOverlay(el);
+    store.set("msstories", storiesKey());
+    const b = $("[data-stories]", app);
+    if (b) b.classList.add("seen");
+    showStory(0);
+  }
+  function stopStory() {
+    cancelAnimationFrame(stRAF);
+    const el = stBox();
+    if (el) $(".st-media", el).innerHTML = "";
+  }
+  function showStory(i) {
+    const el = stBox();
+    if (!el || openEl !== el) return;
+    if (i < 0) i = 0;
+    if (i >= stories.length) return closeOverlay();
+    stopStory();
+    stI = i;
+    const s = stories[i], media = $(".st-media", el);
+    $$(".st-bars b", el).forEach((b, j) => { b.style.width = j < i ? "100%" : "0%"; });
+    if (s.video) {
+      media.innerHTML = `<video src="${esc(s.video)}"${s.img ? ` poster="${esc(s.img)}"` : ""} playsinline autoplay></video>`;
+    } else if (s.texto) {
+      const bg = s.img || s.fundo;
+      media.innerHTML = `${bg ? `<img class="st-bg" src="${esc(bg)}" alt="" onerror="this.remove()">` : ""}<div class="st-text${bg ? " has-bg" : ""}">${esc(t(s.texto))}</div>`;
+    } else {
+      media.innerHTML = `<img src="${esc(s.img)}" alt="">`;
+    }
+    const cta = $(".st-cta", el), lk = s.link || "#planos";
+    cta.innerHTML = s.botao ? (lk.charAt(0) === "#"
+      ? `<button type="button" class="btn" data-goplans>${esc(t(s.botao))}${I.arrow}</button>`
+      : `<a class="btn" href="${esc(lk)}" rel="noopener">${esc(t(s.botao))}${I.arrow}</a>`) : "";
+    stDur = (+s.segundos || 5) * 1000;
+    stElapsed = 0; stLast = 0; stPaused = false;
+    gaEvent("select_content", { content_type: "stories", content_id: String(i + 1) });
+    stRAF = requestAnimationFrame(stLoop);
+  }
+  function stLoop(ts) {
+    const el = stBox();
+    if (!el || openEl !== el) return;
+    const v = $(".st-media video", el);
+    let pct;
+    if (v) {
+      if (v.ended) return showStory(stI + 1);
+      pct = v.duration ? v.currentTime / v.duration : 0;
+    } else {
+      if (stLast && !stPaused) stElapsed += ts - stLast;
+      stLast = ts;
+      pct = Math.min(stElapsed / stDur, 1);
+      if (pct >= 1) return showStory(stI + 1);
+    }
+    const bar = $$(".st-bars b", el)[stI];
+    if (bar) bar.style.width = (pct * 100).toFixed(2) + "%";
+    stRAF = requestAnimationFrame(stLoop);
+  }
+  function pauseStory(on) {
+    stPaused = on;
+    const v = $(".stories .st-media video", app);
+    if (v) { try { on ? v.pause() : v.play(); } catch (e) {} }
+  }
+
+  /* ---------- tema claro/escuro ---------- */
+  function applyTheme(dark, save) {
+    ROOT.classList.toggle("dark", dark);
+    if (save) store.set("mstheme", dark ? "dark" : "light");
+    const m = $('meta[name="theme-color"]');
+    if (m) m.content = dark ? "#0f0a10" : "#fff8f5";
+    $$("[data-tema]").forEach(b => { b.innerHTML = themeIcon(); b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); });
   }
 
   function setSticky(on) {
@@ -806,6 +1081,7 @@
     openEl = null;
     el.hidden = true;
     if (el.classList.contains("viewer")) $(".vbox", el).innerHTML = "";
+    if (el.classList.contains("stories")) stopStory();
     doc.body.classList.remove("noscroll");
     updateSticky();
     if (lastFocus && doc.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
@@ -875,29 +1151,29 @@
   const gaEvent = (name, data) => { try { if (gaOn) window.gtag("event", name, data); } catch (e) {} };
   // Nos relatórios o plano aparece sempre com o nome em português, qualquer que seja o idioma da visita.
   const ptName = v => v && typeof v === "object" ? String(v.pt || "") : String(v || "");
-  const item = p => ({ item_id: p.id, item_name: ptName(p.nome) || p.id, price: p.preco, quantity: 1 });
+  const item = p => ({ item_id: p.id, item_name: ptName(p.nome) || p.id, price: priceOf(p), quantity: 1 });
 
   // Viu os planos (uma vez por visita): ViewContent / view_item_list.
   function viewPlans() {
     if (viewed) return;
     viewed = true;
     fbEvent("ViewContent", { content_type: "product", content_ids: plans.map(p => p.id) });
-    gaEvent("view_item_list", { item_list_id: "planos", item_list_name: "Planos", items: plans.map(item) });
+    gaEvent("view_item_list", { currency: cur, item_list_id: "planos", item_list_name: "Planos", items: plans.map(item) });
   }
 
   // Trocou de plano: select_item.
   function pickPlan(p) {
-    if (p) gaEvent("select_item", { item_list_id: "planos", item_list_name: "Planos", items: [item(p)] });
+    if (p) gaEvent("select_item", { currency: cur, item_list_id: "planos", item_list_name: "Planos", items: [item(p)] });
   }
 
   // Clicou para assinar, com o valor do plano escolhido: InitiateCheckout / begin_checkout.
   // O begin_checkout do dataLayer leva o visitor_id e a origem da visita (rastreio.js).
   function track(p) {
     if (!p) return;
-    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: p.preco, currency: "BRL" });
-    gaEvent("begin_checkout", { currency: "BRL", value: p.preco, items: [item(p)] });
+    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: priceOf(p), currency: cur });
+    gaEvent("begin_checkout", { currency: cur, value: priceOf(p), items: [item(p)] });
     try {
-      const e = { plano: p.id, value: p.preco, currency: "BRL" };
+      const e = { plano: p.id, value: priceOf(p), currency: cur };
       if (window.Rastreio) window.Rastreio.evento("begin_checkout", e);
       else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout" }, e));
     } catch (e) {}
@@ -937,7 +1213,7 @@
     if (a.dataset.busy) return;
     a.dataset.busy = "1";
     const base = window.Rastreio ? window.Rastreio.dados() : {};
-    const tag = { plano: p.id, valor: p.preco, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
+    const tag = { plano: p.id, valor: priceOf(p), moeda: cur, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
     const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
     const espera = new Promise(ok => setTimeout(ok, 1500, null));
     Promise.race([pede, espera]).catch(() => null).then(r => {
@@ -964,7 +1240,7 @@
       <button type="button" class="btn" data-enter>${esc(L.gateEnter)}</button>
       <a class="btn ghost" href="${esc((C.links && C.links.sair) || "https://www.google.com")}" rel="nofollow noopener">${esc(L.gateLeave)}</a>
       <small>${esc(L.gateNote)}</small>
-      ${langsHTML()}
+      <div class="gate-foot">${langsHTML()}${themeHTML()}</div>
     </div>`;
     wireImages(gate);
   }
@@ -974,7 +1250,7 @@
     app.innerHTML = appHTML();
     wireImages(app);
     select(sel);
-    filter(tab);
+    filter(tab, true);
     observe();
     tick();
   }
@@ -994,6 +1270,7 @@
     if (!UI[k] || k === lang) return;
     lang = k;
     L = UI[k];
+    cur = pickCur();
     store.set("mslang", k);
     try { const u = new URL(location.href); u.searchParams.set("lang", k); history.replaceState(null, "", u); } catch (e) {}
     meta();
@@ -1005,9 +1282,17 @@
     const tg = e.target;
     const lb = tg.closest("[data-lang]");
     if (lb) return setLang(lb.dataset.lang);
+    if (tg.closest("[data-tema]")) return applyTheme(!isDark(), true);
+    if (tg.closest("[data-stories]")) return openStories();
+    const sn = tg.closest("[data-st]");
+    if (sn) { if (Date.now() - stDown < 350) showStory(stI + +sn.dataset.st); return; }
+    if (tg.closest("[data-lockchat]")) { openOverlay($(".sheet-bg", app)); viewPlans(); return; }
     if (tg.closest("[data-enter]")) return enter();
     const tb = tg.closest("[data-tab]");
-    if (tb) return filter(tb.dataset.tab);
+    if (tb) {
+      if (tb.dataset.tab === "chat" && tab !== "chat") gaEvent("select_content", { content_type: "aba", content_id: "mensagens" });
+      return filter(tb.dataset.tab);
+    }
     const tile = tg.closest(".tile");
     if (tile) return onTile(tile);
     if (tg.closest("[data-close]") || tg.classList.contains("overlay")) return closeOverlay();
@@ -1028,7 +1313,15 @@
   doc.addEventListener("change", e => {
     if (e.target.matches('input[name="plano"],input[name="plano-m"]')) { select(e.target.value); pickPlan(planById(e.target.value)); }
   });
-  doc.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay(); });
+  doc.addEventListener("keydown", e => {
+    if (e.key === "Escape") return closeOverlay();
+    if (openEl && openEl.classList.contains("stories") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) showStory(stI + (e.key === "ArrowRight" ? 1 : -1));
+  });
+  // Stories: segurar pausa (como no Instagram); um toque rápido passa para o próximo ou volta.
+  doc.addEventListener("pointerdown", e => { if (e.target.closest(".st-nav")) { stDown = Date.now(); pauseStory(true); } });
+  ["pointerup", "pointercancel"].forEach(n => doc.addEventListener(n, () => { if (stPaused) pauseStory(false); }));
+  // Sem escolha salva, o tema acompanha o aparelho.
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!store.get("mstheme")) applyTheme(e.matches); }); } catch (e) {}
 
   meta();
   if (ROOT.classList.contains("ok18")) {

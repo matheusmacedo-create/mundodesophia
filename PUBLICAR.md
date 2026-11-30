@@ -9,6 +9,29 @@
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
 Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
+Lá também ficam os stories, a conversa da aba Mensagens e o desfoque de cada prévia.
+
+## Meu Exclusivo: tema, moeda e stories
+
+- **Tema claro/escuro**: botão de lua/sol no portão 18+ e no topo. Sem escolha salva, segue o
+  aparelho. O escuro usa a mesma paleta do checkout (`checkout/sophya.css`).
+- **Moeda**: em português a página fica em reais; em inglês ou espanhol, dólar; quem está na
+  Europa (pelo fuso horário do aparelho) vê euro. A moeda só entra quando todos os planos têm
+  `precos` e `links` nela em `ofertas.js`; até lá a página fica em reais. Para conferir antes:
+  `?moeda=usd` ou `?moeda=eur` no endereço (nesse modo o botão ainda leva ao checkout em reais).
+  Fora do real, os textos de pagamento falam em cartão em vez de PIX, e os eventos da Meta e do
+  GA4 saem com a moeda e o valor mostrados.
+- **Stories**: tocar na foto de perfil abre os stories, para qualquer visitante.
+- **Aba Mensagens**: quarta aba do feed, com uma conversa de exemplo que aparece aos poucos e um
+  campo bloqueado que abre os planos.
+
+## Bio: Telegram por origem
+
+O botão "Meu conteúdo Exclusivo" muda o `?start=` do bot conforme a origem da visita, para o
+bot separar Facebook, Instagram, TikTok e direto (`START` em `public/bio/index.html`). A origem
+vem, nesta ordem, do `utm_source` do link, do navegador do app (Instagram, Facebook, TikTok),
+do site de onde a pessoa veio e da última origem guardada pelo `rastreio.js`. O jeito mais
+seguro é pôr `?utm_source=instagram`, `?utm_source=tiktok` etc. no link da bio de cada rede.
 
 ## Rastreamento
 
@@ -24,10 +47,12 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Momento | Meta | GA4 |
 | --- | --- | --- |
 | Abriu a bio ou entrou na Meu Exclusivo | `PageView` | `page_view` (sai sozinho) |
-| Bio: clicou no Telegram | `Lead` | `select_content` (link `telegram`) e `generate_lead` |
+| Bio: clicou no Telegram | `Lead` (origem em `content_category`) | `select_content` (link `telegram`) e `generate_lead` (com `origem`) |
 | Bio: clicou no Meu Exclusivo ou no Instagram | — | `select_content` (link `meuexclusivo` / `instagram`) |
-| Viu os planos ou tocou numa prévia bloqueada | `ViewContent` | `view_item_list` |
+| Viu os planos, tocou numa prévia bloqueada ou no campo da aba Mensagens | `ViewContent` | `view_item_list` |
 | Tocou numa prévia | — | `select_content` (`previa_gratis` / `previa_bloqueada`) |
+| Viu um story | — | `select_content` (`stories`, número do story) |
+| Abriu a aba Mensagens | — | `select_content` (`aba`, `mensagens`) |
 | Trocou de plano | — | `select_item` |
 | Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |

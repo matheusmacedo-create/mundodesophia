@@ -4,7 +4,8 @@
 
    • Textos podem ser uma frase só (vale para todos os idiomas)
      ou { pt: "...", en: "...", es: "..." }.
-   • Preços em reais, com ponto: 29.90
+   • Preços em reais, com ponto: 29.90. Dólar e euro ficam em "precos"
+     e "links" de cada plano (veja MOEDAS, mais abaixo).
    • Economia, preço por dia/mês e "pelo preço de X meses" são
      calculados automaticamente a partir do primeiro plano com "dias".
 
@@ -23,8 +24,8 @@ window.OFERTAS = {
     usuario: "", // ex.: "@seuperfil" (vazio esconde a linha)
     bio: {
       pt: "Oi, amor 💋 Aqui eu mostro o que não posto em nenhum outro lugar: fotos e vídeos inéditos toda semana e um chat só nosso.",
-      en: "Hi, love 💋 This is where I share what I don't post anywhere else: new photos and videos every week and a chat just for us.",
-      es: "Hola, amor 💋 Aquí muestro lo que no publico en ningún otro lugar: fotos y videos inéditos cada semana y un chat solo nuestro."
+      en: "Hi, love 💋 I'm Sophia, a Brazilian girl, and this is where I share what I don't post anywhere else: new photos and videos every week and a chat just for us.",
+      es: "Hola, amor 💋 Soy Sophia, una chica brasileña, y aquí muestro lo que no publico en ningún otro lugar: fotos y videos inéditos cada semana y un chat solo nuestro."
     },
     avatar: "img/avatar.jpg", // quadrada
     capa: "img/capa.jpg",     // horizontal
@@ -41,11 +42,18 @@ window.OFERTAS = {
   recado: {
     texto: {
       pt: "Criei esse cantinho pra ficar mais pertinho de quem gosta de mim de verdade. Aqui eu sou eu mesma, sem filtro e sem censura. Toda semana tem coisa nova, e eu respondo cada mensagem no chat 💕",
-      en: "I made this little corner to be closer to the people who really like me. Here I'm just me, no filters and no censorship. There's something new every week, and I answer every message in the chat 💕",
-      es: "Creé este rinconcito para estar más cerquita de quien me quiere de verdad. Aquí soy yo misma, sin filtros ni censura. Cada semana hay algo nuevo, y respondo cada mensaje en el chat 💕"
+      en: "I'm Brazilian, and I made this little corner to be closer to the people who really like me. Here I'm just me, no filters and no censorship. There's something new every week, and I answer every message in the chat 💕",
+      es: "Soy brasileña y creé este rinconcito para estar más cerquita de quien me quiere de verdad. Aquí soy yo misma, sin filtros ni censura. Cada semana hay algo nuevo, y respondo cada mensaje en el chat 💕"
     },
-    assinatura: "com carinho, Sophia"
+    assinatura: { pt: "com carinho, Sophia", en: "with love, Sophia", es: "con cariño, Sophia" }
   },
+
+  // MOEDAS. Quem vê a página em português paga em reais ("preco" e "link").
+  // Em inglês ou espanhol a página mostra dólar, e quem está na Europa vê euro: o valor vem de
+  // "precos" e o checkout de "links" de cada plano. A moeda só aparece quando TODOS os planos
+  // têm preço E link nela; enquanto faltar um link, a página continua em reais.
+  // Para ver como fica antes de ter os links: abra a página com ?moeda=usd ou ?moeda=eur.
+  // Os valores em dólar e euro abaixo são PROVISÓRIOS: confirme antes de pôr os links.
 
   // Cada plano tem o seu "link" de checkout na Unico Pag (produto "Assinatura Digital").
   // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
@@ -81,7 +89,9 @@ window.OFERTAS = {
       nome: { pt: "Mensal", en: "Monthly", es: "Mensual" },
       dias: 30,
       preco: 19.90,
-      link: "https://pay.unicopag.com.br/9vojh2ujyf"
+      link: "https://pay.unicopag.com.br/9vojh2ujyf",
+      precos: { USD: 9.99, EUR: 9.99 },
+      links: { USD: "", EUR: "" }
     },
     {
       id: "trimestral",
@@ -89,6 +99,8 @@ window.OFERTAS = {
       dias: 90,
       preco: 39.90,
       link: "https://pay.unicopag.com.br/fwfaray9lc",
+      precos: { USD: 19.99, EUR: 19.99 },
+      links: { USD: "", EUR: "" },
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -101,6 +113,8 @@ window.OFERTAS = {
       dias: null,
       preco: 79.90,
       link: "https://pay.unicopag.com.br/m4w6jm378v",
+      precos: { USD: 39.99, EUR: 39.99 },
+      links: { USD: "", EUR: "" },
       bonus: [
         { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
         { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
@@ -117,19 +131,58 @@ window.OFERTAS = {
   // },
   promocao: null,
 
+  // STORIES: tocar na foto de perfil abre os stories, para qualquer pessoa (assinante ou não).
+  // Use para promoções e novidades. Cada story pode ser:
+  //   { img: "img/story-1.jpg" }                          foto (vertical, 9:16)
+  //   { video: "img/story-2.mp4", img: "img/capa.jpg" }   vídeo (img = imagem enquanto carrega)
+  //   { texto: { pt: "...", en: "...", es: "..." } }      texto sobre fundo rosa (ou sobre "fundo": "img/...")
+  // Opcional em todos: botao (texto do botão) e link ("#planos" leva aos planos; ou um endereço),
+  // segundos (quanto tempo fica na tela; padrão 5). Deixe [] para tirar o anel da foto.
+  stories: [
+    {
+      texto: {
+        pt: "Oi, amor 💋 Esse é o meu cantinho. Aqui eu posto o que não posto em nenhum outro lugar.",
+        en: "Hi, love 💋 This is my little corner. Here I post what I don't post anywhere else.",
+        es: "Hola, amor 💋 Este es mi rinconcito. Aquí subo lo que no subo en ningún otro lugar."
+      }
+    },
+    {
+      texto: {
+        pt: "Toda semana tem foto e vídeo novo lá dentro 🔥",
+        en: "There are new photos and videos inside every week 🔥",
+        es: "Cada semana hay fotos y videos nuevos adentro 🔥"
+      },
+      botao: { pt: "Quero ver tudo", en: "I want to see it all", es: "Quiero verlo todo" },
+      link: "#planos"
+    }
+  ],
+
+  // ABA MENSAGENS: conversa de exemplo que aparece aos poucos, como se um fã escrevesse e a
+  // Sophia respondesse. de: "fa" (balão da direita) ou "ela" (Sophia, com "digitando..." antes).
+  // Deixe [] para esconder a aba.
+  chat: [
+    { de: "fa",  texto: { pt: "Oi Sophia! Vi suas fotos novas, você é linda demais 😍", en: "Hi Sophia! I saw your new photos, you're gorgeous 😍", es: "¡Hola Sophia! Vi tus fotos nuevas, eres preciosa 😍" } },
+    { de: "ela", texto: { pt: "Aiii, obrigada, amor 🥰 Postei um vídeo novo hoje, já viu?", en: "Aww, thank you, love 🥰 I posted a new video today, have you seen it?", es: "Aiii, gracias, amor 🥰 Subí un video nuevo hoy, ¿ya lo viste?" } },
+    { de: "fa",  texto: { pt: "Ainda não! Faz um personalizado pra mim?", en: "Not yet! Would you make a custom one for me?", es: "¡Todavía no! ¿Me haces uno personalizado?" } },
+    { de: "ela", texto: { pt: "Claro que faço 😘 Me conta sua ideia que eu gravo só pra você", en: "Of course 😘 Tell me your idea and I'll film it just for you", es: "Claro que sí 😘 Cuéntame tu idea y lo grabo solo para ti" } }
+  ],
+
   // Prévias do feed (aparecem em grade de 3 colunas).
   // gratis: true = aparece nítida e abre ao tocar; as outras ficam bloqueadas.
+  // desfoque: "leve" = bloqueada, mas dá para ver a silhueta (só o cadeado por cima).
+  // Sem "desfoque", a bloqueada fica bem desfocada, com "Assine para ver" e o botão Desbloquear.
+  // Atenção: no "leve" a foto aparece bem mais; use só imagem que pode ser vista assim.
   // Para vídeo grátis, acrescente video: "img/arquivo.mp4".
   // Em vídeos, duracao: "04:12" mostra a duração no canto da prévia.
   previa: [
     { tipo: "foto",  img: "img/previa-1.jpg", gratis: true },
-    { tipo: "video", img: "img/previa-2.jpg" },
+    { tipo: "video", img: "img/previa-2.jpg", desfoque: "leve" },
     { tipo: "foto",  img: "img/previa-3.jpg" },
-    { tipo: "foto",  img: "img/previa-4.jpg" },
+    { tipo: "foto",  img: "img/previa-4.jpg", desfoque: "leve" },
     { tipo: "video", img: "img/previa-5.jpg" },
     { tipo: "foto",  img: "img/previa-6.jpg", gratis: true },
     { tipo: "foto",  img: "img/previa-7.jpg" },
-    { tipo: "video", img: "img/previa-8.jpg" },
+    { tipo: "video", img: "img/previa-8.jpg", desfoque: "leve" },
     { tipo: "foto",  img: "img/previa-9.jpg" }
   ],
 
@@ -152,16 +205,16 @@ window.OFERTAS = {
       p: { pt: "Como eu recebo o acesso?", en: "How do I get access?", es: "¿Cómo recibo el acceso?" },
       r: {
         pt: "Escolha o plano e pague com PIX ou cartão. Assim que o pagamento é confirmado, o acesso chega no WhatsApp que você informar na compra.",
-        en: "Pick a plan and pay with PIX or card. As soon as the payment is confirmed, your access arrives on the WhatsApp number you enter at checkout.",
-        es: "Elige el plan y paga con PIX o tarjeta. En cuanto se confirma el pago, el acceso llega al WhatsApp que informes en la compra."
+        en: "Pick a plan and pay by card (or PIX, in Brazil). As soon as the payment is confirmed, your access arrives on the WhatsApp number you enter at checkout.",
+        es: "Elige el plan y paga con tarjeta (o PIX, en Brasil). En cuanto se confirma el pago, el acceso llega al WhatsApp que informes en la compra."
       }
     },
     {
       p: { pt: "Vai ter cobrança automática?", en: "Will I be charged automatically?", es: "¿Habrá cobros automáticos?" },
       r: {
         pt: "Não. É um pagamento único, no PIX ou no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
-        en: "No. It's a one-time payment, by PIX or card: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
-        es: "No. Es un pago único, con PIX o tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+        en: "No. It's a one-time payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
+        es: "No. Es un pago único: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
       }
     },
     {
