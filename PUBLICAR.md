@@ -10,6 +10,16 @@ Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
 Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
 
+## Rastreio (FingerprintJS)
+
+`public/exclusivo/rastreio.js` identifica o visitante (FingerprintJS, `fp.min.js`, v5 MIT) e guarda
+a origem da visita (utm_*, fbclid, gclid, ttclid). Os eventos vão para `window.dataLayer` com
+`visitor_id`: `visitante`, `clique_link` e `begin_checkout`. A bio carrega o mesmo arquivo de
+`https://meuexclusivo.mundodesophya.com/rastreio.js`, então publique o Worker antes da bio.
+
+Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`
+para `public/exclusivo/fp.min.js`.
+
 ## Publicar de uma máquina comum
 
 ```bash

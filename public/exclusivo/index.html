@@ -286,6 +286,8 @@
 <div id="app" hidden></div>
 <noscript><p class="nojs">Ative o JavaScript para ver esta página. · Enable JavaScript to view this page.</p></noscript>
 
+<!-- Identificação do visitante e origem da visita (veja rastreio.js) -->
+<script src="rastreio.js"></script>
 <!-- Preços, planos, textos e links ficam em ofertas.js -->
 <script src="ofertas.js"></script>
 <script>
@@ -774,11 +776,16 @@
   }
 
   // Avisa Meta Pixel / Google Tag Manager, se estiverem instalados na página.
+  // O evento do dataLayer leva o visitor_id e a origem da visita (rastreio.js).
   function track(p) {
     if (!p) return;
     const data = { value: p.preco, currency: "BRL" };
     try { if (window.fbq) window.fbq("track", "InitiateCheckout", Object.assign({ content_name: p.id }, data)); } catch (e) {}
-    try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout", plano: p.id }, data)); } catch (e) {}
+    try {
+      const e = Object.assign({ plano: p.id }, data);
+      if (window.Rastreio) window.Rastreio.evento("begin_checkout", e);
+      else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout" }, e));
+    } catch (e) {}
   }
 
   function meta() {
