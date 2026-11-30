@@ -204,6 +204,7 @@
   .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;color:var(--mut);font-size:12.5px;font-weight:700}
   .trust li{display:inline-flex;align-items:center;gap:6px}
   .trust .ic{color:var(--green);font-size:14px}
+  .pay-switch{display:block;margin:12px auto 0;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--sky3);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
   /* ---------- como funciona ---------- */
   .steps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
@@ -382,6 +383,12 @@
       heroNote: v => `A partir de <b>${v}/dia</b> · acesso na hora`,
       stepsTitle: "Como funciona",
       steps: ["<b>Escolha seu plano</b> aqui na página", "<b>Pague com PIX</b> em segundos, sem cartão", "<b>Receba seu acesso no Telegram</b> e aproveite"],
+      trustInt: "Cartão internacional, com segurança",
+      fastInt: "Acesso pelo Telegram",
+      heroNoteInt: v => `A partir de <b>${v}/dia</b> · acesso pelo Telegram`,
+      stepInt: "<b>Pague com cartão internacional</b> em segundos",
+      payInt: "Mora fora do Brasil? Pague em dólar",
+      payBR: "Está no Brasil? Pague em reais com PIX",
       noteAria: "Recadinho da Sophia"
     },
     en: {
@@ -430,6 +437,12 @@
       heroNote: v => `From <b>${v}/day</b> · instant access`,
       stepsTitle: "How it works",
       steps: ["<b>Pick your plan</b> right here", "<b>Pay with PIX</b> in seconds, no card needed", "<b>Get your access on Telegram</b> and enjoy"],
+      trustInt: "International card, securely",
+      fastInt: "Access via Telegram",
+      heroNoteInt: v => `From <b>${v}/day</b> · access via Telegram`,
+      stepInt: "<b>Pay with an international card</b> in seconds",
+      payInt: "Outside Brazil? Pay in dollars",
+      payBR: "In Brazil? Pay in reais with PIX",
       noteAria: "A note from Sophia"
     },
     es: {
@@ -478,6 +491,12 @@
       heroNote: v => `Desde <b>${v}/día</b> · acceso inmediato`,
       stepsTitle: "Cómo funciona",
       steps: ["<b>Elige tu plan</b> aquí en la página", "<b>Paga con PIX</b> en segundos, sin tarjeta", "<b>Recibe tu acceso en Telegram</b> y disfruta"],
+      trustInt: "Tarjeta internacional, con seguridad",
+      fastInt: "Acceso por Telegram",
+      heroNoteInt: v => `Desde <b>${v}/día</b> · acceso por Telegram`,
+      stepInt: "<b>Paga con tarjeta internacional</b> en segundos",
+      payInt: "¿Vives fuera de Brasil? Paga en dólares",
+      payBR: "¿Estás en Brasil? Paga en reales con PIX",
       noteAria: "Una notita de Sophia"
     }
   };
@@ -507,7 +526,6 @@
   const plans = (C.planos || []).filter(p => p && p.id && p.preco > 0);
   const tiles = C.previa || [];
   const base = plans.find(p => p.dias > 0);
-  const baseDay = base ? base.preco / base.dias : 0;
   const photos = +P.fotos || 0, videos = +P.videos || 0, total = photos + videos;
   const rest = Math.max(total - tiles.length, 0);
 
@@ -523,32 +541,57 @@
     return "pt";
   };
 
-  let lang = pickLang(), L = UI[lang];
+  // Pagamento internacional: só liga quando todo plano tem preço e link de fora (ofertas.js).
+  // O Worker marca o país da conexão em <html data-pais="US">; a escolha da pessoa no link
+  // abaixo dos planos fica salva e vale mais que o país.
+  const INT = C.internacional || {};
+  const MOEDA_INT = String(INT.moeda || "USD").toUpperCase();
+  const temIntl = plans.length > 0 && plans.every(p => p.internacional && +p.internacional.preco > 0 && /^https:\/\//i.test(String(p.internacional.link || "")));
+  const pickIntl = () => {
+    if (!temIntl) return false;
+    const s = store.get("mspagto");
+    if (s === "br" || s === "int") return s === "int";
+    const pais = String(ROOT.dataset.pais || "").toUpperCase();
+    return /^[A-Z]{2}$/.test(pais) && pais !== "BR" && pais !== "XX";
+  };
+
+  let lang = pickLang(), L = UI[lang], intl = pickIntl();
   let sel = (plans.find(p => p.destaque) || plans[0] || {}).id;
   let tab = "all", openEl = null, lastFocus = null, io = null;
   const seen = new Map();
 
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const t = v => v == null ? "" : typeof v === "object" ? (v[lang] != null ? v[lang] : v.pt != null ? v.pt : "") : String(v);
-  const brl = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
+  const moeda = () => intl ? MOEDA_INT : "BRL";
+  const preco = p => intl ? +p.internacional.preco : p.preco;
+  const baseDay = () => base ? preco(base) / base.dias : 0;
+  const money = n => new Intl.NumberFormat(intl ? HTML_LANG[lang] : "pt-BR", { style: "currency", currency: moeda() }).format(n);
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
-  const checkoutURL = (p, fp) => String(p.link || C.checkout || "#").split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
+  // Link de pagamento do plano (do Brasil ou de fora). {plano}, {fp} (antifraude), {visitante}
+  // (visitor_id do rastreio.js) e {idioma} viram os valores da visita.
+  function checkoutURL(p, fp) {
+    let vis = "";
+    try { vis = window.Rastreio ? window.Rastreio.dados().visitor_id || "" : ""; } catch (e) {}
+    const val = { plano: p.id, fp: fp || "", visitante: vis, idioma: HTML_LANG[lang] };
+    const link = intl ? p.internacional.link : p.link || C.checkout || "#";
+    return String(link).replace(/\{(plano|fp|visitante|idioma)\}/g, (_, k) => encodeURIComponent(String(val[k]).replace(/[^A-Za-z0-9_-]/g, "-")));
+  }
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
   function math(p) {
-    const m = {};
+    const m = {}, v = preco(p), bd = baseDay();
     if (p.dias > 0) {
-      m.day = p.preco / p.dias;
+      m.day = v / p.dias;
       m.month = m.day * 30;
-      if (p !== base && baseDay) {
-        m.full = Math.round(baseDay * p.dias * 100) / 100;
-        const pct = Math.round((1 - p.preco / m.full) * 100);
+      if (p !== base && bd) {
+        m.full = Math.round(bd * p.dias * 100) / 100;
+        const pct = Math.round((1 - v / m.full) * 100);
         if (pct >= 5) m.pct = pct; else m.full = 0;
       }
-    } else if (baseDay) {
-      const months = p.preco / (baseDay * 30);
+    } else if (bd) {
+      const months = v / (bd * 30);
       if (months >= 1.5) m.months = Math.round(months);
     }
     return m;
@@ -561,13 +604,14 @@
   };
   const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
   const langsHTML = () => `<div class="langs" role="group" aria-label="${esc(L.lang)}">${Object.keys(UI).map(k => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${k.toUpperCase()}</button>`).join("")}</div>`;
-  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(L.trust[0])}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(intl ? L.trustInt : L.trust[0])}</li><li>${I.bolt}${esc(intl ? L.fastInt : L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  const payHTML = () => temIntl ? `<button type="button" class="pay-switch" data-pay="${intl ? "br" : "int"}">${esc(intl ? L.payBR : L.payInt)}</button>` : "";
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
   function planHTML(p, mini) {
     const m = math(p), on = p.id === sel;
     const dur = p.dias > 0 ? L.days(p.dias) : L.forever(m.months);
-    const per = p === base ? L.perDay(brl(m.day)) : p.dias > 0 ? L.perMonth(brl(m.month)) : L.oneTime;
+    const per = p === base ? L.perDay(money(m.day)) : p.dias > 0 ? L.perMonth(money(m.month)) : L.oneTime;
     const bonus = !mini && Array.isArray(p.bonus) && p.bonus.length
       ? `<ul class="bonus">${p.bonus.map(b => `<li>${I.gift}${esc(t(b))}</li>`).join("")}</ul>` : "";
     return `<label class="plan${on ? " on" : ""}${p.destaque && !mini ? " best" : ""}${mini ? " mini" : ""}" data-plan="${esc(p.id)}">
@@ -580,8 +624,8 @@
           <span class="pdur">${esc(dur)}</span>
         </span>
         <span class="pprice">
-          ${m.full ? `<s class="strike">${brl(m.full)}</s>` : ""}
-          <span class="price">${brl(p.preco)}</span>
+          ${m.full ? `<s class="strike">${money(m.full)}</s>` : ""}
+          <span class="price">${money(preco(p))}</span>
           <span class="per">${esc(per)}</span>
         </span>
       </span>
@@ -632,7 +676,7 @@
           </ul>
           <div class="hero-cta">
             <button type="button" class="btn" data-goplans data-hero>${esc(L.heroCta)}${I.arrow}</button>
-            ${baseDay ? `<p class="hero-note">${L.heroNote(brl(baseDay))}</p>` : ""}
+            ${baseDay() ? `<p class="hero-note">${(intl ? L.heroNoteInt : L.heroNote)(money(baseDay()))}</p>` : ""}
           </div>
         </section>
 
@@ -650,6 +694,7 @@
           <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
           ${ctaHTML("main")}
           ${trustHTML()}
+          ${payHTML()}
         </section>
 
         ${tiles.length ? `<section class="sec" aria-labelledby="feed-t">
@@ -666,7 +711,7 @@
 
         <section class="sec" aria-labelledby="steps-t">
           <h2 id="steps-t">${esc(L.stepsTitle)}</h2>
-          <ol class="steps">${L.steps.map(x => `<li><span>${x}</span></li>`).join("")}</ol>
+          <ol class="steps">${L.steps.map((x, i) => `<li><span>${i === 1 && intl ? L.stepInt : x}</span></li>`).join("")}</ol>
         </section>
 
         ${(C.extras || []).map(x => `<section class="extra">
@@ -680,7 +725,7 @@
 
         ${(C.perguntas || []).length ? `<section class="sec" aria-labelledby="faq-t">
           <h2 id="faq-t">${esc(L.faqTitle)}</h2>
-          <div class="faq">${C.perguntas.map(q => `<details><summary>${esc(t(q.p))}${I.plus}</summary><p>${esc(t(q.r))}</p></details>`).join("")}</div>
+          <div class="faq">${C.perguntas.map(q => `<details><summary>${esc(t(q.p))}${I.plus}</summary><p>${esc(t(intl && q.internacional ? q.internacional : q.r))}</p></details>`).join("")}</div>
         </section>` : ""}
 
         <section class="final">
@@ -750,14 +795,14 @@
       const r = $("input", el);
       if (r) r.checked = on;
     });
-    const href = checkoutURL(p), full = L.cta(t(p.nome), brl(p.preco));
+    const href = checkoutURL(p), full = L.cta(t(p.nome), money(preco(p)));
     $$("[data-cta]", app).forEach(a => {
       a.href = href;
       a.dataset.plan = p.id;
       $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
     });
     const s = $(".sticky .sel", app);
-    if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${brl(p.preco)}</small>`;
+    if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${money(preco(p))}</small>`;
   }
 
   function filter(k) {
@@ -875,14 +920,14 @@
   const gaEvent = (name, data) => { try { if (gaOn) window.gtag("event", name, data); } catch (e) {} };
   // Nos relatórios o plano aparece sempre com o nome em português, qualquer que seja o idioma da visita.
   const ptName = v => v && typeof v === "object" ? String(v.pt || "") : String(v || "");
-  const item = p => ({ item_id: p.id, item_name: ptName(p.nome) || p.id, price: p.preco, quantity: 1 });
+  const item = p => ({ item_id: p.id, item_name: ptName(p.nome) || p.id, price: preco(p), quantity: 1 });
 
   // Viu os planos (uma vez por visita): ViewContent / view_item_list.
   function viewPlans() {
     if (viewed) return;
     viewed = true;
     fbEvent("ViewContent", { content_type: "product", content_ids: plans.map(p => p.id) });
-    gaEvent("view_item_list", { item_list_id: "planos", item_list_name: "Planos", items: plans.map(item) });
+    gaEvent("view_item_list", { item_list_id: "planos", item_list_name: "Planos", currency: moeda(), items: plans.map(item) });
   }
 
   // Trocou de plano: select_item.
@@ -890,14 +935,16 @@
     if (p) gaEvent("select_item", { item_list_id: "planos", item_list_name: "Planos", items: [item(p)] });
   }
 
-  // Clicou para assinar, com o valor do plano escolhido: InitiateCheckout / begin_checkout.
-  // O begin_checkout do dataLayer leva o visitor_id e a origem da visita (rastreio.js).
+  // Clicou para assinar, com o valor do plano escolhido (em reais ou na moeda de fora):
+  // InitiateCheckout / begin_checkout. O begin_checkout do dataLayer leva o visitor_id e a
+  // origem da visita (rastreio.js).
   function track(p) {
     if (!p) return;
-    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: p.preco, currency: "BRL" });
-    gaEvent("begin_checkout", { currency: "BRL", value: p.preco, items: [item(p)] });
+    const v = preco(p), cur = moeda();
+    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: v, currency: cur });
+    gaEvent("begin_checkout", { currency: cur, value: v, items: [item(p)] });
     try {
-      const e = { plano: p.id, value: p.preco, currency: "BRL" };
+      const e = { plano: p.id, value: v, currency: cur, pagamento: intl ? "internacional" : "brasil" };
       if (window.Rastreio) window.Rastreio.evento("begin_checkout", e);
       else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout" }, e));
     } catch (e) {}
@@ -937,7 +984,7 @@
     if (a.dataset.busy) return;
     a.dataset.busy = "1";
     const base = window.Rastreio ? window.Rastreio.dados() : {};
-    const tag = { plano: p.id, valor: p.preco, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
+    const tag = { plano: p.id, valor: preco(p), moeda: moeda(), utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
     const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
     const espera = new Promise(ok => setTimeout(ok, 1500, null));
     Promise.race([pede, espera]).catch(() => null).then(r => {
@@ -1001,10 +1048,26 @@
     if (!app.hidden) { const y = scrollY; closeOverlay(); renderApp(); scrollTo(0, y); const b = $(`.top [data-lang="${k}"]`, app); if (b) b.focus({ preventScroll: true }); }
   }
 
+  function setPay(k) {
+    const on = k === "int";
+    if (!temIntl || on === intl) return;
+    intl = on;
+    store.set("mspagto", k);
+    gaEvent("select_content", { content_type: "pagamento", content_id: on ? "internacional" : "brasil" });
+    const y = scrollY;
+    closeOverlay();
+    renderApp();
+    scrollTo(0, y);
+    const b = $("[data-pay]", app);
+    if (b) b.focus({ preventScroll: true });
+  }
+
   doc.addEventListener("click", e => {
     const tg = e.target;
     const lb = tg.closest("[data-lang]");
     if (lb) return setLang(lb.dataset.lang);
+    const pb = tg.closest("[data-pay]");
+    if (pb) return setPay(pb.dataset.pay);
     if (tg.closest("[data-enter]")) return enter();
     const tb = tg.closest("[data-tab]");
     if (tb) return filter(tb.dataset.tab);
@@ -1021,7 +1084,7 @@
     const cta = tg.closest("[data-cta]");
     // Com a Fingerprint Pro ligada, a antifraude segura a saída (no máximo 1,5 s) e o Pixel tem
     // tempo de enviar; sem ela, vale a espera curta do leave().
-    if (cta) { const p = planById(cta.dataset.plan); track(p); antifraude(e, cta, p); leave(e, cta); return; }
+    if (cta) { const p = planById(cta.dataset.plan); cta.href = checkoutURL(p); track(p); antifraude(e, cta, p); leave(e, cta); return; }
     const ct = tg.closest("[data-contact]");
     if (ct) { contact(); leave(e, ct); }
   });
