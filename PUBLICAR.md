@@ -32,6 +32,9 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Trocou de plano | — | `select_item` |
 | Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |
+| Pagou de fora do Brasil e chegou em `/obrigado/` | `Purchase` com o valor em dólar | `purchase` com o valor em dólar |
+
+No pagamento internacional, `InitiateCheckout` e `begin_checkout` levam o preço e a moeda de fora (USD).
 
 No GA4, `begin_checkout` e `generate_lead` são eventos principais (conversões). O GA4 também
 mede sozinho a rolagem e os cliques para outros sites.
@@ -44,6 +47,55 @@ A compra acontece no checkout da Unico Pag. Lá o mesmo pixel está cadastrado n
 (Integrações → Pixels, "Mundo de Sophya"): início do checkout, dados de pagamento e compra paga.
 Ele vale para todos os produtos da loja (os produtos da Sophya são criados aos montes, então uma
 lista fixa ficaria desatualizada); vendas de outros produtos da loja também vão para ele.
+
+## Pagamento internacional (Stripe)
+
+Quem abre a Meu Exclusivo fora do Brasil vê os preços em dólar e paga pelo link internacional de
+cada plano. O Worker descobre o país pela conexão (Cloudflare) e marca no `<html data-pais="US">`.
+Abaixo dos planos há um link para trocar ("Mora fora do Brasil? Pague em dólar" / "Está no Brasil?
+Pague em reais com PIX"), e a escolha fica salva no navegador. Enquanto algum plano estiver sem link
+internacional em `ofertas.js`, todo mundo vê o pagamento do Brasil, como antes.
+
+Preços e links ficam em `public/exclusivo/ofertas.js`: `internacional` (moeda e o link do botão de
+acesso) e `internacional: { preco, link }` em cada plano.
+
+Links no Stripe (conta `acct_1TjMcXPf2pdHCTAv`, em USD, voltam para `/obrigado/`). Mensal e Trimestral são
+assinaturas (cobram de novo sozinhas, `renova: true` em `ofertas.js`); o Vitalício é pagamento único:
+
+| Plano | Preço | Payment Link |
+| --- | --- | --- |
+| Mensal | US$ 4,99 por mês | https://buy.stripe.com/bJe6oJc0P6VE3tWdt8e3e04 |
+| Trimestral | US$ 9,99 a cada 3 meses | https://buy.stripe.com/6oUdRbgh57ZIggIbl0e3e05 |
+| Vitalício | US$ 19,99, uma vez | https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03 |
+
+Quem assina cancela no portal do cliente do Stripe (`internacional.cancelar`, entra com o e-mail da compra):
+https://billing.stripe.com/p/login/eVq9AV6GvbbUe8AagWe3e00. O cancelamento vale no fim do período pago.
+O link aparece no rodapé da página (só no pagamento de fora) e na página de obrigado. Quem cancela ou tem a
+renovação recusada aparece no Stripe (Billing → Subscriptions): tire o acesso no Telegram de quem não está
+mais ativo.
+
+O link de um Payment Link não muda de preço: para mudar o preço, crie um link novo e troque em
+`ofertas.js` (e desative o antigo no Stripe).
+
+Para criar um link novo (Dashboard → Payment Links → New), um por plano:
+
+1. Produto com o nome do plano e o preço em USD igual ao `preco` do plano: recorrente para os planos com
+   `renova: true` (todo mês, ou a cada 3 meses), pagamento único para o Vitalício.
+2. After payment → "Don't show confirmation page" → redirecionar para
+   `https://meuexclusivo.mundodesophya.com/obrigado/?plano=<id do plano>&pedido={CHECKOUT_SESSION_ID}`
+   (`mensal`, `trimestral` ou `vitalicio`).
+3. Copie o link para o `link` do plano, com os parâmetros que a página preenche:
+   `https://buy.stripe.com/XXXX?locale={idioma}&client_reference_id={visitante}`.
+   O `client_reference_id` aparece no pagamento do Stripe com o `visitor_id` da visita.
+
+A página `/obrigado/` (`public/exclusivo/obrigado/index.html`) confirma o pagamento e manda a pessoa
+para o Telegram (`internacional.acesso`, `start=pago_<plano>`), onde ela informa o e-mail usado no
+pagamento: confira no Stripe e libere o acesso. A compra vai para o Pixel e o GA4 uma vez por pedido,
+só para pedidos reais (os de teste, `cs_test_…`, não contam).
+
+Atenção: a lista de negócios proibidos do Stripe inclui conteúdo adulto
+(https://stripe.com/legal/restricted-businesses). A página aceita link de qualquer processadora; basta
+trocar o `link` dos planos e mandar o retorno para `/obrigado/?plano=<id>&pedido=<número do pedido>`.
 
 ## Rastreio (FingerprintJS)
 

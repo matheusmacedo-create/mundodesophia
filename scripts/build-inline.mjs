@@ -68,14 +68,21 @@ export default {
       return Response.redirect(to.toString(), 307);
     }
     const file = FILES[hit.path];
+    const html = file.t.startsWith("text/html");
     const headers = {
       "content-type": file.t,
       "x-content-type-options": "nosniff",
       "referrer-policy": "strict-origin-when-cross-origin",
-      "cache-control": file.t.startsWith("image/") ? "public, max-age=3600" : "public, max-age=0, must-revalidate",
+      // O HTML leva o país da visita (abaixo): nada de cópia compartilhada.
+      "cache-control": file.t.startsWith("image/") ? "public, max-age=3600" : html ? "private, max-age=0, must-revalidate" : "public, max-age=0, must-revalidate",
     };
     const body = request.method === "HEAD" ? null : file.s != null ? file.s : bytes(file.b);
-    return new Response(body, { headers });
+    const res = new Response(body, { headers });
+    // Marca o país da conexão em <html data-pais="US">: a Meu Exclusivo usa isso para mostrar o
+    // pagamento internacional a quem está fora do Brasil (veja "internacional" em ofertas.js).
+    const pais = request.cf && request.cf.country;
+    if (!html || !body || !pais) return res;
+    return new HTMLRewriter().on("html", { element(el) { el.setAttribute("data-pais", pais); } }).transform(res);
   },
 };
 `;

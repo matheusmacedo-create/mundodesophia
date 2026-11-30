@@ -51,6 +51,23 @@ window.OFERTAS = {
   // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
+  // PAGAMENTO INTERNACIONAL. Quem abre a página fora do Brasil (pelo país da conexão) vê os
+  // preços na moeda abaixo e paga pelo "internacional" de cada plano: o link de pagamento do
+  // Stripe (ou de outra processadora). Um link abaixo dos planos deixa a pessoa trocar entre
+  // pagar do Brasil e de fora. Enquanto algum plano estiver sem link internacional, todo mundo
+  // vê o pagamento do Brasil, como antes. Passo a passo em PUBLICAR.md.
+  // Nos links, {plano}, {idioma} (pt-BR, en ou es), {visitante} (visitor_id do rastreio.js) e
+  // {fp} (antifraude) viram os valores da visita. No Stripe (Payment Link), use assim:
+  //   https://buy.stripe.com/XXXX?locale={idioma}&client_reference_id={visitante}
+  internacional: {
+    moeda: "USD",
+    // Botão da página de obrigado (/obrigado/), para a pessoa pedir o acesso. {plano} vira o id do plano.
+    acesso: "https://t.me/mundodesophya_bot?start=pago_{plano}",
+    // Onde quem assina cancela a assinatura (portal do cliente do Stripe, entra com o e-mail da compra).
+    // Aparece no rodapé da página e na página de obrigado. Vazio esconde.
+    cancelar: "https://billing.stripe.com/p/login/eVq9AV6GvbbUe8AagWe3e00"
+  },
+
   // Antifraude (Fingerprint Pro): roda só quando a pessoa clica em assinar.
   // Cada clique gera uma identificação (requestId) que fica no dataLayer como "antifraude".
   // Para mandar o requestId junto para o checkout, use {fp} no link, ex.: "...?start={plano}_{fp}"
@@ -75,13 +92,16 @@ window.OFERTAS = {
 
   // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
   // dias: null = vitalício (pagamento único, acesso para sempre).
+  // internacional: preço na moeda de fora (em "internacional", acima) e o link de pagamento de fora.
+  //   renova: true = assinatura que cobra de novo sozinha a cada "dias" (30: todo mês; 90: a cada 3 meses).
   planos: [
     {
       id: "mensal",
       nome: { pt: "Mensal", en: "Monthly", es: "Mensual" },
       dias: 30,
       preco: 19.90,
-      link: "https://pay.unicopag.com.br/9vojh2ujyf"
+      link: "https://pay.unicopag.com.br/9vojh2ujyf",
+      internacional: { preco: 4.99, renova: true, link: "https://buy.stripe.com/bJe6oJc0P6VE3tWdt8e3e04?locale={idioma}&client_reference_id={visitante}" }
     },
     {
       id: "trimestral",
@@ -89,6 +109,7 @@ window.OFERTAS = {
       dias: 90,
       preco: 39.90,
       link: "https://pay.unicopag.com.br/fwfaray9lc",
+      internacional: { preco: 9.99, renova: true, link: "https://buy.stripe.com/6oUdRbgh57ZIggIbl0e3e05?locale={idioma}&client_reference_id={visitante}" },
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -101,6 +122,7 @@ window.OFERTAS = {
       dias: null,
       preco: 79.90,
       link: "https://pay.unicopag.com.br/m4w6jm378v",
+      internacional: { preco: 19.99, link: "https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03?locale={idioma}&client_reference_id={visitante}" },
       bonus: [
         { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
         { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
@@ -154,6 +176,12 @@ window.OFERTAS = {
         pt: "Escolha o plano e pague com PIX ou cartão. Assim que o pagamento é confirmado, o acesso chega no WhatsApp que você informar na compra.",
         en: "Pick a plan and pay with PIX or card. As soon as the payment is confirmed, your access arrives on the WhatsApp number you enter at checkout.",
         es: "Elige el plan y paga con PIX o tarjeta. En cuanto se confirma el pago, el acceso llega al WhatsApp que informes en la compra."
+      },
+      // Resposta para quem paga de fora do Brasil (sem esta linha, vale a de cima).
+      internacional: {
+        pt: "Escolha o plano e pague com cartão internacional. Assim que o pagamento é confirmado, você vai direto para o meu Telegram para receber o acesso.",
+        en: "Pick a plan and pay with an international card. As soon as the payment is confirmed, you go straight to my Telegram to get your access.",
+        es: "Elige el plan y paga con tarjeta internacional. En cuanto se confirma el pago, vas directo a mi Telegram para recibir tu acceso."
       }
     },
     {
@@ -162,6 +190,11 @@ window.OFERTAS = {
         pt: "Não. É um pagamento único, no PIX ou no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
         en: "No. It's a one-time payment, by PIX or card: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
         es: "No. Es un pago único, con PIX o tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+      },
+      internacional: {
+        pt: "No Mensal e no Trimestral, sim: a assinatura renova sozinha no cartão a cada período. Você cancela quando quiser em “Cancelar assinatura”, no fim da página, com o e-mail da compra, e o acesso continua até o fim do período pago. O Vitalício é pagamento único.",
+        en: "On Monthly and 3 months, yes: the subscription renews on your card each period. Cancel anytime under “Cancel subscription” at the bottom of the page, with the email you used to pay, and you keep access until the end of the paid period. Lifetime is a one-time payment.",
+        es: "En el Mensual y el Trimestral, sí: la suscripción se renueva sola en la tarjeta cada período. Cancelas cuando quieras en “Cancelar suscripción”, al final de la página, con el e-mail de la compra, y el acceso sigue hasta el final del período pagado. El Vitalicio es pago único."
       }
     },
     {
