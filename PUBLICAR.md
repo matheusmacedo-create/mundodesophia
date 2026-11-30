@@ -10,6 +10,26 @@ Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
 Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
 
+## Rastreio (FingerprintJS)
+
+`public/exclusivo/rastreio.js` identifica o visitante (FingerprintJS, `fp.min.js`, v5 MIT) e guarda
+a origem da visita (utm_*, fbclid, gclid, ttclid). Os eventos vão para `window.dataLayer` com
+`visitor_id`: `visitante`, `clique_link` e `begin_checkout`. A bio carrega o mesmo arquivo de
+`https://meuexclusivo.mundodesophya.com/rastreio.js`, então publique o Worker antes da bio.
+
+O mesmo arquivo instala o Meta Pixel `1848243426381805` (conjunto "Mundo de Sophya", Unegocios):
+PageView, Lead (clique para o Telegram) e InitiateCheckout (assinar), com `external_id` = `visitor_id`.
+
+Antifraude: a Fingerprint Pro (chave em `ofertas.js` → `antifraude`) só identifica no clique em assinar.
+
+No checkout da Unico Pag, o mesmo pixel está cadastrado na loja (Integrações → Pixels, "Mundo de Sophya"),
+em todos os produtos da loja (os produtos da Sophya são criados aos montes, então uma lista fixa ficaria
+desatualizada): início do checkout, dados de pagamento e compra paga. Vendas de outros produtos da loja também vão para ele.
+A Fingerprint Pro não pode rodar no checkout: a análise de segurança da Unico Pag recusa `fpjscdn.net`.
+
+Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`
+para `public/exclusivo/fp.min.js`.
+
 ## Publicar de uma máquina comum
 
 ```bash
