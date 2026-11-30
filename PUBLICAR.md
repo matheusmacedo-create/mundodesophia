@@ -5,10 +5,62 @@
 | meuexclusivo.mundodesophya.com | Worker `mundodesophia` (domínio próprio do Worker) | `public/exclusivo/` |
 | bio.mundodesophya.com | Projeto Pages `sophya-bio` | `public/bio/` |
 | meularanjinha.mundodesophya.com | Projeto Pages `sophya-meularanjinha` ("Em breve" antigo, sem uso) | — |
+| mundodesophia-teste.6mb-app.workers.dev/exclusivo/ | Worker `mundodesophia-teste` (versão de teste, mesmo conteúdo da produção) | `public/` |
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
-Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
+Preços, planos, textos, fotos, stories, prévias e a conversa da aba Mensagens são editados no
+**painel** (`/admin`, abaixo). O `public/exclusivo/ofertas.js` é o conteúdo inicial: vale até a
+primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas.js?padrao=1`).
+
+## Painel (/admin)
+
+| Versão | Endereço do painel |
+| --- | --- |
+| Produção | https://meuexclusivo.mundodesophya.com/admin/ |
+| Teste | https://mundodesophia-teste.6mb-app.workers.dev/exclusivo/admin/ |
+
+- **Senha**: secret `ADMIN_SENHA` de cada Worker (Cloudflare → Workers & Pages → `mundodesophia`
+  ou `mundodesophia-teste` → Settings → Variables and Secrets). Para trocar, edite o secret: as
+  sessões abertas caem na hora. A sessão dura 7 dias; 8 senhas erradas seguidas bloqueiam aquele
+  IP por 15 minutos.
+- **Onde fica**: KV `mundodesophia-dados` (binding `DADOS`). A chave `config` tem o conteúdo
+  atual; `hist:*` as últimas 30 versões (aba Histórico, com Restaurar); `arq:*` as fotos e vídeos,
+  servidos em `/m/...`. Teste e produção usam o mesmo KV.
+- **Salvar**: a página atualiza na hora para quem salvou e em até 30 s para o resto (cópia em cada
+  local da Cloudflare). Se duas pessoas editam ao mesmo tempo, o painel avisa antes de salvar por
+  cima. "Pré-visualizar" mostra o que ainda não foi salvo (`/?rascunho=1`, sem Pixel nem GA4).
+- **Fotos**: o painel reduz as fotos e tira os dados do arquivo (como a localização) antes de
+  enviar. Prévias bloqueadas são desfocadas no próprio aparelho de quem envia: o original nunca
+  vai para a internet (a página marca essas prévias com `pre`). Vídeos vão como estão.
+- **Limites**: 25 MB por arquivo (limite do KV). O R2 da conta está desligado; se um dia precisar
+  de vídeos maiores, ligue o R2 no painel da Cloudflare e troque o armazenamento em
+  `src/dinamico.js`. Avançado → "Limpar arquivos sem uso" apaga o que nenhuma versão usa.
+- **O painel não muda**: a bio (`public/bio/`) nem o checkout (`checkout/`).
+- **Código**: `public/exclusivo/admin/index.html` (tela) e `src/dinamico.js` (API, `/m/...` e
+  `ofertas.js` salvo).
+
+## Meu Exclusivo: tema, moeda e stories
+
+- **Tema claro/escuro**: botão de lua/sol no portão 18+ e no topo. Sem escolha salva, segue o
+  aparelho. O escuro usa a mesma paleta do checkout (`checkout/sophya.css`).
+- **Moeda**: em português a página fica em reais; em inglês ou espanhol, dólar; quem está na
+  Europa (pelo fuso horário do aparelho) vê euro. A moeda só entra quando todos os planos têm
+  `precos` e `links` nela em `ofertas.js`; até lá a página fica em reais. Para conferir antes:
+  `?moeda=usd` ou `?moeda=eur` no endereço (nesse modo o botão ainda leva ao checkout em reais).
+  Fora do real, os textos de pagamento falam em cartão em vez de PIX, e os eventos da Meta e do
+  GA4 saem com a moeda e o valor mostrados.
+- **Stories**: tocar na foto de perfil abre os stories, para qualquer visitante.
+- **Aba Mensagens**: quarta aba do feed, com uma conversa de exemplo que aparece aos poucos e um
+  campo bloqueado que abre os planos.
+
+## Bio: Telegram por origem
+
+O botão "Meu conteúdo Exclusivo" muda o `?start=` do bot conforme a origem da visita, para o
+bot separar Facebook, Instagram, TikTok e direto (`START` em `public/bio/index.html`). A origem
+vem, nesta ordem, do `utm_source` do link, do navegador do app (Instagram, Facebook, TikTok),
+do site de onde a pessoa veio e da última origem guardada pelo `rastreio.js`. O jeito mais
+seguro é pôr `?utm_source=instagram`, `?utm_source=tiktok` etc. no link da bio de cada rede.
 
 ## Rastreamento
 
@@ -24,10 +76,12 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Momento | Meta | GA4 |
 | --- | --- | --- |
 | Abriu a bio ou entrou na Meu Exclusivo | `PageView` | `page_view` (sai sozinho) |
-| Bio: clicou no Telegram | `Lead` | `select_content` (link `telegram`) e `generate_lead` |
+| Bio: clicou no Telegram | `Lead` (origem em `content_category`) | `select_content` (link `telegram`) e `generate_lead` (com `origem`) |
 | Bio: clicou no Meu Exclusivo ou no Instagram | — | `select_content` (link `meuexclusivo` / `instagram`) |
-| Viu os planos ou tocou numa prévia bloqueada | `ViewContent` | `view_item_list` |
+| Viu os planos, tocou numa prévia bloqueada ou no campo da aba Mensagens | `ViewContent` | `view_item_list` |
 | Tocou numa prévia | — | `select_content` (`previa_gratis` / `previa_bloqueada`) |
+| Viu um story | — | `select_content` (`stories`, número do story) |
+| Abriu a aba Mensagens | — | `select_content` (`aba`, `mensagens`) |
 | Trocou de plano | — | `select_item` |
 | Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |
@@ -66,6 +120,12 @@ para `public/exclusivo/fp.min.js`.
 npx wrangler deploy
 ```
 
+Depois da primeira publicação com o painel, crie o secret da senha (pede a senha no terminal):
+
+```bash
+npx wrangler secret put ADMIN_SENHA
+```
+
 ## Publicar de uma sessão do Claude na nuvem
 
 Nessas sessões o token da Cloudflare fica salvo no ambiente e o proxy o injeta nas chamadas
@@ -75,11 +135,19 @@ vão embutidos no script. Use `proxy-injected` no lugar do token.
 Worker (meuexclusivo):
 
 ```bash
-node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}'
+node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}' --dinamico
 ```
 
 ```bash
 CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 deploy -c wrangler.inline.jsonc
+```
+
+`--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
+com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
+(nunca na linha de comando):
+
+```bash
+CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 secret put ADMIN_SENHA -c wrangler.inline.jsonc < arquivo-com-a-senha
 ```
 
 Bio (Pages `sophya-bio`, ramo de produção `main`):
