@@ -186,7 +186,7 @@ async function situacao(request, env, ctx) {
   const url = new URL(request.url);
   const hash = url.searchParams.get("h") || "", t = url.searchParams.get("t") || "";
   if (!/^[A-Za-z0-9]{4,40}$/.test(hash)) return json(404, { erro: "não encontrado" });
-  let reg = await env.DADOS.get(PIX + hash, { type: "json", cacheTtl: 0 });
+  let reg = await env.DADOS.get(PIX + hash, { type: "json" });
   if (!reg || reg.t !== t) return json(404, { erro: "não encontrado" });
   if (!reg.pago) {
     // Consulta a Unico Pag no máximo a cada CONFERIR_CADA segundos por PIX (o aviso costuma chegar antes).
@@ -208,7 +208,7 @@ async function aviso(request, env, ctx, seg) {
   const hash = corpo && (corpo.hash || corpo.id);
   if (hash && /^[A-Za-z0-9]{4,40}$/.test(hash)) {
     ctx.waitUntil((async () => {
-      const reg = await env.DADOS.get(PIX + hash, { type: "json", cacheTtl: 0 });
+      const reg = await env.DADOS.get(PIX + hash, { type: "json" });
       if (reg && !reg.pago) await conferir(env, hash, reg);
     })().catch(e => console.log("pix: aviso", e && e.message)));
   }

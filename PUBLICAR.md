@@ -118,14 +118,13 @@ Variables and Secrets → Add, tipo Secret):
 | Secret | O que é | Situação (30/11) |
 | --- | --- | --- |
 | `UNICO_API_TOKEN` | Token da API (Unico Pag → Configurações → API). Nunca no código. | Criado |
-| `UNICO_CLIENTE_DOC` | CPF ou CNPJ do comprador fixo. A Unico Pag exige em todo PIX (API e checkout, mesmo com CPF opcional) e a loja não tem documento cadastrado. | **Falta** |
+| `UNICO_CLIENTE_DOC` | CPF ou CNPJ do comprador fixo. A Unico Pag exige em todo PIX (API e checkout, mesmo com CPF opcional) e a loja não tem documento cadastrado. | Criado |
 | `UNICO_CLIENTE_NOME`, `UNICO_CLIENTE_EMAIL`, `UNICO_CLIENTE_FONE` | Opcionais. Sem eles: "Cliente Mundo de Sophya", o e-mail da conta da Unico Pag e `11000000000` (número que não existe). | — |
 | `ACESSO_LINK` | Opcional. Link mostrado depois do pagamento; sem ele, `https://telegram.me/mundodesophya_bot?start=pago_<código da venda>`. `ACESSO_LINK_MENSAL` etc. valem só para aquele plano. | — |
 
-Sem documento, `/api/pix` responde 503 e nem chama a Unico Pag. Com o `UNICO_CLIENTE_DOC` criado,
-ligue `pixDireto: true` em `ofertas.js`, troque as respostas "Como eu recebo o acesso?" e "É
-discreto?" e o item "Discreto" do `inclui` para o fluxo do PIX (o checkout da Unico Pag pede dados,
-o PIX direto não) e publique o Worker.
+Sem documento, `/api/pix` responde 503 e nem chama a Unico Pag. Ligado em 30/11 (`pixDireto: true`):
+se um dia voltar ao checkout da Unico Pag, troque também as respostas "Como eu recebo o acesso?",
+"É discreto?" e "Paguei e não liberou" e o item "Discreto" do `inclui`, que falam do PIX direto.
 
 ## Rastreamento
 

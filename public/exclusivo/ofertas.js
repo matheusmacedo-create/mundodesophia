@@ -72,7 +72,7 @@ window.OFERTAS = {
   // pessoa preencher nada, e o link de acesso aparece quando o pagamento é confirmado.
   // Precisa dos secrets do Worker (src/pix.js e PUBLICAR.md); sem eles, ou se o PIX falhar, a
   // página segue para o checkout da Unico Pag. false = sempre o checkout da Unico Pag.
-  pixDireto: false,
+  pixDireto: true,
 
   // Antifraude (Fingerprint Pro): roda só quando a pessoa clica em assinar.
   // Cada clique gera uma identificação (requestId) que fica no dataLayer como "antifraude".
@@ -95,7 +95,7 @@ window.OFERTAS = {
     { pt: "Conteúdo novo toda semana", en: "New content every week", es: "Contenido nuevo cada semana" },
     { pt: "Chat privado comigo", en: "Private chat with me", es: "Chat privado conmigo" },
     { pt: "Acesso liberado na hora", en: "Instant access", es: "Acceso inmediato" },
-    { pt: "Discreto: na compra aparece só “Assinatura Digital”", en: "Discreet: the purchase only shows “Assinatura Digital”", es: "Discreto: en la compra solo aparece “Assinatura Digital”" }
+    { pt: "Discreto: sem nome, sem e-mail, sem cadastro", en: "Discreet: no name, no email, no sign-up", es: "Discreto: sin nombre, sin e-mail, sin registro" }
   ],
 
   // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
@@ -220,9 +220,9 @@ window.OFERTAS = {
     {
       p: { pt: "Como eu recebo o acesso?", en: "How do I get access?", es: "¿Cómo recibo el acceso?" },
       r: {
-        pt: "Escolha o plano e pague com PIX ou cartão. Assim que o pagamento é confirmado, o acesso chega no WhatsApp que você informar na compra.",
-        en: "Pick a plan and pay by card (or PIX, in Brazil). As soon as the payment is confirmed, your access arrives on the WhatsApp number you enter at checkout.",
-        es: "Elige el plan y paga con tarjeta (o PIX, en Brasil). En cuanto se confirma el pago, el acceso llega al WhatsApp que informes en la compra."
+        pt: "Aqui mesmo. Escolha o plano e pague o PIX que aparece na tela: assim que ele cai, esta página libera sozinha o botão para entrar no seu acesso no Telegram. O link fica salvo neste aparelho.",
+        en: "Right here. Pick a plan and pay the PIX shown on screen: as soon as it clears, this page unlocks the button to your access on Telegram. The link stays saved on this device.",
+        es: "Aquí mismo. Elige el plan y paga el PIX que aparece en pantalla: en cuanto se acredita, esta página libera sola el botón para entrar a tu acceso en Telegram. El enlace queda guardado en este dispositivo."
       }
     },
     {
@@ -252,9 +252,9 @@ window.OFERTAS = {
     {
       p: { pt: "É discreto?", en: "Is it discreet?", es: "¿Es discreto?" },
       r: {
-        pt: "Sim. Nos e-mails da compra ela aparece só como “Assinatura Digital”, e seus dados são usados só para liberar o seu acesso.",
-        en: "Yes. In the purchase emails it only shows as “Assinatura Digital”, and your details are only used to unlock your access.",
-        es: "Sí. En los e-mails de la compra solo aparece como “Assinatura Digital”, y tus datos solo se usan para liberar tu acceso."
+        pt: "Sim. No PIX você não preenche nome, e-mail nem CPF: é só pagar. A compra aparece só como “Assinatura Digital”.",
+        en: "Yes. With PIX you don't fill in your name, email or ID: just pay. The purchase only shows as “Assinatura Digital”.",
+        es: "Sí. Con PIX no llenas nombre, e-mail ni documento: solo pagas. La compra aparece solo como “Assinatura Digital”."
       }
     },
     {
@@ -263,6 +263,14 @@ window.OFERTAS = {
         pt: "Pode! Me chama no chat e conta sua ideia. Quem tem o Vitalício ganha 10% de desconto.",
         en: "Yes! Message me in the chat and tell me your idea. Lifetime members get 10% off.",
         es: "¡Sí! Escríbeme en el chat y cuéntame tu idea. Quien tiene el Vitalicio tiene 10% de descuento."
+      }
+    },
+    {
+      p: { pt: "Paguei e não liberou. E agora?", en: "I paid and nothing unlocked. What now?", es: "Pagué y no se liberó. ¿Y ahora?" },
+      r: {
+        pt: "Deixe a tela do PIX aberta por alguns segundos: ela confere o pagamento sozinha. Se fechou, é só voltar a esta página no mesmo aparelho. Não gere outro PIX se você já pagou.",
+        en: "Keep the PIX screen open for a few seconds: it checks the payment by itself. If you closed it, just come back to this page on the same device. Don't create another PIX if you already paid.",
+        es: "Deja la pantalla del PIX abierta unos segundos: revisa el pago sola. Si la cerraste, vuelve a esta página en el mismo dispositivo. No generes otro PIX si ya pagaste."
       }
     },
     {
