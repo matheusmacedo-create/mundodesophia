@@ -493,7 +493,7 @@
   const brl = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
-  const checkoutURL = p => String(p.link || C.checkout || "#").split("{plano}").join(encodeURIComponent(p.id));
+  const checkoutURL = (p, fp) => String(p.link || C.checkout || "#").split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
@@ -788,6 +788,34 @@
     } catch (e) {}
   }
 
+  // Antifraude: Fingerprint Pro só no checkout. O agente carrega quando a página abre
+  // (não conta como identificação) e identifica apenas no clique em assinar.
+  const AF = C.antifraude || {};
+  let fpPro = null;
+  function prepAntifraude() {
+    if (fpPro || !AF.fingerprintPro) return;
+    fpPro = import(`https://fpjscdn.net/v3/${encodeURIComponent(AF.fingerprintPro)}`)
+      .then(m => m.load({ region: AF.regiao || "us" }))
+      .catch(() => null);
+  }
+  function antifraude(e, a, p) {
+    if (!fpPro || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (a.dataset.busy) return;
+    a.dataset.busy = "1";
+    const base = window.Rastreio ? window.Rastreio.dados() : {};
+    const tag = { plano: p.id, valor: p.preco, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
+    const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
+    const espera = new Promise(ok => setTimeout(ok, 1500, null));
+    Promise.race([pede, espera]).catch(() => null).then(r => {
+      const reqId = r && r.requestId ? String(r.requestId).replace(/[^A-Za-z0-9_-]/g, "-") : "";
+      const d = { plano: p.id, fp_request_id: (r && r.requestId) || null, fp_visitor_id: (r && r.visitorId) || null, fp_confianca: r && r.confidence ? r.confidence.score : null };
+      try { if (window.Rastreio) window.Rastreio.evento("antifraude", d); else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "antifraude" }, d)); } catch (err) {}
+      delete a.dataset.busy;
+      location.href = checkoutURL(p, reqId);
+    });
+  }
+
   function meta() {
     ROOT.lang = HTML_LANG[lang];
     doc.title = [P.nome, C.marca].filter(Boolean).join(" · ");
@@ -808,6 +836,7 @@
   }
 
   function renderApp() {
+    prepAntifraude();
     app.innerHTML = appHTML();
     wireImages(app);
     select(sel);
@@ -855,7 +884,7 @@
       return;
     }
     const cta = tg.closest("[data-cta]");
-    if (cta) track(planById(cta.dataset.plan));
+    if (cta) { const p = planById(cta.dataset.plan); track(p); antifraude(e, cta, p); }
   });
   doc.addEventListener("change", e => {
     if (e.target.matches('input[name="plano"],input[name="plano-m"]')) select(e.target.value);

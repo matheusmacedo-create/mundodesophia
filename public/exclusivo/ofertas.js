@@ -40,6 +40,15 @@ window.OFERTAS = {
   // Para usar um link de pagamento diferente por plano, preencha "link" dentro do plano.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
+  // Antifraude (Fingerprint Pro): roda só quando a pessoa clica em assinar.
+  // Cada clique gera uma identificação (requestId) que fica no dataLayer como "antifraude".
+  // Para mandar o requestId junto para o checkout, use {fp} no link, ex.: "...?start={plano}_{fp}"
+  // (só faça isso se o bot/checkout souber ler esse formato). Vazio desliga.
+  antifraude: {
+    fingerprintPro: "oEkCus7wfE0NxqVpf26Y", // chave pública (pode ficar no site)
+    regiao: "us"                             // "us", "eu" ou "ap": a região do app no painel da Fingerprint
+  },
+
   // O que TODO plano inclui.
   inclui: [
     { pt: "Todo o feed liberado: fotos e vídeos inéditos", en: "The whole feed unlocked: never-seen photos and videos", es: "Todo el feed desbloqueado: fotos y videos inéditos" },
