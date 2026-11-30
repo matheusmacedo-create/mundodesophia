@@ -7,13 +7,17 @@
 //   POST /api/pix/aviso/<segredo>  aviso da Unico Pag (postback_url); o pagamento é sempre
 //                                  conferido em GET /transactions/{hash} antes de liberar
 //
-// Secrets do Worker (Cloudflare → Workers & Pages → mundodesophia → Settings → Variables and Secrets):
-//   UNICO_API_TOKEN        token da API (painel da Unico Pag → Configurações → API)
-//   UNICO_CLIENTE_NOME, UNICO_CLIENTE_EMAIL, UNICO_CLIENTE_FONE, UNICO_CLIENTE_DOC
-//                          dados fixos enviados como comprador em toda venda
-//   ACESSO_LINK            link de acesso mostrado depois do pagamento
-//                          (ACESSO_LINK_MENSAL, ACESSO_LINK_TRIMESTRAL... valem só para aquele plano)
-// Sem algum deles, /api/pix responde 503 e a página segue para o checkout da Unico Pag.
+// Secret do Worker (Cloudflare → Workers & Pages → mundodesophia → Settings → Variables and Secrets):
+//   UNICO_API_TOKEN        token da API (painel da Unico Pag → Configurações → API). Sem ele, /api/pix
+//                          responde 503 e a página segue para o checkout da Unico Pag.
+// Comprador fixo de toda venda (a API exige): nome "Cliente Mundo de Sophya", o e-mail e o documento
+// da própria conta da Unico Pag (GET /me) e um telefone que não existe (11000000000), para nenhum
+// aviso cair no celular de outra pessoa. Para trocar, crie os secrets UNICO_CLIENTE_NOME,
+// UNICO_CLIENTE_EMAIL, UNICO_CLIENTE_FONE ou UNICO_CLIENTE_DOC.
+// A loja da Unico Pag está sem documento: enquanto não existir o secret UNICO_CLIENTE_DOC (CPF ou
+// CNPJ da empresa), o PIX direto fica parado e a página usa o checkout da Unico Pag.
+// Link de acesso mostrado depois do pagamento: ACESSO_PADRAO abaixo ({hash} = código da venda,
+// {plano} = mensal, trimestral...). Para trocar, crie o secret ACESSO_LINK (ou ACESSO_LINK_MENSAL etc.).
 
 const API = "https://api.cloud.unicopag.com.br/public/v1";
 const PIX = "pix:";              // pix:<hash> → { t, plano, valor, criado, pago }
@@ -21,6 +25,9 @@ const DIAS = 3 * 86400;          // quanto tempo o PIX fica guardado no KV
 const CONFERIR_CADA = 12;        // segundos entre duas consultas à Unico Pag do mesmo PIX
 const LIMITE = 6;                // PIX criados por IP a cada 10 minutos
 const CONFIG = "config";
+const ME = "unico:me";          // e-mail e documento da conta (GET /me), guardados por um dia
+const FONE_PADRAO = "11000000000";
+const ACESSO_PADRAO = "https://telegram.me/mundodesophya_bot?start=pago_{hash}";
 
 // Planos quando nada foi salvo no painel: os mesmos preços e ofertas de public/exclusivo/ofertas.js.
 // A página manda o preço que mostra; se for diferente daqui, o PIX não é criado e ela segue para o
@@ -40,9 +47,36 @@ export async function pix(request, env, ctx, rota) {
 
 const digitos = v => String(v || "").replace(/\D/g, "");
 const centavos = v => Math.round(Number(v) * 100);
-const pronto = env => !!(env.DADOS && env.UNICO_API_TOKEN && env.UNICO_CLIENTE_NOME && env.UNICO_CLIENTE_EMAIL
-  && digitos(env.UNICO_CLIENTE_FONE).length >= 10 && digitos(env.UNICO_CLIENTE_DOC).length >= 11 && env.ACESSO_LINK);
-const acessoDo = (env, plano) => env["ACESSO_LINK_" + String(plano).toUpperCase()] || env.ACESSO_LINK;
+const pronto = env => !!(env.DADOS && env.UNICO_API_TOKEN);
+const acessoDo = (env, plano, hash) => String(env["ACESSO_LINK_" + String(plano).toUpperCase()] || env.ACESSO_LINK || ACESSO_PADRAO)
+  .split("{hash}").join(encodeURIComponent(hash)).split("{plano}").join(encodeURIComponent(plano));
+
+// Comprador fixo: secrets UNICO_CLIENTE_* ou, sem eles, os dados da própria conta (GET /me).
+async function comprador(env) {
+  let me = null;
+  if (!env.UNICO_CLIENTE_EMAIL || !env.UNICO_CLIENTE_DOC) {
+    me = await env.DADOS.get(ME, { type: "json" });
+    if (!me) {
+      const r = await unico(env, "GET", "/me");
+      const d = r.dados || {};
+      if (r.status !== 200 || !d.user || !d.user.email) {
+        console.log("pix: GET /me", r.status, JSON.stringify(d).slice(0, 300));
+        // Só o código (sem os dados), para entender a falha.
+        return { erro: `GET /me ${r.status}${d.message ? ": " + String(d.message).slice(0, 120) : ""}` };
+      }
+      // A loja pode não ter documento: aí a venda vai sem CPF (o checkout da loja tem CPF opcional).
+      me = { email: d.user.email, doc: digitos(d.document) };
+      await env.DADOS.put(ME, JSON.stringify(me), { expirationTtl: 86400 });
+    }
+  }
+  const doc = digitos(env.UNICO_CLIENTE_DOC) || (me && me.doc) || "";
+  return {
+    name: env.UNICO_CLIENTE_NOME || "Cliente Mundo de Sophya",
+    email: env.UNICO_CLIENTE_EMAIL || me.email,
+    phone_number: digitos(env.UNICO_CLIENTE_FONE) || FONE_PADRAO,
+    ...(doc ? { document: doc } : {}),
+  };
+}
 
 async function unico(env, metodo, caminho, corpo) {
   const r = await fetch(API + caminho, {
@@ -97,6 +131,11 @@ async function criar(request, env, ctx) {
   const ip = request.headers.get("cf-connecting-ip") || "";
   if (await passouDoLimite(ip)) return json(429, { erro: "muitos PIX gerados; tente de novo em alguns minutos" });
 
+  const cliente = await comprador(env);
+  if (!cliente || cliente.erro) return json(503, { erro: "não foi possível ler a conta da Unico Pag", motivo: cliente && cliente.erro });
+  // A Unico Pag exige CPF ou CNPJ em todo PIX (API e checkout). Sem documento na loja nem no secret
+  // UNICO_CLIENTE_DOC, nem tenta: a página segue na hora para o checkout da Unico Pag.
+  if (!cliente.document) return json(503, { erro: "sem CPF/CNPJ do comprador fixo (secret UNICO_CLIENTE_DOC)" });
   const url = new URL(request.url);
   const tr = corpo.tracking && typeof corpo.tracking === "object" ? corpo.tracking : {};
   const curto = v => (v == null ? undefined : String(v).slice(0, 200));
@@ -105,12 +144,7 @@ async function criar(request, env, ctx) {
     payment_method: "pix",
     installments: 1,
     cart: [{ hash: oferta[1], title: "Assinatura Digital", price: centavos(p.preco), quantity: 1 }],
-    customer: {
-      name: env.UNICO_CLIENTE_NOME,
-      email: env.UNICO_CLIENTE_EMAIL,
-      phone_number: digitos(env.UNICO_CLIENTE_FONE),
-      document: digitos(env.UNICO_CLIENTE_DOC),
-    },
+    customer: cliente,
     // Mesmo caminho da página (em produção /api/pix; na versão de teste, /exclusivo/api/pix).
     postback_url: `${url.origin}${url.pathname.replace(/\/api\/pix\/?$/, "")}/api/pix/aviso/${await segredo(env)}`,
     ip_address: ip || undefined,
@@ -124,7 +158,9 @@ async function criar(request, env, ctx) {
   const qr = d.pix && d.pix.pix_qr_code;
   if (r.status >= 300 || d.errors || !d.hash || !qr) {
     console.log("pix: falha ao criar", r.status, JSON.stringify(d).slice(0, 500));
-    return json(502, { erro: "não foi possível gerar o PIX" });
+    // Só a mensagem da Unico Pag (sem dados do comprador), para entender a falha.
+    const motivo = [d.message, d.error, typeof d.errors === "string" ? d.errors : d.errors && Object.keys(d.errors).join(",")].filter(Boolean).join(" | ").slice(0, 200);
+    return json(502, { erro: "não foi possível gerar o PIX", status: r.status, motivo });
   }
   const t = crypto.randomUUID();
   const valor = (+d.amount_total || centavos(p.preco)) / 100;
@@ -160,7 +196,7 @@ async function situacao(request, env, ctx) {
       reg = await conferir(env, hash, reg);
     }
   }
-  if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano) });
+  if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano, hash) });
   const fim = ["refused", "cancelled", "refunded", "failed", "chargeback"].includes(reg.situacao);
   return json(200, { status: fim ? "cancelado" : "aguardando" });
 }

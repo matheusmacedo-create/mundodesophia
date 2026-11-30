@@ -1402,7 +1402,7 @@
   /* ---------- PIX direto: QR Code e copia e cola na própria página (src/pix.js) ---------- */
   // O PIX em andamento fica neste aparelho (ms_pix): quem volta à página vê o mesmo PIX ou o acesso.
   const PIX_KEY = "ms_pix", PIX_REUSO = 30 * 60e3, PIX_VALIDADE = 6 * 36e5;
-  let pixTimer = 0, pixAtual = null;
+  let pixTimer = 0, pixAtual = null, pixIndisponivel = false;
   const pixEl = () => $(".pix-bg", app);
   const pixLer = () => { try { const x = JSON.parse(store.get(PIX_KEY)); return x && x.hash && x.t ? x : null; } catch (e) { return null; } };
   const pixGuardar = x => store.set(PIX_KEY, x ? JSON.stringify(x) : "");
@@ -1481,7 +1481,9 @@
       gaEvent("add_payment_info", { currency: "BRL", value: x.valor, payment_type: "pix", items: [item(p)] });
       if (openEl === el) { pixMostrar(x); pixConferir(x); }
     } catch (e) {
-      // Sem PIX direto (não configurado ou falha): segue para o checkout da Unico Pag.
+      // Sem PIX direto (não configurado ou falha): segue para o checkout da Unico Pag e, nesta visita,
+      // os próximos cliques já vão direto para lá.
+      if (e === 503) pixIndisponivel = true;
       closeOverlay();
       location.href = checkoutURL(p);
     }
@@ -1586,7 +1588,7 @@
     if (cta) {
       const p = planById(cta.dataset.plan);
       track(p);
-      if (pixOn() && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); pixComecar(p); return; }
+      if (pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); pixComecar(p); return; }
       antifraude(e, cta, p); leave(e, cta); return;
     }
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
