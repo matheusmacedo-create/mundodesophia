@@ -5,6 +5,7 @@
 | meuexclusivo.mundodesophya.com | Worker `mundodesophia` (domínio próprio do Worker) | `public/exclusivo/` |
 | bio.mundodesophya.com | Projeto Pages `sophya-bio` | `public/bio/` |
 | meularanjinha.mundodesophya.com | Projeto Pages `sophya-meularanjinha` ("Em breve" antigo, sem uso) | — |
+| app.mundodesophya.com | Worker `sophya-app` (domínio próprio do Worker) | `integracao-meta/` |
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
@@ -167,3 +168,44 @@ produtos. Por isso o visual da página só entra nessas três ofertas:
 Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
 resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres e scripts com
 `function (`, `fetch` ou `innerHTML`.
+
+## Integração com a Meta (app.mundodesophya.com)
+
+O app de atendimento do Instagram e do Messenger roda num Worker separado, `sophya-app`, com
+domínio próprio app.mundodesophya.com. Ele recebe os webhooks da Meta, guarda as mensagens e os
+comentários no banco D1 `sophya-conversas` (apagados depois de `RETENCAO_DIAS`) e serve as páginas
+que o painel da Meta pede.
+
+| O quê | Onde |
+| --- | --- |
+| Configuração (domínio, banco, textos públicos, rotina diária) | `integracao-meta/wrangler.jsonc` |
+| Webhook, callbacks de exclusão e desautorização, rotas | `integracao-meta/src/index.js` |
+| Páginas: início, `/privacidade`, `/termos`, `/exclusao-de-dados` | `integracao-meta/src/paginas.js` |
+| Tabelas do banco | `integracao-meta/schema.sql` |
+| Testes | `node --test integracao-meta/test/` |
+
+Segredos (`META_APP_SECRET`, `META_VERIFY_TOKEN` e, depois, `META_PAGE_TOKEN`) ficam só como
+secrets do Worker, nunca no repositório. O passo a passo do painel da Meta, com o que colar em cada
+campo, está em [CRIAR-APP-META.md](CRIAR-APP-META.md).
+
+Primeira vez: crie o banco, copie o `database_id` para o lugar de `PREENCHER` em
+`integracao-meta/wrangler.jsonc` e crie as tabelas. Os comandos abaixo são os de uma sessão do
+Claude na nuvem; numa máquina comum, tire o `CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false`
+do começo. O `-c integracao-meta/wrangler.jsonc` é obrigatório: sem ele o wrangler usa o
+`wrangler.jsonc` da raiz (Worker `mundodesophia`) e pode gravar a ligação com o banco nele.
+
+```bash
+CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 d1 create sophya-conversas -c integracao-meta/wrangler.jsonc
+```
+
+```bash
+CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 d1 execute sophya-conversas --remote --file integracao-meta/schema.sql -c integracao-meta/wrangler.jsonc
+```
+
+Publicar de uma sessão do Claude na nuvem (o Worker não tem assets, então o deploy direto funciona):
+
+```bash
+CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 deploy -c integracao-meta/wrangler.jsonc
+```
+
+De uma máquina comum: `npx wrangler deploy -c integracao-meta/wrangler.jsonc`.

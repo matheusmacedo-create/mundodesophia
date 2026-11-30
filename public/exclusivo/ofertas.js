@@ -241,6 +241,11 @@ window.OFERTAS = {
 
   links: {
     bio: "https://bio.mundodesophya.com/",
-    sair: "https://www.google.com"
+    sair: "https://www.google.com",
+    // Links obrigatórios do rodapé (as páginas ficam no app da Meta, app.mundodesophya.com).
+    // Vazio esconde o link.
+    privacidade: "https://app.mundodesophya.com/privacidade",
+    termos: "https://app.mundodesophya.com/termos",
+    exclusao: "https://app.mundodesophya.com/exclusao-de-dados"
   }
 };

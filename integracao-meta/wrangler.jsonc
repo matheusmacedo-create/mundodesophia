@@ -1,0 +1,52 @@
+{
+  // Worker "sophya-app": app de atendimento da Meta (Instagram e Messenger) em app.mundodesophya.com.
+  // Recebe os webhooks, guarda as mensagens e comentários no D1 e serve as páginas que o painel
+  // da Meta pede (privacidade, termos, exclusão de dados). Código em src/, testes em test/.
+  "name": "sophya-app",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  // Conta Cloudflare onde está a zona mundodesophya.com.
+  "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Domínio próprio do Worker (a Cloudflare cria o DNS e o certificado sozinha).
+  "routes": [
+    { "pattern": "app.mundodesophya.com", "custom_domain": true }
+  ],
+  // Banco D1 com os eventos recebidos e os pedidos de exclusão. Para criar (sempre com -c, senão o
+  // wrangler usa o wrangler.jsonc da raiz):
+  //   npx wrangler d1 create sophya-conversas -c integracao-meta/wrangler.jsonc
+  // copie o database_id que aparecer para o lugar de PREENCHER e crie as tabelas:
+  //   npx wrangler d1 execute sophya-conversas --remote --file integracao-meta/schema.sql -c integracao-meta/wrangler.jsonc
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sophya-conversas", "database_id": "4104353e-6d60-4f10-87ef-c43440b6cef5" }
+  ],
+  // Textos públicos usados nas páginas. Campo vazio some do texto.
+  // PENDENTE ANTES DA REVISÃO (decisão só do dono, CRIAR-APP-META.md seção 1): CONTROLADOR_NOME
+  // ainda é a marca, e a LGPD pede o nome civil ou a razão social de quem responde pelos dados.
+  // CONTROLADOR_NOME: nome civil completo ou razão social do controlador.
+  // CONTROLADOR_DOC: CPF ou CNPJ de quem responde pelos dados (só preencha se quiser publicar).
+  // CONTATO_EMAIL: e-mail de contato monitorado; vazio = o contato é a DM no Instagram abaixo.
+  // Tudo aqui fica público (repositório e páginas).
+  // RETENCAO_DIAS: depois de quantos dias os eventos são apagados (rotina diária abaixo).
+  "vars": {
+    "CONTROLADOR_NOME": "Mundo de Sophya",
+    "CONTROLADOR_DOC": "",
+    "CONTATO_EMAIL": "",
+    "INSTAGRAM": "sophia.coutinhofsp",
+    "RETENCAO_DIAS": "90"
+  },
+  // Rotina diária (06:17 UTC) que apaga os eventos mais antigos que RETENCAO_DIAS.
+  "triggers": {
+    "crons": ["17 6 * * *"]
+  }
+  // Segredos: NUNCA neste arquivo (o repositório é público). Ficam como secrets do Worker,
+  // gravados no painel da Cloudflare (Workers & Pages → sophya-app → Settings → Variables and
+  // Secrets → tipo Secret) ou com:
+  //   npx wrangler secret put META_VERIFY_TOKEN -c integracao-meta/wrangler.jsonc
+  //   META_VERIFY_TOKEN   texto que nós inventamos e colamos no painel da Meta (Webhooks)
+  //   META_APP_SECRET     Chave secreta do app (Meta → Configurações do app → Básico)
+  //   META_IG_APP_SECRET  opcional: Chave secreta do app do Instagram, se o app usar
+  //                       "login do Instagram" (a Meta pode assinar os webhooks com ela;
+  //                       o Worker só a aceita em avisos do Instagram, nunca nos da Página)
+}
