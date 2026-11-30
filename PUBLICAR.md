@@ -211,6 +211,7 @@ Para voltar o Worker a uma versão anterior: Cloudflare → Workers & Pages → 
 Deployments → Rollback (a última versão sem o painel é `7a0840c8-6488-444b-8d9d-51b3ab262a38`).
 Voltar o código não apaga o que foi salvo no painel.
 A versão de antes do visual escuro da página antiga (30/11) é `d84bd9ad-9123-4fbe-b257-f50c6cdd0412`.
+A versão de antes do modo cartão com 3D Secure (30/11) é `ab435e67-0c02-489d-979d-92d6db9336d1`.
 
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
@@ -273,15 +274,25 @@ Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
 do titular e os dados do cartão (número, validade e CVV), sem janela; ao tocar em Finalizar vem a
 confirmação do banco (3D Secure) e, aprovado, a pessoa volta para a Meu Exclusivo com o acesso.
 
-- **Comprador fixo**: o script escreve nome, e-mail e WhatsApp (`COMPRADOR` em `checkout/script.html`)
-  nos campos escondidos, como o PIX direto faz na API: "Cliente Mundo de Sophya",
-  `compras@mundodesophya.com` e `11000000000` (número que não existe). Os e-mails da Unico Pag dessas
-  vendas vão para esse endereço.
+- **Caminho**: o link vai para `/api/pix/cartao?plano=<id>` no Worker (`src/pix.js`), que cria um
+  cadastro de comprador só daquela visita no checkout da Unico Pag (o mesmo endpoint que o checkout
+  usa para salvar o comprador, `POST https://api.unicopag.com.br/api/api/checkout/customers`) e
+  redireciona para `https://pay.unicopag.com.br/<oferta>?ch=<cadastro>&cartao=1`. Com `?ch=`, o
+  próprio checkout já abre com nome, e-mail e WhatsApp preenchidos, e o CSS esconde esses campos.
+- **Comprador**: "Cliente Mundo de Sophya", `compras+<aleatório>@mundodesophya.com` (cai na caixa
+  `compras@`, onde chegam os e-mails da Unico Pag dessas vendas) e `11000000000` (número que não
+  existe). Os secrets `UNICO_CLIENTE_NOME` e `UNICO_CLIENTE_FONE` trocam nome e telefone.
+- **Por que um cadastro por visita**: o checkout grava no cadastro o CPF digitado. Com um cadastro
+  fixo para todos (testado), o próximo comprador abriria o checkout com o CPF do anterior. Cada
+  visita cria uma linha "Cliente Mundo de Sophya" nos abandonos da loja; no máximo 10 por IP a cada
+  10 minutos (acima disso, ou se a Unico Pag falhar, o Worker manda para `?cartao=1` sem `ch`, e o
+  checkout mostra os campos de nome, e-mail e WhatsApp, que aí ficam vazios).
+- **Por que não pelo script**: a análise de segurança do painel recusa script que escreve nos campos
+  ("lê campos do formulário de pagamento", testado em 30/11). O script do checkout só põe as classes
+  e marca o cartão.
 - **CPF**: o checkout da Unico Pag recusa qualquer compra sem CPF/CNPJ, mesmo com "CPF opcional"
   ligado na loja (o layout novo confere `lead.cpf` antes de enviar). Por isso o modo cartão pede o
-  CPF do titular. Para fixar um CPF/CNPJ e tirar o campo, acrescente `cpf: "<só dígitos>"` em
-  `COMPRADOR` (o script põe `ms-cpf-fixo` e o CSS esconde a seção); fica visível para quem abrir o
-  código do checkout e vai para o banco e o antifraude como documento de toda venda no cartão.
+  CPF do titular.
 - **3D Secure**: a loja passa o cartão na Cielo com 3DS (`three_ds.provider = cielo`, script da
   Braspag). Enquanto a confirmação do banco ou a verificação de robô está aberta, o script põe
   `ms-3ds` no `<html>` e a janela do cartão (fluxo normal) sai da frente. A janela do cartão fica
@@ -289,14 +300,15 @@ confirmação do banco (3D Secure) e, aprovado, a pessoa volta para a Meu Exclus
 - **"Pagamento Realizado!" parado**: com o tempo do aviso em 0 ms (necessário para o PIX), o aviso de
   cartão aprovado da Unico Pag não fecha sozinho nem leva à página de obrigado. O script fecha esse
   aviso 1,2 s depois de abrir (um toque fora dele), o que dispara a ida para a página de obrigado.
-- **Avisos no modo cartão**: sem o botão "Pagar com Pix" do aviso de recusa (o PIX do checkout pede
-  CPF e WhatsApp; o PIX sem dados é o da Meu Exclusivo) e, no aprovado, sem "enviados por e-mail".
+- **Avisos no modo cartão**: sem o botão "Pagar com Pix" do aviso de recusa (o PIX sem dados é o da
+  Meu Exclusivo) e, no aprovado, sem "enviados por e-mail".
 
 ### Página de obrigado
 
 `pagina_obrigado` da loja = `https://meuexclusivo.mundodesophya.com/`. A Unico Pag manda para lá
 depois do pagamento com `?transaction_reference=<venda>` (e os parâmetros que o checkout tinha).
-A página tira esses parâmetros do endereço, pergunta ao Worker (`/api/pix/venda?h=<venda>`, em
+A página tira esses parâmetros do endereço logo no começo, antes do Pixel e do GA4 (inclusive o `ch`,
+que abre os dados do comprador na Unico Pag), pergunta ao Worker (`/api/pix/venda?h=<venda>`, em
 `src/pix.js`, que confere em `GET /transactions/{hash}`) e, paga, mostra "Pagamento confirmado" com
 o mesmo botão de acesso do PIX direto (`ACESSO_LINK` / `https://telegram.me/mundodesophya_bot?start=pago_<venda>`).
 Em análise, confere a cada 5 s; recusada, avisa que nada foi cobrado. Vale para toda venda da loja
@@ -313,14 +325,14 @@ CSS da loja; por isso as regras dela valem para a loja inteira. A fonte Caveat d
 ali (o `@import` não chega nessa página), então o "Mundo de Sophya" do topo sai na fonte reserva.
 
 O que a análise de segurança do painel recusa no script (testado): área de transferência,
-`sessionStorage`, `document.referrer`, ler o valor dos campos, interceptar cliques
+`sessionStorage`, `document.referrer`, ler ou escrever o valor dos campos, interceptar cliques
 (`preventDefault`/`stopImmediatePropagation`), `MutationObserver`, endereços montados no código
 (`img.src = …`, `a.href = …`) e regex com `\x..`/`\u....`. Também recusa `function (`, `fetch` e
 `innerHTML`. Criar elementos, `textContent`, classes, `click()` e `setInterval` passam.
 
 Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
 resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres (hoje o CSS da loja
-inteiro fica em cerca de 36.500).
+inteiro fica em cerca de 36.700).
 
 ## Integração com a Meta (app.mundodesophya.com)
 

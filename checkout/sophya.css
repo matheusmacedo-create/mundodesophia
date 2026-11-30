@@ -326,17 +326,16 @@ html.ms-sophya:not(.ms-so-cartao) #uc-checkout .uc-col--form:has(#phone_number:p
 }
 html.ms-sophya .ms-cta-nota { margin: 10px 0 18px; text-align: center; color: #806a73; font-size: 12.5px; font-weight: 700; }
 
-/* Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): o script escreve nome,
-   e-mail e WhatsApp fixos nos campos e marca o cartão. Na página ficam só o CPF do titular (o
-   checkout não aceita compra sem CPF) e os dados do cartão, sem janela; depois, a confirmação do
-   banco. Com o CPF fixo no script ("ms-cpf-fixo"), sai também o CPF. */
-html.ms-so-cartao #uc-checkout .uc-field:has(#name),
-html.ms-so-cartao #uc-checkout .uc-field:has(#email),
-html.ms-so-cartao #uc-checkout .uc-field:has(#phone_number),
-html.ms-so-cartao #uc-checkout .uc-section--identification .uc-section-number,
-html.ms-so-cartao.ms-cpf-fixo #uc-checkout .uc-section--identification { display: none !important; }
-html.ms-so-cartao #uc-checkout .uc-section--identification .uc-section-title::after { content: "Titular do cartão"; }
-html.ms-so-cartao #uc-checkout .uc-section--identification .uc-section-desc::after { content: "O banco pede o CPF de quem é o cartão"; }
+/* Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): nome, e-mail e WhatsApp
+   chegam preenchidos do cadastro de ?ch= (o Worker cria um por visita) e somem; fica o CPF do titular
+   (o checkout não aceita compra sem CPF) e os dados do cartão, sem janela; depois, a confirmação do
+   banco. Campo que chegar vazio (sem ?ch=) continua aparecendo, para a pessoa preencher. */
+html.ms-so-cartao #uc-checkout .uc-field:has(#name:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-field:has(#email:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-field:has(#phone_number:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-section--identification .uc-section-number { display: none !important; }
+html.ms-so-cartao #uc-checkout .uc-section--identification:not(:has(#name:placeholder-shown, #email:placeholder-shown, #phone_number:placeholder-shown)) .uc-section-title::after { content: "Titular do cartão"; }
+html.ms-so-cartao #uc-checkout .uc-section--identification:not(:has(#name:placeholder-shown, #email:placeholder-shown, #phone_number:placeholder-shown)) .uc-section-desc::after { content: "O banco pede o CPF de quem é o cartão"; }
 html.ms-so-cartao #uc-checkout label[for="cpf"]::after { content: "CPF do titular do cartão"; }
 html.ms-so-cartao #uc-checkout .uc-field:has(#cpf)::after { content: "Usado só pelo banco para aprovar o pagamento."; }
 html.ms-sophya.ms-so-cartao #uc-checkout .uc-section--payment { display: block !important; }

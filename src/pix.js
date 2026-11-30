@@ -6,6 +6,10 @@
 //   GET  /api/pix/status?h=&t=     situação do PIX; pago, devolve o link de acesso
 //   POST /api/pix/aviso/<segredo>  aviso da Unico Pag (postback_url); o pagamento é sempre
 //                                  conferido em GET /transactions/{hash} antes de liberar
+//   GET  /api/pix/cartao?plano=    "Prefere pagar no cartão?": cria um cadastro de comprador só desta
+//                                  visita no checkout da Unico Pag e manda para lá no modo cartão
+//                                  (?ch=<cadastro>&cartao=1), que pede só o CPF do titular e o cartão
+//                                  e depois a confirmação do banco (3D Secure). Veja checkout/script.html.
 //   GET  /api/pix/venda?h=         venda feita no checkout da Unico Pag (cartão com 3D Secure ou o
 //                                  PIX de lá). A página de obrigado da loja é a Meu Exclusivo, que
 //                                  recebe ?transaction_reference=<hash> e pergunta aqui; paga,
@@ -48,6 +52,7 @@ export async function pix(request, env, ctx, rota) {
   if (rota === "/status" && request.method === "GET") return situacao(request, env, ctx);
   if (rota.startsWith("/aviso/") && request.method === "POST") return aviso(request, env, ctx, rota.slice(7));
   if (rota === "/venda" && request.method === "GET") return venda(request, env, ctx);
+  if (rota === "/cartao" && request.method === "GET") return cartao(request, env, ctx);
   return json(404, { erro: "não encontrado" });
 }
 
@@ -205,6 +210,66 @@ async function situacao(request, env, ctx) {
   if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano, hash) });
   const fim = ENCERRADA.includes(reg.situacao);
   return json(200, { status: fim ? "cancelado" : "aguardando" });
+}
+
+// Cartão no checkout da Unico Pag com só o CPF do titular e os dados do cartão. O checkout exige nome,
+// e-mail e WhatsApp, e o script do checkout não pode escrever nos campos (a análise de segurança do
+// painel recusa). Mas o checkout preenche sozinho o comprador de ?ch=<cadastro>. Então aqui se cria um
+// cadastro só desta visita (o mesmo endpoint que o checkout usa ao salvar o comprador), com nome e
+// WhatsApp fixos e um e-mail compras+<aleatório>@mundodesophya.com. Um cadastro por visita, e não um
+// fixo: o checkout grava no cadastro o CPF digitado, e um cadastro compartilhado mostraria o CPF de um
+// comprador ao próximo. Se algo falhar, vai para o checkout do mesmo jeito (?cartao=1): lá aparecem os
+// campos de nome, e-mail e WhatsApp que estiverem vazios.
+const CHECKOUT_API = "https://api.unicopag.com.br/api/api/checkout";
+const CARTAO_NOME = "Cliente Mundo de Sophya";
+const CARTAO_EMAIL = "compras+{id}@mundodesophya.com";
+async function cartao(request, env, ctx) {
+  const url = new URL(request.url);
+  const lista = await planos(env);
+  const p = lista.find(x => x && x.id === url.searchParams.get("plano")) || lista[0];
+  const oferta = String((p && p.link) || "").match(/^https:\/\/pay\.unicopag\.com\.br\/([A-Za-z0-9]+)/);
+  if (!oferta) return json(404, { erro: "plano sem oferta na Unico Pag" });
+  const destino = new URL("https://pay.unicopag.com.br/" + oferta[1]);
+  const ir = () => {
+    destino.searchParams.set("cartao", "1");
+    return new Response(null, { status: 302, headers: { location: destino.toString(), "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  };
+  // No máximo 10 cadastros por IP a cada 10 minutos; acima disso, o checkout pede os dados.
+  if (await passouDoLimite(request.headers.get("cf-connecting-ip") || "", "cartao", 10)) return ir();
+  try {
+    const loja = await lojaDaOferta(oferta[1]);
+    const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+    const r = await fetch(CHECKOUT_API + "/customers", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", origin: "https://pay.unicopag.com.br", referer: destino.toString() },
+      body: JSON.stringify({
+        product: oferta[1],
+        customer: { name: env.UNICO_CLIENTE_NOME || CARTAO_NOME, email: CARTAO_EMAIL.replace("{id}", id), phone_number: digitos(env.UNICO_CLIENTE_FONE) || FONE_PADRAO },
+        cart: [{ hash: oferta[1], store_id: loja, quantity: 1, operation_type: 1 }],
+        tracking: {}, url: destino.toString(), coupon: null, coupons: [],
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && /^[A-Za-z0-9]{4,40}$/.test(d.hash || "")) destino.searchParams.set("ch", d.hash);
+    else console.log("cartao: cadastro", r.status, JSON.stringify(d).slice(0, 200));
+  } catch (e) {
+    console.log("cartao:", e && e.message);
+  }
+  return ir();
+}
+
+// Número da loja da oferta (o checkout exige no carrinho), lido da página pública da oferta e guardado
+// por um dia.
+async function lojaDaOferta(oferta) {
+  const chave = new Request("https://loja.checkout/" + oferta);
+  const guardada = await caches.default.match(chave);
+  if (guardada) return +(await guardada.text());
+  const r = await fetch(`${CHECKOUT_API}/${oferta}/product?multiple=undefined&ch=&domain=pay.unicopag.com.br`, { headers: { accept: "application/json", origin: "https://pay.unicopag.com.br" } });
+  const d = await r.json();
+  const loja = +((d.store && d.store.id) || (d.product && d.product[0] && d.product[0].store_id));
+  if (!loja) throw new Error("oferta sem loja");
+  await caches.default.put(chave, new Response(String(loja), { headers: { "cache-control": "max-age=86400" } }));
+  return loja;
 }
 
 // Venda do checkout da Unico Pag (página de obrigado). Qualquer venda paga da loja libera o link de

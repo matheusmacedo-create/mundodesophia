@@ -1,25 +1,22 @@
 <script>
 {
   // A loja é só da Sophya: janela de pagamento em toda oferta; ms-<plano> nas três da Meu Exclusivo.
-  // Este script só põe classes, cria as janelas, clica nos botões do próprio checkout e, no modo
-  // cartão, escreve o comprador fixo nos campos escondidos (regras do painel: PUBLICAR.md).
-  // A página do pedido (/customer/...) não roda script.
+  // Este script só põe classes, cria as janelas e clica nos botões do próprio checkout
+  // (regras do painel: PUBLICAR.md). A página do pedido (/customer/...) não roda script.
   const planos = { "9vojh2ujyf": "mensal", "fwfaray9lc": "trimestral", "m4w6jm378v": "vitalicio" };
   const pagina = (location.pathname.split("/")[1] || "").toLowerCase();
   const plano = planos[pagina];
-  // Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): a página mostra só os
-  // dados do cartão e o CPF do titular (o checkout recusa compra sem CPF, mesmo com "CPF opcional");
-  // depois vem a confirmação do banco (3D Secure). Nome, e-mail e WhatsApp vão fixos, como no PIX
-  // direto (src/pix.js). Com um "cpf" aqui, o CPF também vai fixo e some da página.
+  // Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): a página mostra só o CPF do
+  // titular (o checkout recusa compra sem CPF, mesmo com "CPF opcional") e os dados do cartão; depois
+  // vem a confirmação do banco (3D Secure). Nome, e-mail e WhatsApp chegam preenchidos pelo próprio
+  // checkout, do cadastro de ?ch= que o Worker cria (src/pix.js, /api/pix/cartao).
   const soCartao = /[?&]cartao=1(&|$)/.test(location.search);
-  const COMPRADOR = { name: "Cliente Mundo de Sophya", email: "compras@mundodesophya.com", phone_number: "11000000000" };
 
   if (pagina && pagina !== "customer") {
     const H = document.documentElement;
     H.classList.add("ms-sophya");
     if (plano) H.classList.add("ms-" + plano);
     if (soCartao) H.classList.add("ms-so-cartao");
-    if (soCartao && COMPRADOR.cpf) H.classList.add("ms-cpf-fixo");
 
     const $ = s => document.querySelector(s);
     const el = (tag, cls, txt) => {
@@ -103,7 +100,6 @@
     voltar.setAttribute("aria-label", "Fechar");
     voltar.addEventListener("click", fechar);
 
-    const escritos = new Set();
     let marcou = false, aprovado = null;
     setInterval(() => {
       // Enquanto a confirmação do banco (3D Secure) ou a verificação de robô estiver aberta,
@@ -122,13 +118,6 @@
         return;
       }
       // Modo cartão: o formulário fica na própria página, já no cartão de crédito
-      Object.keys(COMPRADOR).forEach(id => {
-        const c = document.getElementById(id);
-        if (!c || escritos.has(c)) return;
-        escritos.add(c);
-        c.value = COMPRADOR[id];
-        ["input", "change", "blur"].forEach(t => c.dispatchEvent(new Event(t, { bubbles: true })));
-      });
       const aba = $(".uc-payment-tab--credit .uc-payment-tab-head");
       if (aba && !marcou) { marcou = true; aba.click(); }
     }, 400);

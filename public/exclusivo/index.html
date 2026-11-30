@@ -518,6 +518,18 @@
   // Pré-visualização do painel (/admin): ?rascunho mostra o que ainda não foi salvo, guardado
   // neste navegador pelo painel. Nesse modo nada é medido (Pixel e GA4 ficam desligados).
   const RASCUNHO = new URLSearchParams(location.search).has("rascunho");
+  // Volta do checkout da Unico Pag (página de obrigado da loja): guarda a venda e, antes do Pixel e do
+  // GA4, tira do endereço o que o checkout acrescenta, inclusive o ch (código do cadastro do comprador
+  // na Unico Pag, que abre os dados dele lá). A venda é conferida em vendaRetomar().
+  const VOLTA = (() => {
+    const q = new URLSearchParams(location.search), venda = q.get("transaction_reference") || "";
+    const tirar = ["transaction_reference", "unico_track_purchase", "cartao", "ch"].filter(k => q.has(k));
+    if (tirar.length) {
+      for (const k of tirar) q.delete(k);
+      try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch (e) {}
+    }
+    return venda;
+  })();
   if (RASCUNHO) {
     try { const r = JSON.parse(localStorage.getItem("ms_rascunho")); if (r && Array.isArray(r.planos)) window.OFERTAS = r; } catch (e) {}
   }
@@ -833,9 +845,10 @@
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
   const checkoutURL = (p, fp) => String(linkOf(p)).split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
-  // "Prefere pagar no cartão?": o checkout da Unico Pag no modo cartão (checkout/script.html), que
-  // pede só os dados do cartão e o CPF do titular e depois a confirmação do banco (3D Secure).
-  const cartaoURL = (p, fp) => { const u = checkoutURL(p, fp); return u + (u.includes("?") ? "&" : "?") + "cartao=1"; };
+  // "Prefere pagar no cartão?": o Worker (src/pix.js, /api/pix/cartao) cria o comprador desta visita e
+  // leva ao checkout da Unico Pag no modo cartão (checkout/script.html), que pede só o CPF do titular e
+  // os dados do cartão e depois a confirmação do banco (3D Secure).
+  const cartaoURL = p => "api/pix/cartao?plano=" + encodeURIComponent(p.id);
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
@@ -1553,15 +1566,10 @@
         <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
     });
   }
-  // Na volta do checkout: tira a referência do endereço (recarregar não repete) e confere a venda.
-  // Sem ela, quem volta à página com uma venda recente ainda não confirmada vê o acesso se já foi paga.
+  // Na volta do checkout (VOLTA, lida e tirada do endereço no começo) confere a venda. Sem ela, quem
+  // volta à página com uma venda recente ainda não confirmada vê o acesso se já foi paga.
   function vendaRetomar() {
-    const q = new URLSearchParams(location.search), h = q.get("transaction_reference");
-    if (h) {
-      for (const k of ["transaction_reference", "unico_track_purchase", "cartao"]) q.delete(k);
-      try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch (e) {}
-      return vendaComecar(h);
-    }
+    if (VOLTA) return vendaComecar(VOLTA);
     let v = null;
     try { v = JSON.parse(store.get(VENDA_KEY)); } catch (e) {}
     if (v && v.hash && Date.now() - v.criado < 6 * 36e5) { vendaHash = v.hash; vendaConferir(v.hash, true); }
