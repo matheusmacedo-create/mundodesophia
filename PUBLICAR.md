@@ -17,6 +17,11 @@ a origem da visita (utm_*, fbclid, gclid, ttclid). Os eventos vão para `window.
 `visitor_id`: `visitante`, `clique_link` e `begin_checkout`. A bio carrega o mesmo arquivo de
 `https://meuexclusivo.mundodesophya.com/rastreio.js`, então publique o Worker antes da bio.
 
+O mesmo arquivo instala o Meta Pixel `1848243426381805` (conjunto "Mundo de Sophya", Unegocios):
+PageView, Lead (clique para o Telegram) e InitiateCheckout (assinar), com `external_id` = `visitor_id`.
+
+Antifraude: a Fingerprint Pro (chave em `ofertas.js` → `antifraude`) só identifica no clique em assinar.
+
 Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`
 para `public/exclusivo/fp.min.js`.
 
