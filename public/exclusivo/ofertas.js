@@ -36,8 +36,8 @@ window.OFERTAS = {
     frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
   },
 
-  // Para onde vai o botão de assinar. {plano} vira o id do plano (mensal, trimestral, vitalicio).
-  // Para usar um link de pagamento diferente por plano, preencha "link" dentro do plano.
+  // Cada plano tem o seu "link" de checkout na Unico Pag (produto "Assinatura Digital").
+  // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
   // O que TODO plano inclui.
@@ -54,14 +54,15 @@ window.OFERTAS = {
       id: "mensal",
       nome: { pt: "Mensal", en: "Monthly", es: "Mensual" },
       dias: 30,
-      preco: 29.90
-      // link: "https://..."  (opcional: link de pagamento só deste plano)
+      preco: 19.90,
+      link: "https://pay.unicopag.com.br/9vojh2ujyf"
     },
     {
       id: "trimestral",
       nome: { pt: "Trimestral", en: "3 months", es: "Trimestral" },
       dias: 90,
-      preco: 59.90,
+      preco: 39.90,
+      link: "https://pay.unicopag.com.br/fwfaray9lc",
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -72,7 +73,8 @@ window.OFERTAS = {
       id: "vitalicio",
       nome: { pt: "Vitalício", en: "Lifetime", es: "Vitalicio" },
       dias: null,
-      preco: 119.90,
+      preco: 79.90,
+      link: "https://pay.unicopag.com.br/m4w6jm378v",
       bonus: [
         { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
         { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
@@ -123,17 +125,25 @@ window.OFERTAS = {
     {
       p: { pt: "Como eu recebo o acesso?", en: "How do I get access?", es: "¿Cómo recibo el acceso?" },
       r: {
-        pt: "Escolha o plano e pague com PIX. Assim que o pagamento é confirmado (normalmente em segundos), você recebe o seu link de acesso.",
-        en: "Pick a plan and pay with PIX. As soon as the payment is confirmed (usually within seconds), you get your access link.",
-        es: "Elige el plan y paga con PIX. En cuanto se confirma el pago (normalmente en segundos), recibes tu enlace de acceso."
+        pt: "Escolha o plano e pague com PIX ou cartão. Assim que o pagamento é confirmado, o acesso chega no WhatsApp que você informar na compra.",
+        en: "Pick a plan and pay with PIX or card. As soon as the payment is confirmed, your access arrives on the WhatsApp number you enter at checkout.",
+        es: "Elige el plan y paga con PIX o tarjeta. En cuanto se confirma el pago, el acceso llega al WhatsApp que informes en la compra."
       }
     },
     {
       p: { pt: "Vai ter cobrança automática?", en: "Will I be charged automatically?", es: "¿Habrá cobros automáticos?" },
       r: {
-        pt: "Não. O PIX é um pagamento único: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
-        en: "No. PIX is a one-time payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
-        es: "No. PIX es un pago único: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+        pt: "Não. É um pagamento único, no PIX ou no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
+        en: "No. It's a one-time payment, by PIX or card: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
+        es: "No. Es un pago único, con PIX o tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+      }
+    },
+    {
+      p: { pt: "Por que o banco pediu uma confirmação?", en: "Why did my bank ask me to confirm?", es: "¿Por qué el banco pidió una confirmación?" },
+      r: {
+        pt: "No cartão, o seu banco pode pedir uma confirmação rápida no app ou por SMS. É o 3D Secure, que protege a sua compra contra fraude.",
+        en: "With a card, your bank may ask for a quick confirmation in its app or by SMS. That's 3D Secure, which protects your purchase against fraud.",
+        es: "Con tarjeta, tu banco puede pedir una confirmación rápida en la app o por SMS. Es el 3D Secure, que protege tu compra contra el fraude."
       }
     },
     {
@@ -147,9 +157,9 @@ window.OFERTAS = {
     {
       p: { pt: "É discreto?", en: "Is it discreet?", es: "¿Es discreto?" },
       r: {
-        pt: "Sim. Seus dados são usados só para liberar o seu acesso.",
-        en: "Yes. Your details are only used to unlock your access.",
-        es: "Sí. Tus datos solo se usan para liberar tu acceso."
+        pt: "Sim. Nos e-mails da compra ela aparece só como “Assinatura Digital”, e seus dados são usados só para liberar o seu acesso.",
+        en: "Yes. In the purchase emails it only shows as “Assinatura Digital”, and your details are only used to unlock your access.",
+        es: "Sí. En los e-mails de la compra solo aparece como “Assinatura Digital”, y tus datos solo se usan para liberar tu acceso."
       }
     },
     {
