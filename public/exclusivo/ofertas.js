@@ -62,7 +62,10 @@ window.OFERTAS = {
   internacional: {
     moeda: "USD",
     // Botão da página de obrigado (/obrigado/), para a pessoa pedir o acesso. {plano} vira o id do plano.
-    acesso: "https://t.me/mundodesophya_bot?start=pago_{plano}"
+    acesso: "https://t.me/mundodesophya_bot?start=pago_{plano}",
+    // Onde quem assina cancela a assinatura (portal do cliente do Stripe, entra com o e-mail da compra).
+    // Aparece no rodapé da página e na página de obrigado. Vazio esconde.
+    cancelar: "https://billing.stripe.com/p/login/eVq9AV6GvbbUe8AagWe3e00"
   },
 
   // Antifraude (Fingerprint Pro): roda só quando a pessoa clica em assinar.
@@ -90,6 +93,7 @@ window.OFERTAS = {
   // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
   // dias: null = vitalício (pagamento único, acesso para sempre).
   // internacional: preço na moeda de fora (em "internacional", acima) e o link de pagamento de fora.
+  //   renova: true = assinatura que cobra de novo sozinha a cada "dias" (30: todo mês; 90: a cada 3 meses).
   planos: [
     {
       id: "mensal",
@@ -97,7 +101,7 @@ window.OFERTAS = {
       dias: 30,
       preco: 19.90,
       link: "https://pay.unicopag.com.br/9vojh2ujyf",
-      internacional: { preco: 4.99, link: "https://buy.stripe.com/dRm9AV0i76VE5C44WCe3e01?locale={idioma}&client_reference_id={visitante}" }
+      internacional: { preco: 4.99, renova: true, link: "https://buy.stripe.com/bJe6oJc0P6VE3tWdt8e3e04?locale={idioma}&client_reference_id={visitante}" }
     },
     {
       id: "trimestral",
@@ -105,7 +109,7 @@ window.OFERTAS = {
       dias: 90,
       preco: 39.90,
       link: "https://pay.unicopag.com.br/fwfaray9lc",
-      internacional: { preco: 9.99, link: "https://buy.stripe.com/eVq4gB6Gveo6ggIfBge3e02?locale={idioma}&client_reference_id={visitante}" },
+      internacional: { preco: 9.99, renova: true, link: "https://buy.stripe.com/6oUdRbgh57ZIggIbl0e3e05?locale={idioma}&client_reference_id={visitante}" },
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -188,9 +192,9 @@ window.OFERTAS = {
         es: "No. Es un pago único, con PIX o tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
       },
       internacional: {
-        pt: "Não. É um pagamento único no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
-        en: "No. It's a one-time card payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
-        es: "No. Es un pago único con tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+        pt: "No Mensal e no Trimestral, sim: a assinatura renova sozinha no cartão a cada período. Você cancela quando quiser em “Cancelar assinatura”, no fim da página, com o e-mail da compra, e o acesso continua até o fim do período pago. O Vitalício é pagamento único.",
+        en: "On Monthly and 3 months, yes: the subscription renews on your card each period. Cancel anytime under “Cancel subscription” at the bottom of the page, with the email you used to pay, and you keep access until the end of the paid period. Lifetime is a one-time payment.",
+        es: "En el Mensual y el Trimestral, sí: la suscripción se renueva sola en la tarjeta cada período. Cancelas cuando quieras en “Cancelar suscripción”, al final de la página, con el e-mail de la compra, y el acceso sigue hasta el final del período pagado. El Vitalicio es pago único."
       }
     },
     {

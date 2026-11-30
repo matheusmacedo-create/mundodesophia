@@ -52,6 +52,8 @@
     box-shadow:0 14px 28px -12px rgba(200,40,90,.6),inset 0 1px 0 rgba(255,255,255,.25);
   }
   small{display:block;margin-top:14px;color:var(--mut2);font-size:12.5px}
+  small + small{margin-top:6px}
+  small a{color:var(--mut)}
   .back{display:inline-block;margin-top:12px;color:var(--mut);font-size:13.5px}
 </style>
 </head>
@@ -87,6 +89,8 @@
       text: n => n ? `Seu plano ${n} está pago. Toque no botão, me chama no Telegram e me manda o e-mail que você usou no pagamento: eu libero o seu acesso por lá.` : "Seu pagamento está confirmado. Toque no botão, me chama no Telegram e me manda o e-mail que você usou no pagamento: eu libero o seu acesso por lá.",
       btn: "Receber meu acesso no Telegram",
       note: "O recibo também foi para o seu e-mail.",
+      renews: d => `Sua assinatura renova sozinha ${d === 30 ? "todo mês" : `a cada ${Math.round(d / 30)} meses`}, e você cancela quando quiser.`,
+      manage: "Cancelar assinatura",
       back: "Voltar para a página"
     },
     en: {
@@ -95,6 +99,8 @@
       text: n => n ? `Your ${n} plan is paid. Tap the button, message me on Telegram and send me the email you used to pay: I'll unlock your access there.` : "Your payment is confirmed. Tap the button, message me on Telegram and send me the email you used to pay: I'll unlock your access there.",
       btn: "Get my access on Telegram",
       note: "Your receipt was also sent to your email.",
+      renews: d => `Your subscription renews ${d === 30 ? "every month" : `every ${Math.round(d / 30)} months`}, and you can cancel anytime.`,
+      manage: "Cancel subscription",
       back: "Back to the page"
     },
     es: {
@@ -103,6 +109,8 @@
       text: n => n ? `Tu plan ${n} está pagado. Toca el botón, escríbeme en Telegram y mándame el e-mail que usaste en el pago: ahí libero tu acceso.` : "Tu pago está confirmado. Toca el botón, escríbeme en Telegram y mándame el e-mail que usaste en el pago: ahí libero tu acceso.",
       btn: "Recibir mi acceso en Telegram",
       note: "El recibo también llegó a tu e-mail.",
+      renews: d => `Tu suscripción se renueva sola ${d === 30 ? "cada mes" : `cada ${Math.round(d / 30)} meses`}, y cancelas cuando quieras.`,
+      manage: "Cancelar suscripción",
       back: "Volver a la página"
     }
   };
@@ -122,6 +130,7 @@
 
   const plano = (C.planos || []).find(p => p && p.id === q.get("plano")) || null;
   const pedido = String(q.get("pedido") || "").slice(0, 255);
+  const renova = !!(plano && plano.internacional && plano.internacional.renova && plano.dias > 0);
   const acesso = String(INT.acesso || "https://t.me/mundodesophya_bot").split("{plano}").join(plano ? encodeURIComponent(plano.id) : "");
   // A foto do perfil fica em ofertas.js com caminho relativo à Meu Exclusivo, um nível acima.
   const avatar = P.avatar ? (/^(https?:)?\/\//.test(P.avatar) ? P.avatar : "../" + P.avatar) : "";
@@ -135,6 +144,7 @@
     <p>${esc(L.text(plano ? t(plano.nome) : ""))}</p>
     <a class="btn" href="${esc(acesso)}" rel="noopener">${esc(L.btn)}</a>
     <small>${esc(L.note)}</small>
+    ${renova ? `<small>${esc(L.renews(plano.dias))}${INT.cancelar ? ` <a href="${esc(INT.cancelar)}" rel="noopener">${esc(L.manage)}</a>` : ""}</small>` : ""}
     <a class="back" href="../?lang=${lang}">${esc(L.back)}</a>`;
   const img = card.querySelector(".ava img");
   if (img) img.addEventListener("error", () => img.remove(), { once: true });

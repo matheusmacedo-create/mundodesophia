@@ -58,20 +58,28 @@ internacional em `ofertas.js`, todo mundo vê o pagamento do Brasil, como antes.
 Preços e links ficam em `public/exclusivo/ofertas.js`: `internacional` (moeda e o link do botão de
 acesso) e `internacional: { preco, link }` em cada plano.
 
-Links no Stripe (conta `acct_1TjMcXPf2pdHCTAv`, pagamento único em USD, voltam para `/obrigado/`):
+Links no Stripe (conta `acct_1TjMcXPf2pdHCTAv`, em USD, voltam para `/obrigado/`). Mensal e Trimestral são
+assinaturas (cobram de novo sozinhas, `renova: true` em `ofertas.js`); o Vitalício é pagamento único:
 
 | Plano | Preço | Payment Link |
 | --- | --- | --- |
-| Mensal | US$ 4,99 | https://buy.stripe.com/dRm9AV0i76VE5C44WCe3e01 |
-| Trimestral | US$ 9,99 | https://buy.stripe.com/eVq4gB6Gveo6ggIfBge3e02 |
-| Vitalício | US$ 19,99 | https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03 |
+| Mensal | US$ 4,99 por mês | https://buy.stripe.com/bJe6oJc0P6VE3tWdt8e3e04 |
+| Trimestral | US$ 9,99 a cada 3 meses | https://buy.stripe.com/6oUdRbgh57ZIggIbl0e3e05 |
+| Vitalício | US$ 19,99, uma vez | https://buy.stripe.com/8x24gB0i72Fo6G84WCe3e03 |
+
+Quem assina cancela no portal do cliente do Stripe (`internacional.cancelar`, entra com o e-mail da compra):
+https://billing.stripe.com/p/login/eVq9AV6GvbbUe8AagWe3e00. O cancelamento vale no fim do período pago.
+O link aparece no rodapé da página (só no pagamento de fora) e na página de obrigado. Quem cancela ou tem a
+renovação recusada aparece no Stripe (Billing → Subscriptions): tire o acesso no Telegram de quem não está
+mais ativo.
 
 O link de um Payment Link não muda de preço: para mudar o preço, crie um link novo e troque em
 `ofertas.js` (e desative o antigo no Stripe).
 
 Para criar um link novo (Dashboard → Payment Links → New), um por plano:
 
-1. Produto com o nome do plano e o preço em USD, pagamento único (não recorrente), igual ao `preco` do plano.
+1. Produto com o nome do plano e o preço em USD igual ao `preco` do plano: recorrente para os planos com
+   `renova: true` (todo mês, ou a cada 3 meses), pagamento único para o Vitalício.
 2. After payment → "Don't show confirmation page" → redirecionar para
    `https://meuexclusivo.mundodesophya.com/obrigado/?plano=<id do plano>&pedido={CHECKOUT_SESSION_ID}`
    (`mensal`, `trimestral` ou `vitalicio`).

@@ -386,6 +386,9 @@
       trustInt: "Cartão internacional, com segurança",
       fastInt: "Acesso pelo Telegram",
       heroNoteInt: v => `A partir de <b>${v}/dia</b> · acesso pelo Telegram`,
+      renews: d => d === 30 ? "Renova todo mês" : `Renova a cada ${Math.round(d / 30)} meses`,
+      cancelAny: "Cancele quando quiser",
+      manage: "Cancelar assinatura",
       stepInt: "<b>Pague com cartão internacional</b> em segundos",
       payInt: "Mora fora do Brasil? Pague em dólar",
       payBR: "Está no Brasil? Pague em reais com PIX",
@@ -440,6 +443,9 @@
       trustInt: "International card, securely",
       fastInt: "Access via Telegram",
       heroNoteInt: v => `From <b>${v}/day</b> · access via Telegram`,
+      renews: d => d === 30 ? "Renews monthly" : `Renews every ${Math.round(d / 30)} months`,
+      cancelAny: "Cancel anytime",
+      manage: "Cancel subscription",
       stepInt: "<b>Pay with an international card</b> in seconds",
       payInt: "Outside Brazil? Pay in dollars",
       payBR: "In Brazil? Pay in reais with PIX",
@@ -494,6 +500,9 @@
       trustInt: "Tarjeta internacional, con seguridad",
       fastInt: "Acceso por Telegram",
       heroNoteInt: v => `Desde <b>${v}/día</b> · acceso por Telegram`,
+      renews: d => d === 30 ? "Se renueva cada mes" : `Se renueva cada ${Math.round(d / 30)} meses`,
+      cancelAny: "Cancela cuando quieras",
+      manage: "Cancelar suscripción",
       stepInt: "<b>Paga con tarjeta internacional</b> en segundos",
       payInt: "¿Vives fuera de Brasil? Paga en dólares",
       payBR: "¿Estás en Brasil? Paga en reales con PIX",
@@ -565,6 +574,8 @@
   const moeda = () => intl ? MOEDA_INT : "BRL";
   const preco = p => intl ? +p.internacional.preco : p.preco;
   const baseDay = () => base ? preco(base) / base.dias : 0;
+  // Plano de fora que é assinatura (cobra de novo sozinho a cada "dias").
+  const renova = p => intl && !!p.internacional.renova && p.dias > 0;
   const money = n => new Intl.NumberFormat(intl ? HTML_LANG[lang] : "pt-BR", { style: "currency", currency: moeda() }).format(n);
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
@@ -604,13 +615,13 @@
   };
   const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
   const langsHTML = () => `<div class="langs" role="group" aria-label="${esc(L.lang)}">${Object.keys(UI).map(k => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${k.toUpperCase()}</button>`).join("")}</div>`;
-  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(intl ? L.trustInt : L.trust[0])}</li><li>${I.bolt}${esc(intl ? L.fastInt : L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(intl ? L.trustInt : L.trust[0])}</li><li>${I.bolt}${esc(intl ? L.fastInt : L.trust[1])}</li><li>${I.calendar}${esc(plans.some(renova) ? L.cancelAny : L.trust[2])}</li></ul>`;
   const payHTML = () => temIntl ? `<button type="button" class="pay-switch" data-pay="${intl ? "br" : "int"}">${esc(intl ? L.payBR : L.payInt)}</button>` : "";
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
   function planHTML(p, mini) {
     const m = math(p), on = p.id === sel;
-    const dur = p.dias > 0 ? L.days(p.dias) : L.forever(m.months);
+    const dur = renova(p) ? L.renews(p.dias) : p.dias > 0 ? L.days(p.dias) : L.forever(m.months);
     const per = p === base ? L.perDay(money(m.day)) : p.dias > 0 ? L.perMonth(money(m.month)) : L.oneTime;
     const bonus = !mini && Array.isArray(p.bonus) && p.bonus.length
       ? `<ul class="bonus">${p.bonus.map(b => `<li>${I.gift}${esc(t(b))}</li>`).join("")}</ul>` : "";
@@ -741,6 +752,7 @@
     <footer>
       <p>© ${year} ${esc(C.marca || P.nome)} · ${esc(L.adults)}</p>
       ${C.links && C.links.bio ? `<p><a href="${esc(C.links.bio)}">${esc(L.bio)}</a></p>` : ""}
+      ${intl && INT.cancelar ? `<p><a href="${esc(INT.cancelar)}" rel="noopener">${esc(L.manage)}</a></p>` : ""}
     </footer>
 
     <div class="sticky" aria-hidden="true" inert>
