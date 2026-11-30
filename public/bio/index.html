@@ -75,6 +75,20 @@
   }
   .t1{background:linear-gradient(140deg,#f3d6c8,#e3b29c);color:#9a5237}
   .t2{background:linear-gradient(140deg,var(--wine),var(--rose))}
+  /* Com foto: o ícone vira um selo por cima dela (sem a foto, fica o degradê com o ícone, como antes). */
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .ico{position:relative;z-index:1;display:grid;place-items:center}
+  .t1:has(img) .ico{
+    position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;
+    background:#2aabee;color:#fff;border:2px solid #fff;
+  }
+  .t1:has(img) .ico svg{width:12px;height:12px;margin-left:-1px}
+  .t2:has(img) .ico{
+    width:32px;height:32px;border-radius:50%;color:#fff;
+    background:rgba(122,23,71,.45);border:1px solid rgba(255,255,255,.6);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .t2:has(img) .ico svg{width:17px;height:17px}
   .label{flex:1;text-align:center;padding-right:58px;line-height:1.25}
   .label b{display:block;font-weight:700;font-size:16.5px}
   .label small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
@@ -105,14 +119,16 @@
   <nav class="links" aria-label="Links">
     <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram">
       <span class="thumb t1" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg>
+        <img src="img/link-telegram.jpg" alt="" onerror="this.remove()">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg></span>
       </span>
       <span class="label"><b>Meu conteúdo Exclusivo</b><small>Direto no Telegram</small></span>
     </a>
     <a class="btn" href="https://meuexclusivo.mundodesophya.com/" rel="noopener" data-track="meuexclusivo">
       <span class="age" aria-label="Somente maiores de 18 anos">18+</span>
       <span class="thumb t2" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2.600"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/><circle cx="12" cy="15.400" r="1.100" fill="currentColor"/></svg>
+        <img src="img/link-exclusivo.jpg" alt="" onerror="this.remove()">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2.600"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/><circle cx="12" cy="15.400" r="1.100" fill="currentColor"/></svg></span>
       </span>
       <span class="label"><b>Meu Exclusivo</b><small>Fotos e vídeos só para assinantes</small></span>
     </a>
@@ -120,7 +136,11 @@
 
   <footer>© Sophia Coutinho</footer>
 </main>
-<!-- Imagens em public/bio/img/: capa.jpg (16:9) · avatar.jpg (quadrada) -->
+<!-- Imagens em public/bio/img/: capa.jpg (16:9) · avatar.jpg (quadrada)
+     · link-telegram.jpg e link-exclusivo.jpg (quadradas, miniaturas dos botões).
+     A bio não tem portão 18+ e o link sai do Instagram: aqui só fotos sem nada sensual
+     ou prévias já desfocadas no próprio arquivo. -->
+
 <!-- Identificação do visitante e origem da visita: vem de public/exclusivo/rastreio.js.
      Carrega antes do Pixel, para o visitor_id ir como external_id. -->
 <script src="https://meuexclusivo.mundodesophya.com/rastreio.js"></script>

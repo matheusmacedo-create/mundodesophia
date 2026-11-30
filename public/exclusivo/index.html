@@ -10,6 +10,8 @@
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Sophya · Mundo de Sophya">
 <meta property="og:description" content="Conteúdo exclusivo. Somente para maiores de 18 anos.">
+<meta property="og:image" content="https://meuexclusivo.mundodesophya.com/img/avatar.jpg">
+<link rel="apple-touch-icon" href="img/avatar.jpg">
 <meta name="theme-color" content="#fff8f5">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b6c8'/%3E%3Cstop offset='1' stop-color='%23c8285a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
@@ -112,7 +114,7 @@
       radial-gradient(70% 110% at 8% 100%,rgba(236,79,130,.35),transparent 60%),
       linear-gradient(135deg,#fde3ea,#f8cbd7 55%,#e7f1fc);
   }
-  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
   .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,248,245,0) 40%,var(--bg))}
   @media (min-width:600px){.cover{height:240px;border-radius:0 0 26px 26px}}
   .profile{position:relative;z-index:2;margin-top:-66px;text-align:center}
@@ -233,6 +235,11 @@
   .tile.is-locked img{filter:blur(16px) saturate(1.1);transform:scale(1.18)}
   .tile:hover img{transform:scale(1.05)}
   .tile.is-locked:hover img{transform:scale(1.24)}
+  /* Arquivo já desfocado (desfocada: true em ofertas.js): só um véu leve, para a pessoa aparecer. */
+  .tile.is-locked.pre img{filter:blur(3px) saturate(1.15);transform:scale(1.06)}
+  .tile.is-locked.pre:hover img{transform:scale(1.1)}
+  .tile.is-locked.pre::after{content:"";position:absolute;inset:0;background:rgba(43,26,33,.12);pointer-events:none}
+  .tile .lock,.tile .kind,.tile .dur,.tile .free{z-index:1}
   .tile .lock{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 6px rgba(120,20,60,.45)}
   .tile .lock i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(120,25,60,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px}
   @media (max-width:520px){.tile .lock span{display:none}.tile .lock i{width:38px;height:38px;font-size:16px}}
@@ -599,7 +606,7 @@
     return tiles.map((it, i) => {
       const video = it.tipo === "video", free = !!it.gratis;
       // Prévia grátis só aparece como grátis quando a foto existe; sem foto, fica bloqueada como as outras.
-      return `<button type="button" class="tile g${i % 6 + 1} ${free ? "is-free" : "is-locked"}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
+      return `<button type="button" class="tile g${i % 6 + 1} ${free ? "is-free" : "is-locked"}${it.desfocada ? " pre" : ""}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
         ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">` : ""}
         ${video ? `<span class="kind">${I.play}</span>` : ""}
         ${video && it.duracao ? `<span class="dur">${esc(it.duracao)}</span>` : ""}

@@ -13,6 +13,9 @@
    Prévias bloqueadas aparecem desfocadas, mas o arquivo original fica
    público (o desfoque é só visual) e este repositório é público no
    GitHub: use apenas prévias sem nudez.
+   A capa (duas fotos de lingerie da capa antiga, sem os painéis com o
+   adesivo 18), o avatar e as previa-*.jpg vieram da página antiga
+   (pagina-sophia, no Railway). As prévias já estavam desfocadas lá.
    ===================================================================== */
 
 window.OFERTAS = {
@@ -31,8 +34,9 @@ window.OFERTAS = {
     // Quantidade de fotos e vídeos do conteúdo pago. Com 0, a página mostra
     // "Fotos inéditas" / "Vídeos exclusivos" sem número. Coloque os números reais
     // para aparecerem no perfil, nas abas e no "+N te esperando".
-    fotos: 0,
-    videos: 0,
+    // 7 fotos e 22 vídeos: os mesmos números da página antiga (pagina-sophia, no Railway).
+    fotos: 7,
+    videos: 22,
     frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
   },
 
@@ -121,16 +125,22 @@ window.OFERTAS = {
   // gratis: true = aparece nítida e abre ao tocar; as outras ficam bloqueadas.
   // Para vídeo grátis, acrescente video: "img/arquivo.mp4".
   // Em vídeos, duracao: "04:12" mostra a duração no canto da prévia.
+  // desfocada: true = o desfoque já está no próprio arquivo, então a página desfoca menos
+  // e dá para perceber a pessoa por trás do cadeado. Use só com arquivos desfocados de verdade.
+  // As 12 abaixo vieram da página antiga, que já as desfocava no servidor.
   previa: [
-    { tipo: "foto",  img: "img/previa-1.jpg", gratis: true },
-    { tipo: "video", img: "img/previa-2.jpg" },
-    { tipo: "foto",  img: "img/previa-3.jpg" },
-    { tipo: "foto",  img: "img/previa-4.jpg" },
-    { tipo: "video", img: "img/previa-5.jpg" },
-    { tipo: "foto",  img: "img/previa-6.jpg", gratis: true },
-    { tipo: "foto",  img: "img/previa-7.jpg" },
-    { tipo: "video", img: "img/previa-8.jpg" },
-    { tipo: "foto",  img: "img/previa-9.jpg" }
+    { tipo: "video", img: "img/previa-1.jpg",  desfocada: true },
+    { tipo: "foto",  img: "img/previa-2.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-3.jpg",  desfocada: true },
+    { tipo: "foto",  img: "img/previa-4.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-5.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-6.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-7.jpg",  desfocada: true },
+    { tipo: "foto",  img: "img/previa-8.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-9.jpg",  desfocada: true },
+    { tipo: "video", img: "img/previa-10.jpg", desfocada: true },
+    { tipo: "foto",  img: "img/previa-11.jpg", desfocada: true },
+    { tipo: "video", img: "img/previa-12.jpg", desfocada: true }
   ],
 
   // Ofertas extras abaixo do feed. Deixe [] para esconder.
