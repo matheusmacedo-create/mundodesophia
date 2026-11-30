@@ -1,0 +1,9 @@
+<script>
+{
+  const planos = { "9vojh2ujyf": "mensal", "fwfaray9lc": "trimestral", "m4w6jm378v": "vitalicio" };
+  const oferta = (location.pathname.split("/")[1] || "").toLowerCase();
+  if (planos[oferta]) {
+    document.documentElement.classList.add("ms-sophya", "ms-" + planos[oferta]);
+  }
+}
+</script>
