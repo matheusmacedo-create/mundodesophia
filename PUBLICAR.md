@@ -41,7 +41,8 @@ na hora, para o app do Telegram abrir direto.
 
 A compra acontece no checkout da Unico Pag. Lá o mesmo pixel está cadastrado na loja
 (Integrações → Pixels, "Mundo de Sophya"): início do checkout, dados de pagamento e compra paga.
-Hoje ele vale para todos os produtos da loja, não só para a Assinatura Digital.
+Ele vale para todos os produtos da loja (os produtos da Sophya são criados aos montes, então uma
+lista fixa ficaria desatualizada); vendas de outros produtos da loja também vão para ele.
 
 ## Rastreio (FingerprintJS)
 
@@ -54,7 +55,6 @@ O Meta Pixel não fica neste arquivo: a página e a bio leem o `visitor_id` com 
 mandam como `external_id`. Por isso a bio carrega o `rastreio.js` antes do Pixel, sem `defer`.
 
 Antifraude: a Fingerprint Pro (chave em `ofertas.js` → `antifraude`) só identifica no clique em assinar.
-
 A Fingerprint Pro não pode rodar no checkout: a análise de segurança da Unico Pag recusa `fpjscdn.net`.
 
 Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`
