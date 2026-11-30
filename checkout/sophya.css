@@ -339,7 +339,7 @@ html.ms-so-cartao #uc-checkout .uc-section--identification:not(:has(#name:placeh
 html.ms-so-cartao #uc-checkout label[for="cpf"]::after { content: "CPF do titular do cartão"; }
 html.ms-so-cartao #uc-checkout .uc-field:has(#cpf)::after { content: "Usado só pelo banco para aprovar o pagamento."; }
 html.ms-sophya.ms-so-cartao #uc-checkout .uc-section--payment { display: block !important; }
-html.ms-so-cartao #uc-checkout .uc-section--payment .uc-section-head { justify-content: flex-start; text-align: left; }
+html.ms-sophya.ms-so-cartao #uc-checkout .uc-section--payment .uc-section-head { justify-content: flex-start; text-align: left; }
 
 /* Janela (popup), como a janela de planos da página */
 html.ms-aberto, html.ms-aberto body { overflow: hidden !important; }
