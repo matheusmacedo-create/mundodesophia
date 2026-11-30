@@ -1,0 +1,33 @@
+{
+  // Worker "sophya-pix": recuperação dos PIX pendentes pelo WhatsApp (número próprio, API oficial da Meta).
+  // Passo a passo em LEIA-ME.md. Segredos ficam no painel da Cloudflare, nunca aqui.
+  "name": "sophya-pix",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "pix.mundodesophya.com", "custom_domain": true }],
+  // A cada minuto envia os PIX que passaram de ATRASO_MIN sem pagamento.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sophya-pix", "database_id": "b6b89141-e605-4ac0-b9bc-87bf14ca9acf" }
+  ],
+  "observability": { "enabled": true },
+  "vars": {
+    // Número que envia: (21) 92369-7855.
+    "NUMERO": "5521923697855",
+    // IDs da Meta (não são segredo). Veja em GET /admin/<ADMIN_SECRET> depois de pôr o WHATSAPP_TOKEN.
+    "PHONE_NUMBER_ID": "",
+    "WABA_ID": "",
+    // Modelo de mensagem aprovado na Meta (o texto está em modeloPix, src/index.js).
+    "MODELO": "pix_aguardando",
+    // Minutos depois de gerar o PIX até a mensagem; validade do PIX no checkout (pix_expira_minutos).
+    "ATRASO_MIN": "10",
+    "VALIDADE_MIN": "360",
+    "GRAPH_VERSION": "v23.0",
+    "SITE": "https://pix.mundodesophya.com",
+    // Hash da loja na Unico Pag, para ignorar PIX de outras lojas da conta. Vazio = todas.
+    "LOJA": ""
+  }
+}

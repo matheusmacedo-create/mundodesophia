@@ -5,6 +5,7 @@
 | meuexclusivo.mundodesophya.com | Worker `mundodesophia` (domínio próprio do Worker) | `public/exclusivo/` |
 | bio.mundodesophya.com | Projeto Pages `sophya-bio` | `public/bio/` |
 | meularanjinha.mundodesophya.com | Projeto Pages `sophya-meularanjinha` ("Em breve" antigo, sem uso) | — |
+| pix.mundodesophya.com | Worker `sophya-pix` (recuperação de PIX pelo WhatsApp) | `recuperacao-pix/` (veja o `LEIA-ME.md` de lá) |
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
