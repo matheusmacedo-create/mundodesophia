@@ -58,3 +58,25 @@ curl -sS -X POST "https://api.cloudflare.com/client/v4/accounts/085790afcfc10c94
 ```
 
 Para voltar a bio a uma versão anterior: Cloudflare → Pages → `sophya-bio` → Deployments → Rollback.
+
+## Checkout (Unico Pag)
+
+Os planos usam o produto "Assinatura Digital" na Unico Pag, uma oferta por plano:
+
+| Plano | Oferta |
+| --- | --- |
+| Mensal | https://pay.unicopag.com.br/9vojh2ujyf |
+| Trimestral | https://pay.unicopag.com.br/fwfaray9lc |
+| Vitalício | https://pay.unicopag.com.br/m4w6jm378v |
+
+O CSS e o script personalizados do checkout valem para a loja inteira, que também atende outros
+produtos. Por isso o visual da página só entra nessas três ofertas:
+
+- `checkout/script.html` é o "Script personalizado": põe `ms-sophya` e `ms-<plano>` no `<html>`
+  quando o endereço é de uma das ofertas.
+- `checkout/sophya.css` fica no fim do "CSS personalizado", depois do CSS que a loja já usa.
+  Toda regra começa com `html.ms-sophya`, então as outras ofertas não mudam.
+
+Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
+resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres e scripts com
+`function (`, `fetch` ou `innerHTML`.
