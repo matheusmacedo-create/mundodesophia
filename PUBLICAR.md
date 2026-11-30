@@ -126,6 +126,53 @@ Sem documento, `/api/pix` responde 503 e nem chama a Unico Pag. Ligado em 30/11 
 se um dia voltar ao checkout da Unico Pag, troque também as respostas "Como eu recebo o acesso?",
 "É discreto?" e "Paguei e não liberou" e o item "Discreto" do `inclui`, que falam do PIX direto.
 
+## Raspadinha (meuexclusivo.mundodesophya.com/raspadinha/)
+
+Página: `public/exclusivo/raspadinha/index.html`. API: `src/raspadinha.js` (usa as peças do PIX
+direto de `src/pix.js`). Painel: https://meuexclusivo.mundodesophya.com/admin/raspadinha/ (mesma
+senha e sessão do `/admin`, que tem um botão "Raspadinha"). Testes: `node --test test/raspadinha.test.mjs`.
+
+No topo fica a raspadinha; embaixo, "Meus prêmios" (guardados no aparelho), "O que você pode
+ganhar", os depoimentos aprovados, "Como funciona" e as perguntas. Mesmo portão de 18+ da Meu
+Exclusivo (quem já confirmou lá entra direto), mesmo Pixel e GA4 do `ofertas.js`.
+
+**Todo mundo ganha, e nunca dinheiro.** A paga (R$ 2 no PIX, sem a pessoa preencher nada) sempre
+entrega um conteúdo; desconto num plano só sai na grátis. O painel e o Worker recusam outra coisa:
+pagar e poder sair sem nada, ou ganhar dinheiro, seria jogo de azar.
+
+- **1ª grátis**: uma por aparelho (e no máximo 3 por IP a cada 24 h). Sem nada salvo no painel, ela
+  sorteia descontos nos planos (`PADRAO` em `src/raspadinha.js`: Mensal R$ 14,90, Trimestral
+  R$ 29,90, Vitalício R$ 59,90, válidos por 48 h).
+- **Desconto ganho**: o botão gera o PIX do plano na própria página, com a oferta do plano no
+  carrinho e o preço com desconto no próprio item (a API não aceita cupom, e o campo `amount` foi
+  ignorado no teste de 30/11). Pago, aparece o mesmo link de acesso de uma assinatura comum
+  (`ACESSO_LINK`), e o desconto não vale de novo (`usado:<ref>`).
+- **Trava de valor**: se a Unico Pag devolver um total diferente do prometido (desconto ou R$ 2),
+  o Worker não mostra o PIX (ele vence sem pagamento) e a página explica. Ninguém paga a mais.
+- **Paga**: só aparece quando há pelo menos um conteúdo com link marcado para ela no painel (e o
+  PIX direto configurado). O PIX vai com o produto `raspadinha-sophya`, nome "Conteúdo Digital"
+  (a Unico Pag cria o produto na primeira venda). Pago, o prêmio é sorteado uma vez e guardado no
+  `pix:<hash>`: voltar à página mostra sempre o mesmo. O `/api/pix/status` desses PIX não devolve
+  link de acesso a plano.
+- **Prêmios**: link (pasta do Drive, álbum, canal privado) ou arquivo enviado pelo painel (até
+  25 MB, servido em `/m/...`). O link só vai para quem ganhou; a página pública só recebe o nome.
+  "Limpar arquivos sem uso" no `/admin` não apaga os arquivos dos prêmios.
+- **Cartela de fidelidade**: a cada N raspadinhas pagas e raspadas (padrão 5), um prêmio garantido,
+  sem sorteio (nome e link no painel; sem link, fica escondida). A cartela fica no aparelho (a lista
+  de raspadinhas pagas de "Meus prêmios"); no resgate o Worker confere cada uma no KV (PIX pago, código
+  certo, já raspada) e marca `selo:<hash>`, para cada raspadinha valer uma vez só. Por isso o PIX pago
+  da raspadinha fica guardado por 180 dias (os outros, 3).
+- **Depoimentos**: quem raspou (vale da grátis ou PIX pago) deixa um recadinho; ele fica em
+  `rdep:<ref>` até ser aprovado no painel. Dá também para pôr um depoimento real recebido em outro
+  lugar. Só os aprovados aparecem (`raspadinha:dep`); sem nenhum, a seção some.
+- **Eventos**: grátis revelada `Lead` / `generate_lead`; Quero raspar `InitiateCheckout` /
+  `begin_checkout`; PIX gerado `AddPaymentInfo` / `add_payment_info`; pago `Purchase` / `purchase`
+  (eventID = hash da venda). No desconto, os mesmos com o plano e o valor com desconto.
+
+O bot do Telegram recebe `pago_<hash>` também nas compras de plano com desconto (valor menor que
+o do plano). Ele precisa aceitar esse valor e não pode liberar plano para o hash de uma raspadinha
+(produto "Conteúdo Digital", R$ 2).
+
 ## Rastreamento
 
 | Ferramenta | Onde está | Número | Onde fica no código |
@@ -210,6 +257,7 @@ Para voltar o Worker a uma versão anterior: Cloudflare → Workers & Pages → 
 Deployments → Rollback (a última versão sem o painel é `7a0840c8-6488-444b-8d9d-51b3ab262a38`).
 Voltar o código não apaga o que foi salvo no painel.
 A versão de antes do visual escuro da página antiga (30/11) é `d84bd9ad-9123-4fbe-b257-f50c6cdd0412`.
+A versão de antes da raspadinha (30/11) é `bbb81eee-6627-43cc-a6e8-3deb5970394b`.
 
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo

@@ -6,11 +6,13 @@
 //   /m/<arquivo>       fotos e vídeos enviados pelo painel (guardados no KV, até 25 MB cada).
 //   /api/admin/...     API do painel (/admin), protegida pela senha ADMIN_SENHA (secret do Worker).
 //   /api/pix...        PIX direto, sem dados do comprador (src/pix.js).
+//   /api/raspadinha... raspadinha (src/raspadinha.js); o painel dela fica em /api/admin/raspadinha.
 //
 // Bindings: DADOS (KV). Secret: ADMIN_SENHA.
 // Os caminhos chegam já com o prefixo do site (ex.: /exclusivo/ofertas.js), como em src/index.js.
 
 import { pix } from "./pix.js";
+import { raspadinha, raspadinhaAdmin } from "./raspadinha.js";
 
 const PRE = "/exclusivo";
 const CONFIG = "config";
@@ -32,6 +34,7 @@ export async function dinamico(request, env, ctx, path) {
   if (sub.startsWith("/m/")) return midia(request, env, ctx, sub.slice(3));
   if (sub.startsWith("/api/admin/")) return api(request, env, ctx, sub.slice("/api/admin/".length));
   if (sub === "/api/pix" || sub.startsWith("/api/pix/")) return pix(request, env, ctx, sub.slice("/api/pix".length));
+  if (sub === "/api/raspadinha" || sub.startsWith("/api/raspadinha/")) return raspadinha(request, env, ctx, sub.slice("/api/raspadinha".length));
   return null;
 }
 
@@ -147,6 +150,7 @@ async function api(request, env, ctx, rota) {
   if (rota === "restaurar" && m === "POST") return restaurar(request, env, ctx);
   if (rota === "upload" && m === "POST") return upload(request, env);
   if (rota === "limpar" && m === "POST") return limpar(env);
+  if (rota === "raspadinha" || rota.startsWith("raspadinha/")) return raspadinhaAdmin(request, env, ctx, rota.slice("raspadinha".length));
   return json(404, { erro: "Não encontrado." });
 }
 
@@ -277,12 +281,13 @@ async function upload(request, env) {
   return json(200, { url: "m/" + chave, tamanho: dados.byteLength });
 }
 
-// Apaga arquivos que nenhuma versão (atual ou do histórico) usa. Arquivos enviados há menos de
-// um dia ficam, para não apagar o que alguém acabou de enviar e ainda não salvou.
+// Apaga arquivos que nenhuma versão (atual ou do histórico) nem prêmio da raspadinha usa. Arquivos
+// enviados há menos de um dia ficam, para não apagar o que alguém acabou de enviar e ainda não salvou.
 async function limpar(env) {
   const usados = new Set();
   const marcar = t => { for (const m of String(t || "").matchAll(/m\/(\d{4}\/\d{2}\/[a-f0-9]{24}\.[a-z0-9]{2,4})/g)) usados.add(m[1]); };
   marcar(await env.DADOS.get(CONFIG));
+  marcar(await env.DADOS.get("raspadinha")); // arquivos dos prêmios da raspadinha (src/raspadinha.js)
   const { keys: hist } = await env.DADOS.list({ prefix: HIST });
   for (const k of hist) marcar(await env.DADOS.get(k.name));
   const limite = Date.now() - 864e5;
