@@ -237,8 +237,7 @@ html.ms-sophya #uc-checkout .uc-coupon-btn {
 /* Botões no padrão da página: pílula em degradê com brilho */
 html.ms-sophya #uc-checkout .uc-btn-pay,
 html.ms-sophya #uc-checkout .uc-btn--primary,
-html.ms-sophya .ms-cta,
-html.ms-sophya .ms-b {
+html.ms-sophya .ms-cta {
   position: relative;
   overflow: hidden;
   min-height: 56px;
@@ -302,6 +301,16 @@ html.ms-sophya #uc-checkout .uc-field:has(#cpf)::after { content: "Pedido pelo b
 html.ms-sophya #uc-checkout .uc-section--payment { display: none !important; }
 html.ms-sophya #uc-checkout .uc-cpx-mobile-cta { display: none !important; }
 html.ms-sophya .ms-cta { display: block; width: 100%; margin: 4px 0 0; padding: 14px 18px; cursor: pointer; }
+html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta {
+  opacity: .5;
+  pointer-events: none;
+  box-shadow: none !important;
+}
+html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta-nota { font-size: 0; }
+html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta-nota::after {
+  content: "Preencha os seus dados acima para continuar";
+  font-size: 12.5px;
+}
 html.ms-sophya .ms-cta-nota { margin: 10px 0 18px; text-align: center; color: #806a73; font-size: 12.5px; font-weight: 700; }
 
 /* Janela (popup), como a janela de planos da página */
@@ -367,20 +376,14 @@ html.ms-3ds .ms-ov { display: none !important; }
 .ms-h { margin: 4px 0 2px; font-size: 22px; font-weight: 900; line-height: 1.2; color: #2b1a21; }
 .ms-sub { margin: 0 0 16px; color: #806a73; font-size: 14px; }
 .ms-mini { margin: 12px 0 0; color: #9c8890; font-size: 12.5px; font-weight: 700; }
-.ms-b { display: block; width: 100%; margin: 10px 0 0; padding: 14px 18px; cursor: pointer; }
-html.ms-sophya .ms-ov .ms-b--sec {
-  min-height: 48px !important;
-  background: #fde3ea !important;
-  border: 1px solid #f6c3d3 !important;
-  color: #c8285a !important;
-  font-size: 15px !important;
-  box-shadow: none !important;
-}
-html.ms-sophya .ms-ov .ms-b--feito { background: #e6f6ed !important; border-color: #b7e2c8 !important; color: #1d9255 !important; }
 
 /* Escolha: dois cartões como os planos da página */
 html.ms-sophya .ms-ov .ms-op {
   display: flex !important;
+  width: 100%;
+  margin: 10px 0 0;
+  cursor: pointer;
+  font-family: inherit;
   flex-direction: column;
   align-items: flex-start;
   min-height: 0 !important;
@@ -420,6 +423,21 @@ html.ms-sophya .ms-ov .ms-op--cc {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><circle cx='18' cy='18' r='18' fill='%23e7f1fc'/><rect x='8' y='11.5' width='20' height='13' rx='2.5' fill='none' stroke='%233f6fa8' stroke-width='2.2'/><path d='M8 16h20' stroke='%233f6fa8' stroke-width='2.2'/></svg>") !important;
 }
 
+.ms-box--escolha::after {
+  content: "Se o app do banco mostrar um alerta de segurança no Pix, fique tranquilo: é comum na primeira compra para um recebedor novo, pela regra antifraude do Pix. Confira se o valor é o mesmo do seu pedido e confirme. No cartão, o banco pode pedir para você confirmar que reconhece a compra.";
+  display: block;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid #b8d4f3;
+  border-radius: 14px;
+  background: #e7f1fc;
+  color: #3f6fa8;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+
 /* Carregando */
 .ms-spin {
   width: 46px;
@@ -431,78 +449,6 @@ html.ms-sophya .ms-ov .ms-op--cc {
   animation: ms-gira .8s linear infinite;
 }
 @keyframes ms-gira { to { transform: rotate(360deg); } }
-
-/* PIX */
-.ms-qr {
-  display: block;
-  width: 200px;
-  height: 200px;
-  margin: 0 auto 6px;
-  padding: 10px;
-  border: 1.5px solid #f2dfe3;
-  border-radius: 18px;
-  background: #fff;
-  image-rendering: pixelated;
-}
-.ms-b--banco::before {
-  content: "";
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  margin: 0 8px -3px 0;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='2' width='12' height='20' rx='3'/><path d='M11 18h2'/></svg>") center / contain no-repeat;
-}
-.ms-bancos { display: none; margin-top: 12px; padding: 14px; border: 1.5px dashed #9cc3ef; border-radius: 18px; background: linear-gradient(135deg, #e7f1fc, #fff); }
-.ms-bancos--on { display: block; }
-.ms-bancos .ms-sub { margin-bottom: 10px; color: #4f3b43; }
-.ms-bancos .ms-mini { margin-top: 10px; }
-.ms-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ms-banco {
-  display: block;
-  padding: 11px 8px;
-  border: 1px solid #f2dfe3;
-  border-radius: 14px;
-  background: #fff;
-  color: #2b1a21;
-  font-size: 14px;
-  font-weight: 900;
-  text-decoration: none;
-}
-.ms-cod {
-  display: block;
-  width: 100%;
-  margin: 14px 0 0;
-  padding: 12px 14px;
-  border: 1.5px solid #e7c6cf;
-  border-radius: 14px;
-  background: #fff2f4;
-  color: #4f3b43;
-  font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace;
-  text-overflow: ellipsis;
-}
-.ms-esp { margin-top: 14px; color: #806a73; font-size: 13px; font-weight: 700; }
-.ms-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #1d9255;
-  animation: ms-pisca 1.2s ease-in-out infinite;
-}
-@keyframes ms-pisca { 50% { opacity: .25; } }
-
-/* Resultado */
-.ms-ico {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin: 4px auto 10px;
-  border-radius: 50%;
-  font: 900 32px/1 Lato, sans-serif;
-}
-.ms-ico--ok { background: #e6f6ed; color: #1d9255; box-shadow: 0 0 0 8px rgba(29, 146, 85, .08); }
-.ms-ico--no { background: #fde3ea; color: #c8143c; box-shadow: 0 0 0 8px rgba(200, 20, 60, .07); }
 
 /* Cartão: o formulário do próprio checkout vira a janela */
 html.ms-v-cartao .ms-ov { display: none !important; }
@@ -563,7 +509,7 @@ html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab-body {
 html.ms-sophya #uc-checkout .uc-section--payment .uc-field { margin: 12px 0 0 !important; text-align: left; }
 html.ms-sophya #uc-checkout .uc-section--payment .uc-field-row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
 html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab-body::after {
-  content: "Seu banco pode pedir uma confirmação rápida no app ou por SMS (3D Secure). É o que protege a sua compra.";
+  content: "Seu banco pode pedir uma confirmação no app ou por SMS (3D Secure), ou perguntar se você reconhece esta compra. É uma checagem automática de segurança em compras online: é só confirmar que foi você.";
   display: block;
   margin-top: 14px;
   padding: 10px 12px;

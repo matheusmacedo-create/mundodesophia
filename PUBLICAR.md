@@ -108,29 +108,36 @@ O CSS e o script personalizados do checkout valem para a loja inteira, que tamb�
 produtos. Por isso o visual da página só entra nessas três ofertas:
 
 - `checkout/script.html` é o "Script personalizado": põe `ms-sophya` e `ms-<plano>` no `<html>`
-  quando o endereço é de uma das ofertas, e monta o pagamento em janelas (abaixo).
+  quando o endereço é de uma das ofertas, e monta a janela de escolha do pagamento (abaixo).
 - `checkout/sophya.css` fica no fim do "CSS personalizado", depois do CSS que a loja já usa.
   Toda regra começa com `html.ms-sophya` (ou `.ms-…`, as janelas que só o script cria), então as
-  outras ofertas não mudam. A primeira linha do CSS da loja carrega as fontes:
+  outras ofertas não mudam. Vai para o painel sem comentários nem recuos, gerado com
+  `python3 scripts/min-css.py checkout/sophya.css`. A primeira linha do CSS da loja carrega as fontes:
   `@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap");`
 
 Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
 
-1. A pessoa preenche WhatsApp, nome, e-mail e CPF e toca em "Continuar para o pagamento".
-   O formulário de pagamento da Unico Pag fica escondido.
-2. Abre a janela "Como você prefere pagar?": PIX ou cartão.
-3. PIX: o script marca PIX e aperta o "Finalizar" do checkout. Quando o código PIX aparece na
-   página (começa com `000201`), a janela mostra o QR, o botão "Copiar código e abrir o app do
-   banco" (copia e mostra atalhos para Nubank, Inter, PicPay e Mercado Pago) e o copia e cola.
+1. A pessoa preenche WhatsApp, nome, e-mail e CPF. O botão "Continuar para o pagamento" só
+   acende com os quatro preenchidos (isso é feito só no CSS). O formulário de pagamento da
+   Unico Pag fica escondido.
+2. Abre a janela "Como você prefere pagar?": PIX ou cartão, com o aviso sobre o alerta de
+   segurança que os bancos mostram no Pix e no cartão.
+3. PIX: o script marca PIX e aperta o "Finalizar" do checkout. A Unico Pag leva para a página
+   do pedido (`/customer/<venda>`), que já tem QR, copia e cola, o botão "Abrir app do banco
+   para pagar" (com a lista de bancos dela) e atualiza sozinha quando o pagamento cai.
 4. Cartão: o próprio formulário do checkout vira a janela, só com número, validade e CVV
-   (parcelas ficam em 1x e escondidas). Ao finalizar, a janela mostra "Validando com o seu
-   banco…" e sai da frente quando o banco abre o 3D Secure.
-5. Resultado: "Compra confirmada!" ou "Pagamento não aprovado" (com "Pagar com PIX" e "Usar outro
-   cartão"). O script lê o resultado do texto que o checkout mostra ("pagamento aprovado",
-   "recusado", "não autorizado"…) ou de um endereço de obrigado.
+   (parcelas escondidas; vale o padrão da loja). O 3D Secure e o resultado são da Unico Pag:
+   ela leva para a página do pedido com "pago" ou "recusado".
 
-O 3D Secure em si é da Unico Pag e da adquirente: o checkout personalizado não liga nem desliga.
+A página do pedido (`/customer/...`) ainda fica com o visual escuro da loja: o script não tem como
+saber ali que a compra é da Sophya (a análise recusou `document.referrer` e `sessionStorage`).
+
+O que a análise de segurança do painel recusa no script (testado): área de transferência,
+`sessionStorage`, `document.referrer`, ler o valor dos campos, interceptar cliques
+(`preventDefault`/`stopImmediatePropagation`), `MutationObserver`, endereços montados no código
+(`img.src = …`, `a.href = …`) e regex com `\x..`/`\u....`. Também recusa `function (`, `fetch` e
+`innerHTML`. Criar elementos, `textContent`, classes, `click()` e `setInterval` passam.
 
 Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
 resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres (hoje o CSS da loja
-inteiro fica perto de 48.800) e scripts com `function (`, `fetch` ou `innerHTML`.
+inteiro fica em cerca de 45.600).
