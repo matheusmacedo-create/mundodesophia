@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="rating" content="adult">
+<title>Raspadinha · Mundo de Sophya</title>
+<meta name="description" content="Raspe e ganhe conteúdo exclusivo da Sophya. Somente para maiores de 18 anos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raspadinha da Sophya">
+<meta property="og:description" content="Raspe e ganhe conteúdo exclusivo. Somente para maiores de 18 anos.">
+<meta property="og:image" content="https://meuexclusivo.mundodesophya.com/img/avatar.jpg">
+<meta name="theme-color" content="#0f0a10">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e0336f'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<!--
+  RASPADINHA DA SOPHYA: meuexclusivo.mundodesophya.com/raspadinha/
+  No topo, a raspadinha; embaixo, o que dá para ganhar, os depoimentos aprovados e as perguntas.
+  Preço, prêmios e depoimentos vêm de ../api/raspadinha (src/raspadinha.js) e são editados no
+  painel /admin/raspadinha/. Pixel, GA4, foto e nome vêm do ofertas.js da Meu Exclusivo.
+  Quem já confirmou 18+ na Meu Exclusivo entra direto (mesma chave ms18 neste aparelho).
+-->
+<script>(function(){var d=document.documentElement;try{if(localStorage.getItem("ms18")==="1")d.className+=" ok18"}catch(e){}})();</script>
+<style>
+  :root{
+    /* Mesma paleta escura da Meu Exclusivo e do checkout. */
+    --bg:#0f0a10; --panel:#1a1119; --panel2:#24151f; --line:#3a2433; --line2:#553548;
+    --ink:#f6eef3; --soft:#dccbd4; --mut:#b9a3b1; --mut2:#8f7a87;
+    --rose:#ff4f8b; --rose2:#ff7aa8; --rose3:#e0336f; --gold:#f3c969; --gold2:#b98a2c; --sky:#9cc3ef; --green:#3ddc84;
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+    --col:560px;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);
+    font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(620px 380px at 100% -60px,rgba(255,79,139,.20),transparent 70%) no-repeat,
+      radial-gradient(680px 420px at 0% -120px,rgba(156,195,239,.12),transparent 70%) no-repeat,
+      var(--bg);
+  }
+  body.noscroll{overflow:hidden}
+  a{color:var(--rose2)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  img{display:block;max-width:100%}
+  :focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .nojs{padding:40px 20px;text-align:center;color:var(--mut)}
+
+  /* ---------- botões ---------- */
+  .btn{
+    position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:56px;padding:14px 18px;border:0;border-radius:99px;
+    background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;
+    font-weight:800;font-size:16.5px;line-height:1.2;text-align:center;text-decoration:none;
+    box-shadow:0 14px 28px -12px rgba(224,51,111,.7),inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:brilho 4s ease-in-out infinite}
+  @keyframes brilho{0%,62%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  .btn.soft{background:var(--panel2);border:1px solid var(--line2);color:var(--ink);box-shadow:none;font-size:15px;min-height:50px}
+  .btn.soft::after,.btn.ghost::after{display:none}
+  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:700;font-size:14px;min-height:44px;box-shadow:none}
+  .btn.gold{background:linear-gradient(135deg,#ffd978,#e0a93a);color:#2a1a05;box-shadow:0 14px 28px -12px rgba(243,201,105,.6)}
+  .linkbtn{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline}
+
+  /* ---------- portão 18+ ---------- */
+  .gate{position:fixed;inset:0;z-index:100;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 20% 12%,rgba(255,79,139,.22),transparent 55%),var(--bg)}
+  .ok18 .gate{display:none}
+  .gate-card{width:100%;max-width:400px;padding:30px 24px 22px;text-align:center;background:rgba(26,17,25,.94);border:1px solid var(--line);border-radius:26px}
+  .gate .ava{margin:0 auto}
+  .gate-name{margin:10px 0 0;font-family:var(--serif);font-size:24px;line-height:1.1}
+  .eighteen{display:inline-block;margin:14px 0 2px;padding:1px 10px;border:2px solid #ff5a7a;border-radius:10px;color:#ff5a7a;font-weight:900;font-size:14px}
+  .gate h1{font-family:var(--serif);font-size:25px;line-height:1.2;margin:6px 0 8px}
+  .gate p{margin:0;color:var(--mut)}
+  .gate .btn{margin-top:22px}
+  .gate .btn.ghost{margin-top:10px}
+  .gate small{display:block;margin:14px 0 0;color:var(--mut2);font-size:12px}
+
+  /* ---------- topo ---------- */
+  .top{position:sticky;top:0;z-index:40;background:rgba(15,10,16,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top-in{max-width:var(--col);height:54px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .logo{font-family:var(--serif);font-size:19px;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .logo span{color:var(--rose)}
+  .toplink{color:var(--mut);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .toplink:hover{color:var(--ink)}
+
+  .col{max-width:var(--col);margin:0 auto;padding:0 16px}
+  .ava{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#f7b6c8,var(--rose));border:2px solid var(--bg);box-shadow:0 0 0 2px var(--rose);font:800 18px/1 Inter,sans-serif;color:#fff}
+  .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .gate .ava{width:110px;height:110px;font-size:40px;border-width:4px}
+
+  /* ---------- topo da página: a raspadinha ---------- */
+  .hero{padding-top:18px;text-align:center}
+  .who{display:inline-flex;align-items:center;gap:10px;text-align:left}
+  .who b{display:block;font-size:14.5px}
+  .who small{display:block;color:var(--mut);font-size:12.5px}
+  .hero h1{margin:14px 0 2px;font-family:var(--serif);font-size:31px;line-height:1.12;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--rose)}
+  .hero .sub{margin:0 auto;max-width:420px;color:var(--soft);font-size:15px}
+  .hero .sub b{color:var(--gold)}
+
+  .ticket{
+    position:relative;max-width:440px;margin:18px auto 0;padding:12px 12px 10px;border-radius:24px;
+    background:
+      linear-gradient(var(--panel),var(--panel)) padding-box,
+      linear-gradient(140deg,var(--gold),var(--rose) 45%,var(--line2) 70%,var(--gold)) border-box;
+    border:2px solid transparent;
+    box-shadow:0 30px 60px -30px rgba(255,79,139,.55);
+  }
+  /* recortes laterais de bilhete */
+  .ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--bg)}
+  .ticket::before{left:-11px}
+  .ticket::after{right:-11px}
+  .t-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 10px}
+  .t-head b{font-size:11.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+  .chip{padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line2);font-size:12px;font-weight:800;white-space:nowrap}
+  .chip.free{background:#123d22;border-color:#1f6b3d;color:var(--green)}
+  .chip.paid{background:#3a1a2b;border-color:var(--rose3);color:var(--rose2)}
+  .area{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#4a1534,#1f0f1a 75%);user-select:none;-webkit-user-select:none}
+  .area canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s ease}
+  .area canvas.off{cursor:pointer}
+  .area canvas.sumindo{opacity:0;pointer-events:none}
+  .t-foot{margin:9px 0 0;color:var(--mut);font-size:12px;text-align:center}
+
+  /* prêmio (fica embaixo da camada prateada) */
+  .pz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 18px;text-align:center}
+  .pz small{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+  .pz-ic{font-size:42px;line-height:1;margin-bottom:4px}
+  .pz-nome{font-family:var(--serif);font-size:24px;line-height:1.15}
+  .pz p{margin:4px 0 0;max-width:320px;color:var(--soft);font-size:13.5px}
+  .pz-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:4px}
+  .pz-preco s{color:var(--mut2);font-size:15px}
+  .pz-preco strong{color:var(--green);font-size:34px;font-weight:900;letter-spacing:-.02em}
+  .pz .spin{margin-bottom:8px}
+  .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:gira .8s linear infinite}
+  .spin.sm{width:15px;height:15px;border-width:2px;flex:none}
+  @keyframes gira{to{transform:rotate(360deg)}}
+
+  /* ações embaixo do bilhete */
+  .acao{max-width:440px;margin:16px auto 0}
+  .acao .btn + .btn{margin-top:10px}
+  .hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--soft);font-size:14.5px;font-weight:600}
+  .hint .dedo{display:inline-block;animation:dedo 1.6s ease-in-out infinite}
+  @keyframes dedo{0%,100%{transform:translateX(-6px) rotate(-8deg)}50%{transform:translateX(6px) rotate(8deg)}}
+  .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0 0;padding:0;list-style:none;color:var(--mut);font-size:12.5px}
+  .mini{margin:8px 0 0;color:var(--mut);font-size:12.5px;text-align:center}
+  .pend{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid #6b4423;border-radius:14px;background:#3a2614;color:#f3b678;font-size:13.5px;font-weight:700;text-align:left}
+  .pend span{flex:1}
+  .ok-chip{display:inline-flex;align-items:center;gap:6px;margin:0 auto 10px;padding:4px 12px;border-radius:99px;background:#123d22;color:var(--green);font-size:13px;font-weight:800}
+
+  /* recadinho depois de ganhar */
+  .dep-f{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left}
+  .dep-f summary{cursor:pointer;font-weight:700;list-style:none}
+  .dep-f summary::-webkit-details-marker{display:none}
+  .dep-f summary::after{content:" ›";color:var(--mut)}
+  .dep-f[open] summary{margin-bottom:10px}
+  .dep-f label{display:block;margin:10px 0 4px;color:var(--mut);font-size:12.5px;font-weight:700}
+  .dep-f input,.dep-f textarea{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+  .dep-f textarea{min-height:84px;resize:vertical}
+  .dep-f .btn{margin-top:12px;min-height:46px;font-size:15px}
+  .stars-in{display:flex;gap:2px}
+  .stars-in button{padding:2px 4px;border:0;background:none;font-size:26px;line-height:1;color:var(--line2)}
+  .stars-in button.on{color:var(--gold)}
+  .dep-ok{margin:14px 0 0;color:var(--green);font-weight:700;text-align:center}
+
+  /* ---------- seções ---------- */
+  .sec{margin-top:34px}
+  .sec h2{margin:0;font-family:var(--serif);font-size:22px;line-height:1.2}
+  .sec .sub{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+  .meus{display:grid;gap:8px;margin-top:12px}
+  .meu{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .meu i{font-style:normal;font-size:24px}
+  .meu div{flex:1;min-width:0}
+  .meu b{display:block;font-size:14.5px;line-height:1.25}
+  .meu small{color:var(--mut);font-size:12px}
+  .meu a,.meu button{flex:none;padding:8px 14px;border:1px solid var(--rose3);border-radius:99px;background:#3a1a2b;color:var(--rose2);font-size:13px;font-weight:800;text-decoration:none}
+  .meu .x{border-color:var(--line);background:none;color:var(--mut2);cursor:default}
+  .premios{display:grid;gap:8px;margin-top:12px;padding:0;list-style:none}
+  .premios li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .premios i{font-style:normal;font-size:22px}
+  .premios div{flex:1;min-width:0}
+  .premios b{display:block;font-size:14.5px;line-height:1.25}
+  .premios small{color:var(--mut);font-size:12.5px}
+  .tag{flex:none;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+  .tag.free{background:#123d22;color:var(--green)}
+  .tag.paid{background:#3a1a2b;color:var(--rose2)}
+  .garantia{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border:1px dashed var(--gold2);border-radius:14px;color:var(--soft);font-size:13.5px}
+  .garantia b{color:var(--gold)}
+
+  .deps{display:grid;gap:10px;margin-top:12px}
+  .dep{padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+  .dep .st{color:var(--gold);font-size:14px;letter-spacing:1px}
+  .dep p{margin:6px 0 8px;color:var(--ink);font-size:15px}
+  .dep footer{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12.5px}
+  .dep footer b{color:var(--soft)}
+  .dep footer span::before{content:"·";margin-right:8px}
+
+  .steps{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none;counter-reset:p}
+  .steps li{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:14px;background:var(--panel);font-size:14.5px}
+  .steps li::before{counter-increment:p;content:counter(p);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#ff4f8b22;color:var(--rose2);font-weight:800}
+  .faq{display:grid;gap:8px;margin-top:12px}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .faq summary{padding:13px 14px;cursor:pointer;font-weight:600;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq p{margin:0;padding:0 14px 14px;color:var(--mut);font-size:14px}
+  .final{margin-top:34px;padding:22px 18px;border:1px solid var(--rose3);border-radius:20px;background:linear-gradient(160deg,#3d0d27,var(--panel));text-align:center}
+  .final h2{margin:0 0 4px;font-family:var(--serif);font-size:21px}
+  .final p{margin:0 0 14px;color:var(--mut);font-size:13.5px}
+  .foot{margin:30px 0 0;padding:20px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;color:var(--mut2);font-size:12px}
+  .foot a{color:var(--mut)}
+  .foot p{margin:4px 0}
+
+  /* ---------- janela do PIX ---------- */
+  .sheet-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,6,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .sheet{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:var(--panel);animation:sobe .25s ease}
+  @media (min-width:600px){.sheet-bg{align-items:center}.sheet{border-bottom:1px solid var(--line);border-radius:24px}}
+  @keyframes sobe{from{transform:translateY(30px);opacity:0}}
+  .sheet-x{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--mut);font-size:22px}
+  .pix-in{text-align:center}
+  .pix-in h3{margin:4px 0 2px;font-size:20px;font-weight:800}
+  .pix-in > p{margin:6px 0 0;color:var(--mut);font-size:13.5px}
+  .pix-valor{margin:2px 0 0!important;color:var(--rose2)!important;font-size:28px!important;font-weight:800}
+  .pix-qr{width:216px;max-width:66vw;margin:12px auto 4px;padding:10px;border-radius:16px;background:#fff}
+  .pix-qr img{width:100%;height:auto}
+  .pix-codigo{display:block;width:100%;margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all}
+  .pix-espera{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px!important}
+  .pix-alerta{margin-top:12px!important;padding:10px 12px;border:1px solid #2f4a6b;border-radius:12px;background:#1b2738;color:var(--sky)!important;font-size:12.5px!important;text-align:left}
+  .pix-ok{display:grid;place-items:center;width:58px;height:58px;margin:8px auto 4px;border-radius:50%;background:#123d22;color:var(--green);font-size:28px;font-weight:800}
+  .pix-in .btn{margin-top:14px}
+  .pix-in .spin{margin:10px auto 6px}
+
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:80;max-width:min(92vw,460px);padding:12px 16px;border-radius:14px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);font-size:14px;font-weight:700;text-align:center;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+  .toast.ok{border-color:#1f6b3d;color:var(--green)}
+  #confete{position:fixed;inset:0;z-index:70;width:100%;height:100%;pointer-events:none}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"></div>
+<div id="app" hidden></div>
+<div class="sheet-bg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pix-t"><button type="button" class="sheet-x" data-fechar aria-label="Fechar">×</button><div class="pix-in"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<canvas id="confete" hidden></canvas>
+<noscript><p class="nojs">Ative o JavaScript para ver esta página.</p></noscript>
+
+<!-- Identificação do visitante e origem da visita (Meu Exclusivo) -->
+<script src="../rastreio.js"></script>
+<!-- Foto, nome, Pixel, GA4 e links (Meu Exclusivo) -->
+<script src="../ofertas.js"></script>
+<script>
+(() => {
+  "use strict";
+  const doc = document, ROOT = doc.documentElement;
+  const $ = (s, r) => (r || doc).querySelector(s);
+  const $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
+  const gate = $("#gate"), app = $("#app"), sheet = $("#sheet");
+  const C = window.OFERTAS || {};
+  const P = C.perfil || {};
+  const API = "../api/raspadinha";
+  const SUPORTE = "https://telegram.me/mundodesophya_bot";
+  const NOME = String(P.nome || "Sophya").trim().split(/\s+/)[0];
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} },
+    json(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    put(k, v) { this.set(k, v == null ? "" : JSON.stringify(v)); }
+  };
+  // Tudo que a pessoa ganhou e o que está em andamento fica neste aparelho.
+  const K = { gratis: "rasp_gratis", atual: "rasp_atual", pix: "rasp_pix", resg: "rasp_resg", meus: "rasp_meus", dep: "rasp_dep" };
+  const PIX_REUSO = 30 * 60e3, PIX_VALIDADE = 6 * 36e5, REVELADA_FICA = 30 * 60e3;
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(+n || 0);
+  const quando = ms => new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const rel = u => !u ? "" : /^(https?:)?\/\//.test(u) || /^(\/|data:)/.test(u) ? u : "../" + u;
+  const seguro = u => /^https:\/\//.test(String(u || ""));
+  const reduzido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let INFO = null;          // resposta de ../api/raspadinha
+  let raspa = null;         // raspadinha montada no canvas
+  let pixTimer = 0, pixAtual = null, pixModo = "";
+
+  /* ---------- medição (mesmos números da Meu Exclusivo) ---------- */
+  const PIXEL = String(C.pixelMeta || "").trim(), GA = String(C.analytics || "").trim();
+  let pixelOn = false, gaOn = false;
+  function loadTags() {
+    if (!pixelOn && /^\d{8,20}$/.test(PIXEL)) {
+      pixelOn = true;
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,doc,"script","https://connect.facebook.net/en_US/fbevents.js");
+      let ext = null;
+      try { ext = window.Rastreio ? window.Rastreio.dados().visitor_id : null; } catch (e) {}
+      window.fbq("init", PIXEL, ext ? { external_id: ext } : {});
+      window.fbq("track", "PageView");
+    }
+    if (!gaOn && /^G-[A-Z0-9]{4,}$/.test(GA)) {
+      gaOn = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", GA);
+      const s = doc.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+      doc.head.appendChild(s);
+    }
+  }
+  const fbEvent = (name, data, id) => { try { if (pixelOn) window.fbq("track", name, data, id ? { eventID: id } : undefined); } catch (e) {} };
+  const gaEvent = (name, data) => { try { if (gaOn) window.gtag("event", name, data); } catch (e) {} };
+  const rastreioEvento = (n, d) => { try { if (window.Rastreio) window.Rastreio.evento(n, d); } catch (e) {} };
+  const itemRasp = v => ({ item_id: "raspadinha", item_name: "Raspadinha", price: v, quantity: 1 });
+  function origem() {
+    const b = window.Rastreio ? window.Rastreio.dados() : {};
+    return {
+      tracking: { utm_source: b.utm_source, utm_campaign: b.utm_campaign, utm_content: b.utm_content, utm_term: b.utm_term, src: b.utm_medium },
+      metadata: { visitor_id: b.visitor_id }
+    };
+  }
+
+  /* ---------- pedidos ---------- */
+  async function api(url, opts) {
+    const r = await fetch(url, Object.assign({ cache: "no-store", credentials: "same-origin" }, opts || {}));
+    let d = null;
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error((d && d.erro) || "erro " + r.status), { status: r.status, dados: d });
+    return d;
+  }
+  const post = (url, corpo) => api(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) });
+
+  /* ---------- avisos e confete ---------- */
+  let toastTimer = 0;
+  function toast(msg, ok) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "toast" + (ok ? " ok" : "");
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+  }
+  function confete() {
+    if (reduzido()) return;
+    const c = $("#confete"), g = c.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+    c.hidden = false;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    g.scale(dpr, dpr);
+    const cores = ["#ff4f8b", "#ff7aa8", "#f3c969", "#ffffff", "#9cc3ef", "#e0336f"];
+    const box = $(".area") ? $(".area").getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 };
+    const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    const ps = Array.from({ length: 140 }, () => ({
+      x: cx, y: cy, vx: (Math.random() - .5) * 13, vy: Math.random() * -13 - 3,
+      r: Math.random() * 5 + 3, a: Math.random() * 6, va: (Math.random() - .5) * .4, cor: cores[(Math.random() * cores.length) | 0]
+    }));
+    const ini = performance.now();
+    (function passo(ts) {
+      const dt = ts - ini;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      ps.forEach(p => {
+        p.vy += .38; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.max(0, 1 - dt / 2200);
+        g.fillStyle = p.cor; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore();
+      });
+      if (dt < 2200) requestAnimationFrame(passo); else { g.clearRect(0, 0, innerWidth, innerHeight); c.hidden = true; }
+    })(ini);
+  }
+
+  /* ---------- a raspadinha (canvas) ---------- */
+  // Camada prateada por cima do prêmio. Raspar apaga a camada; com metade raspada, revela tudo.
+  function montarRaspa(canvas, o) {
+    const g = canvas.getContext("2d");
+    const COLS = 24, ROWS = 18;
+    let w = 0, h = 0, raio = 20, riscando = false, ultimo = null, comecou = false, revelou = false, limpas = 0;
+    let celulas = new Uint8Array(COLS * ROWS);
+
+    function pintar() {
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      raio = Math.max(18, w * 0.065);
+      celulas = new Uint8Array(COLS * ROWS); limpas = 0;
+      g.globalCompositeOperation = "source-over";
+      const lg = g.createLinearGradient(0, 0, w, h);
+      lg.addColorStop(0, "#b9bec8"); lg.addColorStop(.25, "#eef0f4"); lg.addColorStop(.5, "#a6acb8");
+      lg.addColorStop(.75, "#e3e6ec"); lg.addColorStop(1, "#9aa1ad");
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      // brilhos e corações discretos, para parecer um bilhete de verdade
+      g.globalAlpha = .18; g.fillStyle = "#ffffff";
+      for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 1.8 + .4, 0, 7); g.fill(); }
+      g.globalAlpha = .12; g.fillStyle = "#6c6f78"; g.font = `${Math.round(w * .06)}px Inter,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let y = h * .12; y < h; y += h * .22) for (let x = (y / h * 40) % (w * .2); x < w + 20; x += w * .2) g.fillText("♥", x, y);
+      g.globalAlpha = 1;
+      // textos
+      g.fillStyle = "#5b5f69";
+      g.font = `800 ${Math.round(Math.min(w * .085, 36))}px Inter,sans-serif`;
+      g.fillText(o.rotulo || "RASPE AQUI", w / 2, h * (o.sub ? .44 : .5));
+      if (o.sub) { g.font = `700 ${Math.round(Math.min(w * .045, 18))}px Inter,sans-serif`; g.fillStyle = "#6c707a"; g.fillText(o.sub, w / 2, h * .6); }
+      g.strokeStyle = "rgba(90,95,105,.35)"; g.lineWidth = 2; g.setLineDash([7, 6]);
+      g.strokeRect(12, 12, w - 24, h - 24); g.setLineDash([]);
+    }
+
+    function marcar(x, y) {
+      const cw = w / COLS, ch = h / ROWS;
+      const c0 = Math.max(0, Math.floor((x - raio) / cw)), c1 = Math.min(COLS - 1, Math.floor((x + raio) / cw));
+      const r0 = Math.max(0, Math.floor((y - raio) / ch)), r1 = Math.min(ROWS - 1, Math.floor((y + raio) / ch));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const i = r * COLS + c;
+        if (celulas[i]) continue;
+        const dx = (c + .5) * cw - x, dy = (r + .5) * ch - y;
+        if (dx * dx + dy * dy <= raio * raio) { celulas[i] = 1; limpas++; }
+      }
+    }
+    function riscar(a, b) {
+      g.globalCompositeOperation = "destination-out";
+      g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = raio * 2;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      g.beginPath(); g.arc(b.x, b.y, raio, 0, 7); g.fill();
+      const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / (raio / 2)));
+      for (let i = 0; i <= n; i++) marcar(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n);
+      if (!revelou && limpas / (COLS * ROWS) >= .5) revelar();
+    }
+    const ponto = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+    function revelar() {
+      if (revelou) return;
+      if (o.pronto && !o.pronto()) { o.esperando = true; return; }
+      revelou = true;
+      riscando = false;
+      canvas.classList.add("sumindo");
+      if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+      setTimeout(() => canvas.remove(), 520);
+      o.aoRevelar && o.aoRevelar();
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      if (revelou) return;
+      if (o.ativo === false) { o.aoTocar && o.aoTocar(); return; }
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+      riscando = true;
+      ultimo = ponto(e);
+      if (!comecou) { comecou = true; o.aoComecar && o.aoComecar(); }
+      riscar(ultimo, ultimo);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!riscando || revelou) return;
+      e.preventDefault();
+      const p = ponto(e);
+      riscar(ultimo, p);
+      ultimo = p;
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => canvas.addEventListener(n, () => { riscando = false; }));
+    canvas.classList.toggle("off", o.ativo === false);
+    pintar();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { if (!comecou && !revelou) pintar(); });
+    return {
+      revelar,
+      comecar() { if (!comecou && !revelou) { comecou = true; o.aoComecar && o.aoComecar(); } },
+      // O prêmio chegou depois de a pessoa já ter raspado metade: revela agora.
+      liberar() { if (o.esperando) { o.esperando = false; revelar(); } },
+      repintar() { if (!revelou) { comecou = false; pintar(); } },
+      get comecou() { return comecou; },
+      get revelou() { return revelou; }
+    };
+  }
+
+  /* ---------- estado ---------- */
+  const atual = () => store.json(K.atual);
+  const meus = () => (store.json(K.meus) || []).filter(Boolean);
+  function estado() {
+    const a = atual();
+    if (a && a.premio && !a.revelada) return "pronta";
+    if (a && a.premio && a.revelada) return "revelada";
+    if (INFO && INFO.gratis && !store.get(K.gratis)) return "gratis";
+    return "comprar";
+  }
+  function guardarGanho(a) {
+    const lista = meus().filter(m => m.id !== a.id);
+    lista.unshift({ id: a.id, premio: a.premio, quando: Date.now(), ref: a.ref, h: a.h, t: a.t, validade: a.validade, tipo: a.tipo });
+    store.put(K.meus, lista.slice(0, 40));
+  }
+  const ganhoId = a => a.ref ? a.ref.split(".")[0] : "p" + a.h;
+  const vencido = m => m.premio && m.premio.tipo === "desconto" && m.validade && Date.now() > m.validade;
+
+  /* ---------- desenho ---------- */
+  const avaHTML = () => `<div class="ava">${P.nome ? esc(String(P.nome).trim()[0] || "S") : "S"}${P.avatar ? `<img src="${esc(rel(P.avatar))}" alt="" loading="lazy">` : ""}</div>`;
+  function wireImages(root) { $$("img", root).forEach(img => { img.addEventListener("error", () => img.remove(), { once: true }); }); }
+
+  function premioHTML(p) {
+    if (!p) return `<div class="pz"><div class="spin" aria-hidden="true"></div><small>Sorteando seu prêmio…</small></div>`;
+    if (p.tipo === "desconto") {
+      return `<div class="pz"><small>Você ganhou</small><b class="pz-nome">${esc(p.planoNome ? "Plano " + p.planoNome : p.nome)}</b>
+        <div class="pz-preco">${p.de ? `<s>${money(p.de)}</s>` : ""}<strong>${money(p.preco)}</strong></div>
+        ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}</div>`;
+    }
+    return `<div class="pz"><div class="pz-ic" aria-hidden="true">🎁</div><small>Você ganhou</small><b class="pz-nome">${esc(p.nome)}</b>${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}</div>`;
+  }
+
+  function appHTML() {
+    const nome = esc(P.nome || "Sophya");
+    return `<header class="top"><div class="top-in">
+        <a class="logo" href="../">${esc(C.marca || "Mundo de Sophya").replace(/Sophya$/, "<span>Sophya</span>")}</a>
+        <a class="toplink" href="../">Ver o perfil ›</a>
+      </div></header>
+      <main class="col">
+        <section class="hero" aria-labelledby="h-t">
+          <div class="who">${avaHTML()}<div><b>${nome}</b><small>Raspadinha exclusiva</small></div></div>
+          <h1 id="h-t">Raspe e <em>ganhe</em> 💋</h1>
+          <p class="sub">Conteúdo meu que não está em nenhum outro lugar, revelado na hora. <b>Todo mundo ganha.</b></p>
+          <div class="ticket">
+            <div class="t-head"><b>✦ Raspadinha da ${esc(NOME)}</b><span class="chip" id="chip"></span></div>
+            <div class="area" id="area"></div>
+            <p class="t-foot">Toda raspadinha tem prêmio · Nunca vem vazia</p>
+          </div>
+          <div class="acao" id="acao" aria-live="polite"></div>
+        </section>
+        <section class="sec" id="meus" hidden aria-labelledby="meus-t"></section>
+        <section class="sec" id="podeganhar" hidden aria-labelledby="pg-t"></section>
+        <section class="sec" id="depoimentos" hidden aria-labelledby="dep-t"></section>
+        <section class="sec" aria-labelledby="cf-t">
+          <h2 id="cf-t">Como funciona</h2>
+          <ol class="steps">
+            <li><span>Toque em <b>Quero raspar</b> e pague <b id="cf-preco">R$ 2,00</b> no Pix. Sem cadastro: você não preenche nada.</span></li>
+            <li><span>Assim que o Pix cai, a raspadinha libera sozinha. Raspe com o dedo.</span></li>
+            <li><span>O prêmio aparece na hora e fica guardado em <b>Meus prêmios</b>, neste aparelho.</span></li>
+          </ol>
+        </section>
+        <section class="sec" aria-labelledby="faq-t">
+          <h2 id="faq-t">Perguntas</h2>
+          <div class="faq" id="faq">${faqHTML()}</div>
+        </section>
+        <section class="final">
+          ${avaHTML().replace('class="ava"', 'class="ava" style="margin:0 auto 10px"')}
+          <h2>Quer ver tudo, sem sorte?</h2>
+          <p>No meu perfil tem todos os vídeos e fotos, sem censura, e chat comigo.</p>
+          <a class="btn soft" href="../#planos">Ver os planos ›</a>
+        </section>
+        <footer class="foot">${legalHTML()}<p>Somente para maiores de 18 anos · ${esc(C.marca || "Mundo de Sophya")}</p></footer>
+      </main>`;
+  }
+
+  function faqHTML() {
+    const preco = money(INFO ? INFO.preco : 2);
+    const itens = [
+      ["Sempre ganho alguma coisa?", `Sim. Toda raspadinha tem prêmio: na de ${preco} é sempre um conteúdo exclusivo meu. Não existe raspadinha vazia, e o prêmio nunca é dinheiro.`],
+      ["Preciso me cadastrar?", "Não. No Pix você não preenche nome, e-mail nem CPF: é só pagar e raspar."],
+      ["Como recebo o prêmio?", "Ele aparece na hora, aqui mesmo, com o botão para abrir. Fica guardado em Meus prêmios neste aparelho: se for usar em outro, salve o link."],
+      ["Paguei e não liberou", "Deixe a tela do Pix aberta por alguns segundos: ela confere o pagamento sozinha. Se fechou, é só voltar a esta página no mesmo aparelho. Não gere outro Pix se você já pagou."],
+      ["É discreto?", "Sim. Você não informa nenhum dado pessoal, e a compra aparece só como “Conteúdo Digital”."],
+      ["E se der algum problema?", `Fala com o suporte no <a href="${SUPORTE}" rel="noopener">Telegram</a> que a gente resolve rapidinho.`]
+    ];
+    return itens.map(([p, r]) => `<details><summary>${esc(p)}</summary><p>${r}</p></details>`).join("");
+  }
+  function legalHTML() {
+    const lk = C.links || {};
+    const itens = [["privacidade", "Privacidade"], ["termos", "Termos de uso"], ["exclusao", "Exclusão de dados"]]
+      .filter(([k]) => seguro(lk[k])).map(([k, r]) => `<a href="${esc(lk[k])}" rel="noopener">${r}</a>`);
+    return itens.length ? `<p>${itens.join(" · ")}</p>` : "";
+  }
+
+  // O bilhete e os botões embaixo dele.
+  function desenharBilhete() {
+    const area = $("#area"), acao = $("#acao"), chip = $("#chip");
+    if (!area) return;
+    const st = estado(), a = atual(), preco = INFO ? INFO.preco : 2;
+    const pend = pixPendente();
+    area.innerHTML = "";
+    raspa = null;
+    chip.className = "chip";
+
+    if (!INFO) {
+      chip.textContent = "";
+      area.innerHTML = `<div class="pz"><div class="spin" aria-hidden="true"></div><small>Carregando…</small></div>`;
+      acao.innerHTML = "";
+      return;
+    }
+
+    if (st === "revelada") {
+      chip.className = "chip " + (a.tipo === "gratis" ? "free" : "paid");
+      chip.textContent = a.tipo === "gratis" ? "Grátis" : "Paga ✓";
+      area.innerHTML = premioHTML(a.premio);
+      acao.innerHTML = pendHTML(pend) + acoesPremioHTML(a) + (INFO.pago ? `<button type="button" class="btn soft" data-comprar>Raspar outra · ${money(preco)}</button>` : "") + depFormHTML(a);
+      return;
+    }
+
+    const canvas = doc.createElement("canvas");
+    canvas.setAttribute("role", "img");
+    if (st === "gratis" || st === "pronta") {
+      const gratis = st === "gratis" || a.tipo === "gratis";
+      chip.className = "chip " + (gratis ? "free" : "paid");
+      chip.textContent = gratis ? "1ª grátis" : "Paga ✓";
+      area.innerHTML = premioHTML(st === "gratis" ? null : a.premio);
+      canvas.setAttribute("aria-label", "Raspadinha: passe o dedo para raspar");
+      area.appendChild(canvas);
+      const opc = {
+        rotulo: "RASPE AQUI",
+        sub: gratis ? "A 1ª é por minha conta 🎁" : "Seu prêmio está aqui embaixo",
+        pronto: () => !!(atual() && atual().premio),
+        aoComecar: st === "gratis" ? raspouGratis : null,
+        aoRevelar: revelou
+      };
+      raspa = montarRaspa(canvas, opc);
+      acao.innerHTML = (gratis ? "" : `<div style="text-align:center"><span class="ok-chip">✓ Pagamento confirmado</span></div>`) +
+        `<p class="hint"><span class="dedo" aria-hidden="true">👆</span> Passe o dedo no cartão para raspar</p>
+         <button type="button" class="linkbtn" data-revelar>Revelar sem raspar</button>`;
+      return;
+    }
+
+    // comprar
+    chip.textContent = money(preco);
+    canvas.setAttribute("aria-label", INFO.pago ? `Raspadinha bloqueada: pague ${money(preco)} no Pix para raspar` : "Novas raspadinhas em breve");
+    area.appendChild(canvas);
+    raspa = montarRaspa(canvas, {
+      rotulo: INFO.pago ? "🔒 " + money(preco).replace(/\s/g, " ") : "EM BREVE",
+      sub: INFO.pago ? "Pague no Pix e raspe na hora" : "Novas raspadinhas chegando",
+      ativo: false,
+      aoTocar: () => { if (INFO.pago) comprar(); }
+    });
+    acao.innerHTML = pendHTML(pend) + (INFO.pago
+      ? `<button type="button" class="btn" data-comprar>Quero raspar · ${money(preco)} no Pix</button>
+         <ul class="trust"><li>🛡️ Sem cadastro</li><li>⚡ Libera na hora</li><li>🎁 Todo mundo ganha</li></ul>`
+      : `<p class="mini" style="font-size:14px;color:var(--soft)">Novas raspadinhas em breve. Enquanto isso, o perfil está aberto 💋</p>
+         <a class="btn soft" href="../#planos" style="margin-top:12px">Ver os planos ›</a>`);
+  }
+
+  const pendHTML = p => p ? `<button type="button" class="pend" data-verpix><span>⏳ Seu Pix de ${money(p.valor)} está esperando o pagamento.</span><b>Ver Pix ›</b></button>` : "";
+
+  function acoesPremioHTML(a) {
+    const p = a.premio || {};
+    if (p.tipo === "pack") {
+      return seguro(p.link)
+        ? `<a class="btn gold" href="${esc(p.link)}" target="_blank" rel="noopener" data-abrir>Abrir meu prêmio 🎁</a><p class="mini">O link fica guardado em Meus prêmios, aqui embaixo.</p>`
+        : "";
+    }
+    if (p.tipo === "desconto") {
+      const m = meus().find(x => x.id === a.id) || a;
+      if (m.usado) return `<p class="mini" style="font-size:14px;color:var(--green)">✓ Desconto usado. Seu acesso está em Meus prêmios.</p>`;
+      if (vencido(m)) return `<p class="mini">Esse desconto venceu em ${quando(m.validade)}.</p>`;
+      return `<button type="button" class="btn gold" data-resgatar="${esc(a.id)}">Assinar o ${esc(p.planoNome || "plano")} por ${money(p.preco)} no Pix</button>
+        ${a.validade ? `<p class="mini">Desconto válido até ${quando(a.validade)}. Vale uma vez.</p>` : ""}`;
+    }
+    return "";
+  }
+
+  function depFormHTML(a) {
+    const enviados = store.json(K.dep) || [];
+    const id = ganhoId(a);
+    if (enviados.includes(id)) return `<p class="dep-ok">💌 Obrigada pelo recadinho!</p>`;
+    return `<details class="dep-f"><summary>💌 Deixa um recadinho pra ${esc(NOME)}</summary>
+      <form data-dep>
+        <div class="stars-in" role="radiogroup" aria-label="Nota">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="on" data-estrela="${n}" aria-label="${n} estrela${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+        <label for="dep-nome">Como posso te chamar? (pode ser apelido)</label>
+        <input id="dep-nome" name="nome" maxlength="30" autocomplete="nickname" placeholder="Ex.: Rafa">
+        <label for="dep-texto">O que achou?</label>
+        <textarea id="dep-texto" name="texto" maxlength="300" required></textarea>
+        <button class="btn" type="submit">Enviar recadinho</button>
+        <p class="mini">Ele aparece aqui na página depois que eu leio. Não escreva dados pessoais.</p>
+      </form></details>`;
+  }
+
+  function desenharMeus() {
+    const s = $("#meus");
+    if (!s) return;
+    const lista = meus();
+    s.hidden = !lista.length;
+    if (!lista.length) return;
+    s.innerHTML = `<h2 id="meus-t">Meus prêmios</h2><p class="sub">Guardados neste aparelho.</p><div class="meus">${lista.map(m => {
+      const p = m.premio || {};
+      let bot = "";
+      if (p.tipo === "pack" && seguro(p.link)) bot = `<a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir</a>`;
+      else if (p.tipo === "desconto" && m.acesso && seguro(m.acesso)) bot = `<a href="${esc(m.acesso)}" rel="noopener">Acesso</a>`;
+      else if (p.tipo === "desconto" && m.usado) bot = `<span class="x">Usado</span>`;
+      else if (p.tipo === "desconto" && vencido(m)) bot = `<span class="x">Venceu</span>`;
+      else if (p.tipo === "desconto") bot = `<button type="button" data-resgatar="${esc(m.id)}">Usar</button>`;
+      const titulo = p.tipo === "desconto" ? `${p.planoNome ? "Plano " + p.planoNome : p.nome} por ${money(p.preco)}` : p.nome;
+      return `<div class="meu"><i aria-hidden="true">${p.tipo === "desconto" ? "🏷️" : "🎁"}</i><div><b>${esc(titulo)}</b><small>${m.tipo === "gratis" ? "Raspadinha grátis" : "Raspadinha paga"} · ${quando(m.quando)}</small></div>${bot}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function desenharPremios() {
+    const s = $("#podeganhar");
+    if (!s || !INFO) return;
+    const pagos = INFO.pago ? INFO.premios.filter(p => p.onde !== "gratis") : [];
+    // "ambos" já aparece entre os da paga; só entra como grátis quando a paga está fora do ar.
+    const gratis = INFO.gratis ? INFO.premios.filter(p => p.onde === "gratis" || (p.onde === "ambos" && !INFO.pago)) : [];
+    s.hidden = !pagos.length && !gratis.length;
+    if (s.hidden) return;
+    const li = (p, tag) => `<li><i aria-hidden="true">${p.tipo === "desconto" ? "🏷️" : "🎁"}</i><div><b>${esc(p.nome)}</b>${p.tipo === "desconto" && p.de ? `<small>de ${money(p.de)} por ${money(p.preco)}</small>` : p.descricao ? `<small>${esc(p.descricao)}</small>` : ""}</div>${tag}</li>`;
+    s.innerHTML = `<h2 id="pg-t">O que você pode ganhar</h2>
+      <p class="sub">O prêmio é sorteado na hora em que você raspa.</p>
+      <ul class="premios">${pagos.map(p => li(p, `<span class="tag paid">${money(INFO.preco)}</span>`)).join("")}${gratis.map(p => li(p, '<span class="tag free">Grátis</span>')).join("")}</ul>
+      <div class="garantia"><span aria-hidden="true">✨</span><span><b>Todo mundo ganha.</b> Quem paga ${money(INFO.preco)} sempre leva um conteúdo exclusivo. Não existe raspadinha vazia e o prêmio nunca é dinheiro.</span></div>`;
+  }
+
+  function desenharDepoimentos() {
+    const s = $("#depoimentos");
+    if (!s || !INFO) return;
+    const lista = INFO.depoimentos || [];
+    s.hidden = !lista.length;
+    if (!lista.length) return;
+    const dias = ms => { const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? "hoje" : d === 1 ? "ontem" : d < 30 ? `há ${d} dias` : new Date(ms).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }); };
+    s.innerHTML = `<h2 id="dep-t">Quem já raspou</h2><p class="sub">Recadinhos de verdade, de quem raspou e ganhou.</p>
+      <div class="deps">${lista.map(d => `<article class="dep"><div class="st" aria-label="${d.estrelas} de 5 estrelas">${"★".repeat(d.estrelas)}${"☆".repeat(5 - d.estrelas)}</div><p>${esc(d.texto)}</p><footer><b>${esc(d.nome)}</b><span>${dias(d.quando)}</span></footer></article>`).join("")}</div>`;
+  }
+
+  function desenharTudo() {
+    desenharBilhete();
+    desenharMeus();
+    desenharPremios();
+    desenharDepoimentos();
+    const cf = $("#cf-preco"), faq = $("#faq");
+    if (cf && INFO) cf.textContent = money(INFO.preco);
+    if (faq && INFO) faq.innerHTML = faqHTML();
+    wireImages(app);
+  }
+
+  /* ---------- 1ª grátis ---------- */
+  async function raspouGratis() {
+    gaEvent("select_content", { content_type: "raspadinha", content_id: "gratis" });
+    try {
+      const d = await post(API + "/gratis", {});
+      const a = { tipo: "gratis", ref: d.ref, premio: d.premio, validade: d.validade, revelada: false };
+      a.id = ganhoId(a);
+      store.put(K.atual, a);
+      store.set(K.gratis, "1");
+      const pz = $("#area .pz");
+      if (pz) pz.outerHTML = premioHTML(d.premio);
+      if (raspa) raspa.liberar();
+    } catch (e) {
+      // 429: a grátis deste endereço já saiu hoje; 409: a grátis foi desligada no painel.
+      if (e.status === 429 || e.status === 409) {
+        store.set(K.gratis, "1");
+        if (e.status === 409 && INFO) INFO.gratis = false;
+        toast(e.status === 429 ? "A raspadinha grátis já foi usada hoje. Que tal uma valendo? 💋" : "A raspadinha grátis acabou. Que tal uma valendo? 💋");
+      } else toast("Não deu para sortear agora. Tente de novo em instantes.");
+      desenharBilhete();
+    }
+  }
+
+  // Revelou: confete, guarda o prêmio e mostra o que fazer com ele.
+  function revelou() {
+    const a = atual();
+    if (!a || !a.premio) return;
+    a.revelada = true;
+    a.reveladaEm = Date.now();
+    store.put(K.atual, a);
+    guardarGanho(a);
+    confete();
+    const v = a.tipo === "gratis" ? 0 : (INFO ? INFO.preco : 0);
+    gaEvent("select_content", { content_type: "raspadinha_premio", content_id: a.premio.id || a.premio.tipo });
+    if (a.tipo === "gratis") { fbEvent("Lead", { content_name: "raspadinha_gratis", content_category: a.premio.tipo }); gaEvent("generate_lead", { origem: "raspadinha_gratis", value: v, currency: "BRL" }); }
+    setTimeout(() => { desenharBilhete(); desenharMeus(); }, 420);
+  }
+
+  /* ---------- PIX (raspadinha paga e desconto ganho) ---------- */
+  function pixPendente() {
+    const x = store.json(K.pix);
+    if (!x || !x.hash) return null;
+    if (Date.now() - x.criado > PIX_VALIDADE) { store.set(K.pix, ""); return null; }
+    return x;
+  }
+  function abrirSheet() {
+    sheet.hidden = false;
+    doc.body.classList.add("noscroll");
+    setTimeout(() => { const b = $(".pix-in .btn, .pix-in button", sheet); if (b) b.focus(); }, 60);
+  }
+  function fecharSheet() {
+    sheet.hidden = true;
+    doc.body.classList.remove("noscroll");
+    pararPix();
+    if (!raspa || !raspa.comecou) desenharBilhete(); // não apaga o que a pessoa já raspou
+    const x = pixPendente();
+    if (x && pixModo === "rasp") conferirRasp(x, true);
+  }
+  const pixTela = html => { $(".pix-in", sheet).innerHTML = html; };
+  const pararPix = () => { clearTimeout(pixTimer); pixTimer = 0; };
+  function pixGerando(titulo) {
+    pixTela(`<div class="spin" aria-hidden="true"></div><h3 id="pix-t">${esc(titulo || "Gerando o seu Pix…")}</h3><p>Leva só alguns segundos.</p>`);
+  }
+  function pixMostrar(x, titulo) {
+    pixAtual = x;
+    pixTela(`<h3 id="pix-t">${esc(titulo)}</h3>
+      <p class="pix-valor">${money(x.valor)}</p>
+      ${x.qr ? `<div class="pix-qr"><img src="data:image/png;base64,${esc(x.qr)}" alt="QR Code Pix"></div>` : ""}
+      <p>Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código.</p>
+      <textarea class="pix-codigo" readonly rows="3" aria-label="Código Pix copia e cola">${esc(x.codigo)}</textarea>
+      <button type="button" class="btn" data-copiar>Copiar código Pix</button>
+      <p class="pix-espera"><span class="spin sm" aria-hidden="true"></span>Aguardando o pagamento: libera sozinho.</p>
+      <p class="pix-alerta">Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo. Confira se o valor é o mesmo desta tela e confirme.</p>
+      <button type="button" class="linkbtn" data-fechar>Fechar (o Pix continua valendo)</button>`);
+  }
+  function pixErro(msg) {
+    pararPix();
+    pixTela(`<h3 id="pix-t">Ops!</h3><p>${esc(msg)}</p><button type="button" class="btn soft" data-fechar>Fechar</button>`);
+  }
+  function copiar(btn) {
+    const code = pixAtual ? pixAtual.codigo : "", ta = $(".pix-codigo", sheet);
+    const feito = () => { btn.textContent = "Copiado! Cole no app do banco"; setTimeout(() => { if (btn.isConnected) btn.textContent = "Copiar código Pix"; }, 2400); };
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(code) : Promise.reject())
+      .then(feito, () => { if (ta) { ta.focus(); ta.select(); try { doc.execCommand("copy"); feito(); } catch (e) {} } });
+    gaEvent("select_content", { content_type: "pix", content_id: "copiar" });
+  }
+
+  // Raspadinha paga: gera (ou reaproveita) o Pix e confere a cada 4 s com a janela aberta.
+  async function comprar() {
+    if (!INFO || !INFO.pago) return;
+    pixModo = "rasp";
+    abrirSheet();
+    const salvo = pixPendente();
+    if (salvo && Date.now() - salvo.criado < PIX_REUSO) { pixMostrar(salvo, "Sua raspadinha"); return conferirRasp(salvo); }
+    pixGerando();
+    const v = INFO.preco;
+    fbEvent("InitiateCheckout", { content_type: "product", content_ids: ["raspadinha"], content_name: "raspadinha", num_items: 1, value: v, currency: "BRL" });
+    gaEvent("begin_checkout", { currency: "BRL", value: v, items: [itemRasp(v)] });
+    rastreioEvento("begin_checkout", { plano: "raspadinha", value: v, currency: "BRL" });
+    try {
+      const d = await post(API + "/pix", Object.assign({ preco: v }, origem()));
+      const x = { hash: d.hash, t: d.t, valor: d.valor, codigo: d.codigo, qr: d.qr, criado: Date.now() };
+      store.put(K.pix, x);
+      fbEvent("AddPaymentInfo", { content_ids: ["raspadinha"], content_type: "product", value: x.valor, currency: "BRL" });
+      gaEvent("add_payment_info", { currency: "BRL", value: x.valor, payment_type: "pix", items: [itemRasp(x.valor)] });
+      if (!sheet.hidden && pixModo === "rasp") { pixMostrar(x, "Sua raspadinha"); conferirRasp(x); }
+    } catch (e) {
+      if (e.status === 409 && e.dados && e.dados.preco) { INFO.preco = e.dados.preco; desenharTudo(); return pixErro(`O preço da raspadinha mudou para ${money(e.dados.preco)}. Confira e toque de novo.`); }
+      if (e.status === 429) return pixErro("Muitos Pix gerados em pouco tempo. Tente de novo em alguns minutos.");
+      pixErro("Não deu para gerar o Pix agora. Tente de novo em alguns minutos.");
+    }
+  }
+  // Com a janela aberta, confere a cada 4 s. Com ela fechada (fundo), um Pix ainda esperando é
+  // conferido a cada 8 s por até 3 minutos: quem pagou e voltou para a página vê a raspadinha liberar.
+  function conferirRasp(x, fundo, vez) {
+    pararPix();
+    vez = vez || 0;
+    const deNovo = ms => {
+      if (!fundo && !sheet.hidden && pixModo === "rasp") pixTimer = setTimeout(() => conferirRasp(x), ms);
+      else if (fundo && sheet.hidden && vez < 22 && pixPendente()) pixTimer = setTimeout(() => conferirRasp(x, true, vez + 1), 8000);
+    };
+    api(`${API}/status?h=${encodeURIComponent(x.hash)}&t=${encodeURIComponent(x.t)}`).then(d => {
+      if (d.status === "pago") return pagouRasp(x, d);
+      if (d.status === "cancelado") { store.set(K.pix, ""); if (!fundo && !sheet.hidden) pixErro("Esse Pix expirou. Feche e gere outro."); else desenharBilhete(); return; }
+      deNovo(4000);
+    }, e => {
+      if (e.status === 404) { store.set(K.pix, ""); return; }
+      deNovo(8000);
+    });
+  }
+  function pagouRasp(x, d) {
+    pararPix();
+    store.set(K.pix, "");
+    // Compra: uma vez por Pix (eventID = hash da venda).
+    if (store.get("rasp_pago") !== x.hash) {
+      store.set("rasp_pago", x.hash);
+      fbEvent("Purchase", { content_type: "product", content_ids: ["raspadinha"], content_name: "raspadinha", num_items: 1, value: x.valor, currency: "BRL" }, x.hash);
+      gaEvent("purchase", { transaction_id: x.hash, currency: "BRL", value: x.valor, items: [itemRasp(x.valor)] });
+      rastreioEvento("purchase", { plano: "raspadinha", value: x.valor, currency: "BRL", transaction_id: x.hash });
+    }
+    if (!d.premio) {
+      if (!sheet.hidden) pixErro("Seu pagamento caiu, mas não achei o prêmio. Fale com o suporte no Telegram e mande este código: " + x.hash);
+      return;
+    }
+    const a = { tipo: "pago", h: x.hash, t: x.t, premio: d.premio, revelada: false };
+    a.id = ganhoId(a);
+    const velho = atual();
+    if (!(velho && velho.id === a.id && velho.revelada)) store.put(K.atual, a);
+    if (!sheet.hidden) { sheet.hidden = true; doc.body.classList.remove("noscroll"); }
+    desenharBilhete();
+    toast("Pagamento confirmado! Agora é só raspar 💋", true);
+    const t = $(".ticket");
+    if (t) t.scrollIntoView({ behavior: reduzido() ? "auto" : "smooth", block: "center" });
+  }
+
+  // Desconto ganho: Pix do plano com o desconto; pago, mostra o acesso (como na Meu Exclusivo).
+  async function resgatar(id) {
+    const m = meus().find(x => x.id === id) || (atual() && atual().id === id ? atual() : null);
+    if (!m || !m.premio || m.premio.tipo !== "desconto") return;
+    pixModo = "resg";
+    abrirSheet();
+    const titulo = `Plano ${m.premio.planoNome || ""} com desconto`;
+    const salvo = store.json(K.resg);
+    if (salvo && salvo.id === id && Date.now() - salvo.criado < PIX_REUSO) { pixMostrar(salvo, titulo); return conferirResg(salvo); }
+    pixGerando();
+    const v = +m.premio.preco;
+    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [m.premio.plano], content_name: m.premio.plano, num_items: 1, value: v, currency: "BRL" });
+    gaEvent("begin_checkout", { currency: "BRL", value: v, coupon: "raspadinha", items: [{ item_id: m.premio.plano, item_name: m.premio.planoNome || m.premio.plano, price: v, quantity: 1 }] });
+    try {
+      const corpo = Object.assign(m.ref ? { ref: m.ref } : { h: m.h, t: m.t }, origem());
+      const d = await post(API + "/resgatar", corpo);
+      const x = { id, hash: d.hash, t: d.t, valor: d.valor, codigo: d.codigo, qr: d.qr, plano: d.plano, criado: Date.now() };
+      store.put(K.resg, x);
+      fbEvent("AddPaymentInfo", { content_ids: [x.plano], content_type: "product", value: x.valor, currency: "BRL" });
+      gaEvent("add_payment_info", { currency: "BRL", value: x.valor, payment_type: "pix", coupon: "raspadinha", items: [{ item_id: x.plano, price: x.valor, quantity: 1 }] });
+      if (!sheet.hidden && pixModo === "resg") { pixMostrar(x, titulo); conferirResg(x); }
+    } catch (e) {
+      if (e.status === 410) { marcarMeu(id, /usado/.test(e.message) ? { usado: true } : { validade: Date.now() - 1 }); desenharTudo(); return pixErro(/usado/.test(e.message) ? "Esse desconto já foi usado." : "Esse desconto venceu."); }
+      if (e.status === 429) return pixErro("Muitos Pix gerados em pouco tempo. Tente de novo em alguns minutos.");
+      pixErro("Não deu para gerar o Pix agora. Tente de novo em alguns minutos.");
+    }
+  }
+  function marcarMeu(id, extra) {
+    store.put(K.meus, meus().map(m => m.id === id ? Object.assign(m, extra) : m));
+    const a = atual();
+    if (a && a.id === id) store.put(K.atual, Object.assign(a, extra));
+  }
+  function conferirResg(x, uma) {
+    pararPix();
+    api(`../api/pix/status?h=${encodeURIComponent(x.hash)}&t=${encodeURIComponent(x.t)}`).then(d => {
+      if (d.status === "pago") return pagouResg(x, d, uma);
+      if (d.status === "cancelado") { store.set(K.resg, ""); if (!uma && !sheet.hidden) pixErro("Esse Pix expirou. Feche e toque em Usar de novo."); return; }
+      if (!uma && !sheet.hidden && pixModo === "resg") pixTimer = setTimeout(() => conferirResg(x), 4000);
+    }, e => {
+      if (e.status === 404) { store.set(K.resg, ""); return; }
+      if (!uma && !sheet.hidden && pixModo === "resg") pixTimer = setTimeout(() => conferirResg(x), 8000);
+    });
+  }
+  function pagouResg(x, d, uma) {
+    pararPix();
+    store.set(K.resg, "");
+    const acesso = String(d.acesso || "");
+    if (seguro(acesso)) store.set("ms_acesso", acesso);
+    marcarMeu(x.id, { usado: true, acesso: seguro(acesso) ? acesso : "" });
+    if (store.get("rasp_resg_pago") !== x.hash) {
+      store.set("rasp_resg_pago", x.hash);
+      fbEvent("Purchase", { content_type: "product", content_ids: [x.plano], content_name: x.plano, num_items: 1, value: x.valor, currency: "BRL" }, x.hash);
+      gaEvent("purchase", { transaction_id: x.hash, currency: "BRL", value: x.valor, coupon: "raspadinha", items: [{ item_id: x.plano, price: x.valor, quantity: 1 }] });
+      rastreioEvento("purchase", { plano: x.plano, value: x.valor, currency: "BRL", transaction_id: x.hash });
+    }
+    if (uma && sheet.hidden) { pixModo = "resg"; abrirSheet(); }
+    pixTela(`<div class="pix-ok" aria-hidden="true">✓</div><h3 id="pix-t">Pagamento confirmado! 🎉</h3><p>Seu acesso está liberado. Toque abaixo para entrar.</p>
+      ${seguro(acesso) ? `<a class="btn" href="${esc(acesso)}" rel="noopener">Entrar no meu acesso ›</a>` : ""}
+      <p class="mini">O link também fica guardado em Meus prêmios, neste aparelho.</p>`);
+    desenharMeus();
+  }
+
+  /* ---------- recadinho ---------- */
+  async function enviarDep(form) {
+    const a = atual();
+    if (!a) return;
+    const btn = $("button[type=submit]", form);
+    const estrelas = $$(".stars-in .on", form).length || 5;
+    btn.disabled = true;
+    try {
+      await post(API + "/depoimento", Object.assign(a.ref ? { ref: a.ref } : { h: a.h, t: a.t }, { nome: form.nome.value, texto: form.texto.value, estrelas }));
+      const env = store.json(K.dep) || [];
+      env.push(ganhoId(a));
+      store.put(K.dep, env.slice(-50));
+      gaEvent("select_content", { content_type: "raspadinha", content_id: "recadinho" });
+      toast("Recadinho enviado! Obrigada 💋", true);
+      desenharBilhete();
+    } catch (e) {
+      btn.disabled = false;
+      toast(e.status === 429 ? "Muitos recadinhos agora. Tente mais tarde." : e.status === 400 ? "Escreva o recadinho antes de enviar." : "Não deu para enviar agora. Tente de novo.");
+    }
+  }
+
+  /* ---------- portão e início ---------- */
+  function renderGate() {
+    gate.innerHTML = `<div class="gate-card">
+      ${avaHTML()}
+      ${P.nome ? `<p class="gate-name">${esc(P.nome)}</p>` : ""}
+      <div class="eighteen">18+</div>
+      <h1 id="gate-t">Conteúdo adulto</h1>
+      <p>Esta página tem conteúdo sensual e explícito, só para maiores de 18 anos.</p>
+      <button type="button" class="btn" data-entrar>Tenho 18 anos ou mais — entrar</button>
+      <a class="btn ghost" href="${esc((C.links && seguro(C.links.sair) && C.links.sair) || "https://www.google.com")}" rel="nofollow noopener">Sair</a>
+      <small>Ao entrar, você confirma que é maior de idade.</small>
+    </div>`;
+    wireImages(gate);
+  }
+
+  async function carregar() {
+    // Quem volta depois de um tempo vê um cartão novo; o prêmio antigo continua em Meus prêmios.
+    const a = atual();
+    if (a && a.revelada && !(Date.now() - (a.reveladaEm || 0) < REVELADA_FICA)) store.set(K.atual, "");
+    try { INFO = await api(API); }
+    catch (e) { INFO = { ativa: false, preco: 2, gratis: false, pago: false, premios: [], depoimentos: [] }; }
+    desenharTudo();
+    // Quem volta com um Pix recente: se já foi pago, libera a raspadinha (ou o acesso do desconto).
+    const x = pixPendente();
+    if (x) conferirRasp(x, true);
+    const r = store.json(K.resg);
+    if (r && r.hash && Date.now() - r.criado < PIX_VALIDADE) conferirResg(r, true);
+  }
+
+  function renderApp() {
+    app.innerHTML = appHTML();
+    wireImages(app);
+    desenharTudo();
+    carregar();
+  }
+
+  function entrar() {
+    store.set("ms18", "1");
+    ROOT.classList.add("ok18");
+    gate.hidden = true;
+    app.hidden = false;
+    loadTags();
+    renderApp();
+    window.scrollTo(0, 0);
+  }
+
+  doc.addEventListener("click", e => {
+    const tg = e.target;
+    if (tg.closest("[data-entrar]")) return entrar();
+    if (tg.closest("[data-comprar]")) return comprar();
+    if (tg.closest("[data-verpix]")) return comprar();
+    // "Revelar sem raspar": na grátis, pede o prêmio como se tivesse começado a raspar.
+    if (tg.closest("[data-revelar]")) { if (raspa) { raspa.comecar(); raspa.revelar(); } return; }
+    const rs = tg.closest("[data-resgatar]");
+    if (rs) return resgatar(rs.dataset.resgatar);
+    const cp = tg.closest("[data-copiar]");
+    if (cp) return copiar(cp);
+    if (tg.closest("[data-fechar]") || tg === sheet) return fecharSheet();
+    const st = tg.closest("[data-estrela]");
+    if (st) { const n = +st.dataset.estrela; $$("[data-estrela]", st.parentNode).forEach(b => b.classList.toggle("on", +b.dataset.estrela <= n)); return; }
+    if (tg.closest("[data-abrir]")) gaEvent("select_content", { content_type: "raspadinha", content_id: "abrir_premio" });
+  });
+  doc.addEventListener("submit", e => {
+    const f = e.target.closest("[data-dep]");
+    if (f) { e.preventDefault(); enviarDep(f); }
+  });
+  doc.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) fecharSheet(); });
+  let largura = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - largura) > 40) { largura = innerWidth; if (raspa && !raspa.comecou) raspa.repintar(); } });
+
+  if (ROOT.classList.contains("ok18")) {
+    gate.hidden = true;
+    app.hidden = false;
+    loadTags();
+    renderApp();
+  } else {
+    renderGate();
+  }
+})();
+</script>
+</body>
+</html>

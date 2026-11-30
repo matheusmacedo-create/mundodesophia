@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Raspadinha · Painel · Mundo de Sophya</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e0336f'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<!--
+  PAINEL DA RASPADINHA: meuexclusivo.mundodesophya.com/admin/raspadinha/
+  Mesma senha (e mesma sessão) do painel /admin. Edita a chave "raspadinha" do KV e aprova os
+  depoimentos. A API fica em src/raspadinha.js (raspadinhaAdmin), atrás do login de src/dinamico.js.
+-->
+<style>
+  :root{
+    --bg:#f6f1f3; --card:#fff; --ink:#21151b; --mut:#7a6670; --line:#eadde2; --line2:#dcc7cf;
+    --rose:#e0336f; --rose2:#c8285a; --soft:#fde3ea; --ok:#1d9255; --okbg:#e4f5ec; --warn:#8a4a0f; --warnbg:#fff1dc; --err:#c8143c; --errbg:#fde5ea;
+    --focus:#3f6fa8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f0a10; --card:#1a1119; --ink:#f6eef3; --mut:#b9a3b1; --line:#3a2433; --line2:#553548;
+      --rose:#ff4f8b; --rose2:#e0336f; --soft:#3a1a2b; --ok:#2fbf75; --okbg:#12301f; --warn:#f3b678; --warnbg:#3a2614; --err:#ff5a7a; --errbg:#3a1420;
+      --focus:#9cc3ef;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  a{color:var(--rose2)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+  .btn:hover{border-color:var(--rose)}
+  .btn.pri{border-color:transparent;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff}
+  .btn.pri:disabled{opacity:.45;cursor:default}
+  .btn.sm{min-height:34px;padding:6px 13px;font-size:13px}
+  .btn.ghost{border-color:transparent;background:none;color:var(--mut)}
+  .btn.add{width:100%;border-style:dashed;color:var(--rose2)}
+  .btn.ok{border-color:var(--ok);color:var(--ok)}
+  .btn.no{color:var(--err)}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+  .login form{width:100%;max-width:360px;padding:28px 22px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+  .login h1{margin:0 0 4px;font-size:22px}
+  .login p{margin:0 0 18px;color:var(--mut);font-size:14px}
+  .login input{width:100%;min-height:46px;margin-bottom:12px}
+  .login .btn{width:100%;min-height:46px}
+  .login .msg{min-height:20px;margin:12px 0 0;color:var(--err);font-size:13.5px;font-weight:700}
+  .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bar h1{margin:0;font-size:18px;line-height:1.2}
+  .bar h1 small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
+  .bar h1 small.sujo{color:var(--warn);font-weight:700}
+  main{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+  h2{margin:28px 0 6px;font-size:18px}
+  h2:first-child{margin-top:6px}
+  .ajuda{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px}
+  .ajuda.warn{background:var(--warnbg);color:var(--warn);font-weight:700}
+  .ajuda.ok{background:var(--okbg);color:var(--ok);font-weight:700}
+  .f{margin:0 0 14px}
+  .fl{display:block;margin:0 0 5px;font-weight:700;font-size:14px}
+  .fd{margin:-2px 0 7px;color:var(--mut);font-size:12.5px}
+  input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);font-size:15px}
+  textarea{resize:vertical;min-height:68px;line-height:1.4}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-offset:0;border-color:transparent}
+  .chk{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}
+  .chk input{width:20px;height:20px;accent-color:var(--rose)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+  .card{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  .lista{display:grid;gap:10px}
+  .item{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  .item > summary{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;cursor:pointer;list-style:none}
+  .item > summary::-webkit-details-marker{display:none}
+  .item > summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+  .item.off > summary b{color:var(--mut);text-decoration:line-through}
+  .item-in{padding:12px 14px 2px;border-top:1px dashed var(--line)}
+  .pill{flex:none;padding:2px 9px;border-radius:99px;background:var(--soft);font-size:11.5px;font-weight:800}
+  .pill.ok{background:var(--okbg);color:var(--ok)}
+  .pill.warn{background:var(--warnbg);color:var(--warn)}
+  .prog{height:6px;margin-top:8px;border-radius:9px;background:var(--line);overflow:hidden}
+  .prog i{display:block;width:0;height:100%;background:var(--rose);transition:width .2s}
+  .dep{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .dep p{margin:4px 0 8px}
+  .dep small{color:var(--mut)}
+  .dep textarea{margin:6px 0 8px}
+  .vazio{color:var(--mut);font-size:14px}
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;max-width:min(92vw,520px);padding:12px 16px;border-radius:14px;transform:translateX(-50%);font-size:14px;font-weight:700;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+  .toast.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+  .toast.err{background:var(--errbg);color:var(--err);border:1px solid var(--err)}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="login-f" autocomplete="on">
+    <h1>Painel da Raspadinha</h1>
+    <p>Mesma senha do painel da Meu Exclusivo.</p>
+    <label class="fl" for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn pri" type="submit">Entrar</button>
+    <p class="msg" id="login-msg" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="bar"><div class="bar-in">
+    <h1>Raspadinha<small id="estado" aria-live="polite"></small></h1>
+    <div class="row">
+      <a class="btn sm ghost" href="../">Painel da página</a>
+      <a class="btn sm ghost" href="../../raspadinha/" target="_blank" rel="noopener">Ver raspadinha</a>
+      <button class="btn sm pri" type="button" id="salvar" disabled>Salvar</button>
+    </div>
+  </div></header>
+  <main id="main"></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px">Ative o JavaScript para usar o painel.</p></noscript>
+
+<script>
+(() => {
+  "use strict";
+  const API = "../../api/admin/";
+  const MAX_ARQ = 25 * 1024 * 1024 - 1024;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(+n || 0);
+  const data = ms => new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  let D = null;       // resposta do servidor
+  let cfg = null;     // configuração em edição
+  let sujo = false;
+  const abertos = new Set();
+
+  let tt = 0;
+  function toast(msg, tipo) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "toast " + (tipo || "ok");
+    t.hidden = false;
+    clearTimeout(tt);
+    tt = setTimeout(() => { t.hidden = true; }, tipo === "err" ? 6000 : 3000);
+  }
+  function estado(txt) {
+    const e = $("#estado");
+    e.className = sujo ? "sujo" : "";
+    e.textContent = txt || (sujo ? "Mudanças não salvas" : D && !D.config ? "Usando o padrão (ainda não salvo)" : "Tudo salvo");
+  }
+  function mudou() {
+    sujo = true;
+    $("#salvar").disabled = false;
+    estado();
+  }
+  window.addEventListener("beforeunload", e => { if (sujo) { e.preventDefault(); e.returnValue = ""; } });
+
+  async function api(rota, opts) {
+    opts = opts || {};
+    const r = await fetch(API + rota, {
+      method: opts.method || "GET",
+      credentials: "same-origin",
+      headers: Object.assign({ "x-admin": "1" }, opts.body ? { "content-type": "application/json" } : {}),
+      body: opts.body,
+    });
+    let d = null;
+    try { d = await r.json(); } catch (e) {}
+    if (r.status === 401 && rota !== "login") { pedirLogin(); throw Object.assign(new Error("Entre de novo."), { status: 401 }); }
+    if (!r.ok) throw Object.assign(new Error((d && d.erro) || "Erro " + r.status), { status: r.status });
+    return d;
+  }
+
+  function enviar(file, prog) {
+    const tipo = String(file.type || "").toLowerCase();
+    if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(tipo)) return Promise.reject(new Error("Use foto JPG/PNG/WEBP ou vídeo MP4/MOV. Para várias fotos, ponha numa pasta (Drive, por exemplo) e cole o link."));
+    if (file.size > MAX_ARQ) return Promise.reject(new Error("Arquivo grande demais: o limite é 25 MB. Para vídeo maior, cole um link (Drive, por exemplo)."));
+    return new Promise((ok, no) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", API + "upload");
+      x.setRequestHeader("x-admin", "1");
+      x.setRequestHeader("content-type", tipo);
+      x.upload.onprogress = e => { if (e.lengthComputable && prog) prog(e.loaded / e.total); };
+      x.onload = () => {
+        let d = {};
+        try { d = JSON.parse(x.responseText); } catch (e) {}
+        if (x.status === 401) { pedirLogin(); return no(new Error("Entre de novo e envie outra vez.")); }
+        // O arquivo fica em /m/...: o link do prêmio é o endereço completo dele.
+        if (x.status === 200 && d.url) ok(new URL("../../" + d.url, location.href).href); else no(new Error(d.erro || "Falha no envio (" + x.status + ")."));
+      };
+      x.onerror = () => no(new Error("Sem conexão. Tente de novo."));
+      x.send(file);
+    });
+  }
+
+  /* ---------- desenho ---------- */
+  const planoDe = id => (D.planos || []).find(p => p.id === id);
+  const novoId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function problema(p) {
+    if (p.ativo === false) return "";
+    if (p.tipo === "pack" && !/^https:\/\//.test(p.link || "")) return "sem link";
+    if (p.tipo === "desconto") {
+      const pl = planoDe(p.plano);
+      if (!pl) return "sem plano";
+      if (!(+p.preco >= 1 && +p.preco < pl.preco)) return "preço inválido";
+    }
+    return "";
+  }
+  function chances(pote) {
+    const lista = cfg.premios.filter(p => p.ativo !== false && !problema(p) && (p.onde === pote || p.onde === "ambos") && (pote === "gratis" || p.tipo === "pack"));
+    const total = lista.reduce((s, p) => s + (+p.peso || 0), 0);
+    return { lista, total, de: p => total ? Math.round((+p.peso || 0) / total * 1000) / 10 : 0 };
+  }
+
+  function desenhar() {
+    const m = $("#main");
+    const pago = chances("pago"), gratis = chances("gratis");
+    const pixOk = D.pix && D.pix.token && D.pix.comprador;
+    m.innerHTML = `
+      <h2>Situação</h2>
+      ${!pixOk ? `<p class="ajuda warn">O Pix direto não está configurado neste Worker (token da Unico Pag ou CPF/CNPJ do comprador fixo). A raspadinha paga fica escondida até isso existir.</p>` : ""}
+      ${!pago.lista.length ? `<p class="ajuda warn">A raspadinha paga está escondida: falta pelo menos um conteúdo (com link) marcado para sair nela.</p>` : `<p class="ajuda ok">Raspadinha paga no ar com ${pago.lista.length} conteúdo${pago.lista.length > 1 ? "s" : ""}.</p>`}
+      <div class="card">
+        <div class="f"><label class="chk"><input type="checkbox" data-c="ativa" ${cfg.ativa !== false ? "checked" : ""}> Raspadinha ligada</label></div>
+        <div class="grid2">
+          <div class="f"><label class="fl" for="c-preco">Preço da raspadinha (R$)</label><input id="c-preco" type="number" min="1" max="50" step="0.01" data-c="preco" value="${esc(cfg.preco)}"></div>
+          <div class="f"><label class="fl" for="c-val">Validade do desconto (horas)</label><input id="c-val" type="number" min="1" max="720" step="1" data-c="validadeHoras" value="${esc(cfg.validadeHoras)}"><p class="fd">Para usar o desconto ganho na grátis.</p></div>
+        </div>
+        <div class="f" style="margin:0"><label class="chk"><input type="checkbox" data-c="gratis" ${cfg.gratis !== false ? "checked" : ""}> 1ª raspadinha grátis</label><p class="fd" style="margin-top:4px">Cada aparelho ganha uma grátis (e no máximo 3 por internet por dia).</p></div>
+      </div>
+
+      <h2>Prêmios</h2>
+      <p class="ajuda"><b>Todo mundo ganha:</b> a raspadinha paga sempre entrega um <b>conteúdo</b> (link de uma pasta, vídeo ou foto). Desconto num plano só sai na <b>grátis</b>. Nunca ponha dinheiro como prêmio. A <b>chance</b> é o peso de cada prêmio no sorteio: com pesos 3 e 1, o primeiro sai 3 vezes mais.</p>
+      <div class="lista">${cfg.premios.map((p, i) => premioHTML(p, i, p.onde === "gratis" ? gratis : pago)).join("") || '<p class="vazio">Nenhum prêmio ainda.</p>'}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn add" type="button" data-novo="pack">+ Conteúdo (pack, vídeo, foto)</button>
+        <button class="btn add" type="button" data-novo="desconto">+ Desconto num plano (só na grátis)</button>
+      </div>
+
+      <h2>Depoimentos</h2>
+      <p class="ajuda">Quem raspa pode deixar um recadinho. Ele só aparece na página depois que você aprova. Dá para corrigir um erro de digitação antes de aprovar, sem mudar o sentido. Só publique depoimentos reais.</p>
+      <h3 style="font-size:15px;margin:14px 0 8px">Esperando aprovação (${D.pendentes.length})</h3>
+      <div class="lista">${D.pendentes.map(d => `<div class="dep" data-dep="${esc(d.id)}">
+          <small>${"★".repeat(d.estrelas)} · ${esc(d.nome)} · ${data(d.quando)} · raspadinha ${d.origem === "gratis" ? "grátis" : "paga"}${d.premio && d.origem !== "gratis" ? " (" + esc(d.premio) + ")" : ""}</small>
+          <textarea maxlength="300" aria-label="Texto do depoimento">${esc(d.texto)}</textarea>
+          <div class="row"><button class="btn sm ok" type="button" data-aprovar>Aprovar</button><button class="btn sm no" type="button" data-recusar>Recusar</button></div>
+        </div>`).join("") || '<p class="vazio">Nenhum recadinho esperando.</p>'}</div>
+      <h3 style="font-size:15px;margin:18px 0 8px">Na página (${D.aprovados.length})</h3>
+      <div class="lista">${D.aprovados.map(d => `<div class="dep" data-dep="${esc(d.id)}">
+          <small>${"★".repeat(d.estrelas)} · ${esc(d.nome)} · ${data(d.quando)}${d.origem === "painel" ? " · adicionado no painel" : ""}</small>
+          <p>${esc(d.texto)}</p>
+          <button class="btn sm no" type="button" data-remover>Tirar da página</button>
+        </div>`).join("") || '<p class="vazio">Nenhum depoimento na página ainda: a seção fica escondida até ter um.</p>'}</div>
+      <details class="item" style="margin-top:12px"><summary><b>+ Adicionar um depoimento que você recebeu (Telegram, WhatsApp, direct)</b></summary>
+        <form class="item-in" id="dep-novo">
+          <div class="grid2">
+            <div class="f"><label class="fl" for="dn-nome">Nome ou apelido</label><input id="dn-nome" type="text" maxlength="30"></div>
+            <div class="f"><label class="fl" for="dn-est">Estrelas</label><select id="dn-est">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select></div>
+          </div>
+          <div class="f"><label class="fl" for="dn-texto">Depoimento (como a pessoa escreveu)</label><textarea id="dn-texto" maxlength="300" required></textarea></div>
+          <div class="f"><button class="btn pri" type="submit">Pôr na página</button></div>
+        </form>
+      </details>`;
+  }
+
+  function premioHTML(p, i, ch) {
+    const prob = problema(p);
+    const sai = p.onde === "gratis" ? "Grátis" : p.onde === "pago" ? "Paga" : "As duas";
+    const pct = !prob && p.ativo !== false ? ch.de(p) : 0;
+    const planos = (D.planos || []).map(pl => `<option value="${esc(pl.id)}" ${pl.id === p.plano ? "selected" : ""}>${esc(pl.nome)} (${money(pl.preco)})</option>`).join("");
+    return `<details class="item${p.ativo === false ? " off" : ""}" data-i="${i}" ${abertos.has(p.id) ? "open" : ""}>
+      <summary><span aria-hidden="true">${p.tipo === "desconto" ? "🏷️" : "🎁"}</span><b>${esc(p.nome || "(sem nome)")}</b>
+        ${prob ? `<span class="pill warn">${prob}</span>` : p.ativo === false ? `<span class="pill">desligado</span>` : `<span class="pill ok">${sai} · ${pct}%</span>`}</summary>
+      <div class="item-in">
+        <div class="f"><label class="fl">Nome do prêmio</label><input type="text" maxlength="80" data-p="nome" value="${esc(p.nome)}" placeholder="${p.tipo === "desconto" ? "Ex.: Plano Mensal por R$ 14,90" : "Ex.: Pack com 5 fotos inéditas"}"><p class="fd">Aparece na lista "O que você pode ganhar" e no bilhete.</p></div>
+        <div class="f"><label class="fl">Descrição (opcional)</label><input type="text" maxlength="200" data-p="descricao" value="${esc(p.descricao || "")}"></div>
+        ${p.tipo === "pack" ? `
+          <div class="f"><label class="fl">Link do conteúdo</label><input type="url" data-p="link" value="${esc(p.link || "")}" placeholder="https://..."><p class="fd">Pasta do Drive, álbum, canal privado... Só quem ganha vê o link. Ou envie um arquivo:</p>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" data-arquivo>
+            <div class="prog" hidden><i></i></div></div>` : `
+          <div class="grid2">
+            <div class="f"><label class="fl">Plano</label><select data-p="plano"><option value="">Escolha…</option>${planos}</select></div>
+            <div class="f"><label class="fl">Preço com desconto (R$)</label><input type="number" min="1" step="0.01" data-p="preco" value="${esc(p.preco || "")}"></div>
+          </div>`}
+        <div class="grid2">
+          <div class="f"><label class="fl">Sai em qual raspadinha</label><select data-p="onde">
+            ${p.tipo === "desconto" ? `<option value="gratis" selected>Grátis</option>` : ["pago", "gratis", "ambos"].map(v => `<option value="${v}" ${p.onde === v ? "selected" : ""}>${v === "pago" ? "Paga" : v === "gratis" ? "Grátis" : "As duas"}</option>`).join("")}
+          </select></div>
+          <div class="f"><label class="fl">Chance (peso)</label><input type="number" min="1" max="1000" step="1" data-p="peso" value="${esc(p.peso)}"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <label class="chk"><input type="checkbox" data-p="ativo" ${p.ativo !== false ? "checked" : ""}> Ligado</label>
+          <button class="btn sm no" type="button" data-apagar>Apagar prêmio</button>
+        </div>
+      </div>
+    </details>`;
+  }
+
+  /* ---------- edição ---------- */
+  const lerValor = el => el.type === "checkbox" ? el.checked : el.type === "number" ? (el.value === "" ? "" : +el.value) : el.value;
+  $("#main").addEventListener("input", e => {
+    const el = e.target;
+    if (el.dataset.c) { cfg[el.dataset.c] = lerValor(el); mudou(); return; }
+    const it = el.closest("[data-i]");
+    if (it && el.dataset.p) {
+      const p = cfg.premios[+it.dataset.i];
+      p[el.dataset.p] = lerValor(el);
+      mudou();
+      if (el.dataset.p === "nome") $("summary b", it).textContent = p.nome || "(sem nome)";
+    }
+  });
+  $("#main").addEventListener("change", async e => {
+    const el = e.target;
+    const it = el.closest("[data-i]");
+    if (el.matches("[data-arquivo]") && el.files && el.files[0]) {
+      const p = cfg.premios[+it.dataset.i], bar = $(".prog", it);
+      bar.hidden = false;
+      try {
+        p.link = await enviar(el.files[0], f => { $("i", bar).style.width = Math.round(f * 100) + "%"; });
+        mudou();
+        toast("Arquivo enviado. Salve para valer.");
+        abertos.add(p.id);
+        desenhar();
+      } catch (er) { toast(er.message, "err"); bar.hidden = true; }
+      return;
+    }
+    // Mudanças que alteram a lista (plano, onde, ligado): redesenha para atualizar as chances.
+    if (el.dataset.c || (it && el.dataset.p && ["plano", "onde", "ativo", "peso"].includes(el.dataset.p))) {
+      if (it && el.dataset.p === "plano") {
+        const p = cfg.premios[+it.dataset.i], pl = planoDe(p.plano);
+        if (pl && (!p.nome || /^Plano .* por R\$/.test(p.nome)) && p.preco) p.nome = `Plano ${pl.nome} por ${money(p.preco)}`;
+      }
+      if (it) abertos.add(cfg.premios[+it.dataset.i].id);
+      desenhar();
+    }
+  });
+  $("#main").addEventListener("toggle", e => {
+    const it = e.target.closest && e.target.closest("[data-i]");
+    if (!it || e.target !== it) return;
+    const id = cfg.premios[+it.dataset.i].id;
+    if (it.open) abertos.add(id); else abertos.delete(id);
+  }, true);
+  $("#main").addEventListener("click", async e => {
+    const tg = e.target;
+    const novo = tg.closest("[data-novo]");
+    if (novo) {
+      const tipo = novo.dataset.novo;
+      const p = tipo === "pack"
+        ? { id: novoId(), nome: "", descricao: "", tipo, link: "", onde: "pago", peso: 1, ativo: true }
+        : { id: novoId(), nome: "", descricao: "", tipo, plano: "", preco: "", onde: "gratis", peso: 1, ativo: true };
+      cfg.premios.push(p);
+      abertos.add(p.id);
+      mudou();
+      desenhar();
+      const ult = $$("[data-i]").pop();
+      if (ult) { ult.scrollIntoView({ block: "center" }); const n = $("[data-p=nome]", ult); if (n) n.focus(); }
+      return;
+    }
+    if (tg.closest("[data-apagar]")) {
+      const it = tg.closest("[data-i]"), p = cfg.premios[+it.dataset.i];
+      if (!confirm(`Apagar "${p.nome || "este prêmio"}"? Quem já ganhou continua com o link.`)) return;
+      cfg.premios.splice(+it.dataset.i, 1);
+      mudou();
+      desenhar();
+      return;
+    }
+    const dep = tg.closest("[data-dep]");
+    const acao = tg.closest("[data-aprovar]") ? "aprovar" : tg.closest("[data-recusar]") ? "recusar" : tg.closest("[data-remover]") ? "remover" : "";
+    if (dep && acao) {
+      if (acao !== "aprovar" && !confirm(acao === "recusar" ? "Recusar e apagar este recadinho?" : "Tirar este depoimento da página?")) return;
+      tg.disabled = true;
+      try {
+        const corpo = { acao, id: dep.dataset.dep };
+        if (acao === "aprovar") corpo.texto = $("textarea", dep).value;
+        await api("raspadinha/depoimento", { method: "POST", body: JSON.stringify(corpo) });
+        toast(acao === "aprovar" ? "Aprovado: já está na página." : acao === "recusar" ? "Recusado." : "Tirado da página.");
+        await recarregarDeps();
+      } catch (er) { tg.disabled = false; if (er.status !== 401) toast(er.message, "err"); }
+    }
+  });
+  $("#main").addEventListener("submit", async e => {
+    if (e.target.id !== "dep-novo") return;
+    e.preventDefault();
+    const btn = $("button", e.target);
+    btn.disabled = true;
+    try {
+      await api("raspadinha/depoimento", { method: "POST", body: JSON.stringify({ acao: "adicionar", nome: $("#dn-nome").value, texto: $("#dn-texto").value, estrelas: +$("#dn-est").value }) });
+      toast("Depoimento na página.");
+      await recarregarDeps();
+    } catch (er) { btn.disabled = false; if (er.status !== 401) toast(er.message, "err"); }
+  });
+
+  // Depoimentos são salvos na hora; recarrega só eles, sem perder o que não foi salvo nos prêmios.
+  async function recarregarDeps() {
+    const d = await api("raspadinha");
+    D.pendentes = d.pendentes;
+    D.aprovados = d.aprovados;
+    desenhar();
+  }
+
+  async function salvar() {
+    const btn = $("#salvar");
+    btn.disabled = true;
+    estado("Salvando…");
+    try {
+      const d = await api("raspadinha", { method: "PUT", body: JSON.stringify({ config: cfg }) });
+      cfg = d.config;
+      D.config = d.config;
+      sujo = false;
+      estado();
+      desenhar();
+      toast("Salvo. A página atualiza em até 30 segundos.");
+    } catch (er) {
+      btn.disabled = false;
+      sujo = true;
+      estado();
+      if (er.status !== 401) toast(er.message, "err");
+    }
+  }
+
+  /* ---------- entrada ---------- */
+  function pedirLogin() {
+    $("#app").hidden = true;
+    $("#login").hidden = false;
+    setTimeout(() => $("#senha").focus(), 50);
+  }
+  async function abrir() {
+    try {
+      D = await api("raspadinha");
+    } catch (e) {
+      if (e.status === 401) return;
+      $("#login").hidden = false;
+      $("#login-msg").textContent = e.message;
+      return;
+    }
+    if (!cfg) cfg = JSON.parse(JSON.stringify(D.config || D.padrao));
+    $("#login").hidden = true;
+    $("#app").hidden = false;
+    $("#salvar").disabled = !sujo;
+    estado();
+    desenhar();
+  }
+  $("#login-f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("#login-msg"), btn = $("#login-f button");
+    msg.textContent = "";
+    btn.disabled = true;
+    try {
+      await api("login", { method: "POST", body: JSON.stringify({ senha: $("#senha").value }) });
+      $("#senha").value = "";
+      await abrir();
+    } catch (er) { msg.textContent = er.message; }
+    btn.disabled = false;
+  });
+  $("#salvar").addEventListener("click", salvar);
+  document.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && !$("#app").hidden) { e.preventDefault(); if (sujo) salvar(); }
+  });
+  abrir();
+})();
+</script>
+</body>
+</html>

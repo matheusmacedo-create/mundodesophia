@@ -126,6 +126,45 @@ Sem documento, `/api/pix` responde 503 e nem chama a Unico Pag. Ligado em 30/11 
 se um dia voltar ao checkout da Unico Pag, troque também as respostas "Como eu recebo o acesso?",
 "É discreto?" e "Paguei e não liberou" e o item "Discreto" do `inclui`, que falam do PIX direto.
 
+## Raspadinha (meuexclusivo.mundodesophya.com/raspadinha/)
+
+Página: `public/exclusivo/raspadinha/index.html`. API: `src/raspadinha.js` (usa as peças do PIX
+direto de `src/pix.js`). Painel: https://meuexclusivo.mundodesophya.com/admin/raspadinha/ (mesma
+senha e sessão do `/admin`, que tem um botão "Raspadinha"). Testes: `node --test test/raspadinha.test.mjs`.
+
+No topo fica a raspadinha; embaixo, "Meus prêmios" (guardados no aparelho), "O que você pode
+ganhar", os depoimentos aprovados, "Como funciona" e as perguntas. Mesmo portão de 18+ da Meu
+Exclusivo (quem já confirmou lá entra direto), mesmo Pixel e GA4 do `ofertas.js`.
+
+**Todo mundo ganha, e nunca dinheiro.** A paga (R$ 2 no PIX, sem a pessoa preencher nada) sempre
+entrega um conteúdo; desconto num plano só sai na grátis. O painel e o Worker recusam outra coisa:
+pagar e poder sair sem nada, ou ganhar dinheiro, seria jogo de azar.
+
+- **1ª grátis**: uma por aparelho (e no máximo 3 por IP a cada 24 h). Sem nada salvo no painel, ela
+  sorteia descontos nos planos (`PADRAO` em `src/raspadinha.js`: Mensal R$ 14,90, Trimestral
+  R$ 29,90, Vitalício R$ 59,90, válidos por 48 h).
+- **Desconto ganho**: o botão gera o PIX do plano na própria página, com a oferta do plano no
+  carrinho e o total com desconto em `amount` (a API não aceita cupom). Pago, aparece o mesmo link
+  de acesso de uma assinatura comum (`ACESSO_LINK`), e o desconto não vale de novo (`usado:<ref>`).
+- **Paga**: só aparece quando há pelo menos um conteúdo com link marcado para ela no painel (e o
+  PIX direto configurado). O PIX vai com o produto `raspadinha-sophya`, nome "Conteúdo Digital"
+  (a Unico Pag cria o produto na primeira venda). Pago, o prêmio é sorteado uma vez e guardado no
+  `pix:<hash>`: voltar à página mostra sempre o mesmo. O `/api/pix/status` desses PIX não devolve
+  link de acesso a plano.
+- **Prêmios**: link (pasta do Drive, álbum, canal privado) ou arquivo enviado pelo painel (até
+  25 MB, servido em `/m/...`). O link só vai para quem ganhou; a página pública só recebe o nome.
+  "Limpar arquivos sem uso" no `/admin` não apaga os arquivos dos prêmios.
+- **Depoimentos**: quem raspou (vale da grátis ou PIX pago) deixa um recadinho; ele fica em
+  `rdep:<ref>` até ser aprovado no painel. Dá também para pôr um depoimento real recebido em outro
+  lugar. Só os aprovados aparecem (`raspadinha:dep`); sem nenhum, a seção some.
+- **Eventos**: grátis revelada `Lead` / `generate_lead`; Quero raspar `InitiateCheckout` /
+  `begin_checkout`; PIX gerado `AddPaymentInfo` / `add_payment_info`; pago `Purchase` / `purchase`
+  (eventID = hash da venda). No desconto, os mesmos com o plano e o valor com desconto.
+
+O bot do Telegram recebe `pago_<hash>` também nas compras de plano com desconto (valor menor que
+o do plano). Ele precisa aceitar esse valor e não pode liberar plano para o hash de uma raspadinha
+(produto "Conteúdo Digital", R$ 2).
+
 ## Rastreamento
 
 | Ferramenta | Onde está | Número | Onde fica no código |
