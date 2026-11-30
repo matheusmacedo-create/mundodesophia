@@ -129,6 +129,11 @@ Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
    (parcelas escondidas; vale o padrão da loja). O 3D Secure e o resultado são da Unico Pag:
    ela leva para a página do pedido com "pago" ou "recusado".
 
+Configurações da loja que o fluxo usa (painel ou `personalizar_checkout`): parcelas padrão 1x;
+aviso de confirmação 0 ms (com 5000, a Unico Pag segura 5 s o aviso "PIX emitido" antes de abrir o
+QR); "abrir app do banco" ligado. O botão "Abrir app do banco para pagar" é da Unico Pag e só aparece
+no Android, fora do navegador do Instagram/Facebook: no iPhone e no computador ela não mostra.
+
 A página do pedido (`/customer/...`) ainda fica com o visual escuro da loja: o script não tem como
 saber ali que a compra é da Sophya (a análise recusou `document.referrer` e `sessionStorage`).
 
