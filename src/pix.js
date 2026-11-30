@@ -6,6 +6,11 @@
 //   GET  /api/pix/status?h=&t=     situação do PIX; pago, devolve o link de acesso
 //   POST /api/pix/aviso/<segredo>  aviso da Unico Pag (postback_url); o pagamento é sempre
 //                                  conferido em GET /transactions/{hash} antes de liberar
+//   GET  /api/pix/venda?h=         venda feita no checkout da Unico Pag (cartão com 3D Secure ou o
+//                                  PIX de lá). A página de obrigado da loja é a Meu Exclusivo, que
+//                                  recebe ?transaction_reference=<hash> e pergunta aqui; paga,
+//                                  devolve o link de acesso (o checkout no modo cartão não pede
+//                                  WhatsApp nem e-mail, então o acesso só aparece na página).
 //
 // Secret do Worker (Cloudflare → Workers & Pages → mundodesophia → Settings → Variables and Secrets):
 //   UNICO_API_TOKEN        token da API (painel da Unico Pag → Configurações → API). Sem ele, /api/pix
@@ -42,6 +47,7 @@ export async function pix(request, env, ctx, rota) {
   if (rota === "" && request.method === "POST") return criar(request, env, ctx);
   if (rota === "/status" && request.method === "GET") return situacao(request, env, ctx);
   if (rota.startsWith("/aviso/") && request.method === "POST") return aviso(request, env, ctx, rota.slice(7));
+  if (rota === "/venda" && request.method === "GET") return venda(request, env, ctx);
   return json(404, { erro: "não encontrado" });
 }
 
@@ -109,11 +115,11 @@ async function segredo(env) {
 }
 
 // Limite simples por IP (cópia local da Cloudflare): evita que alguém gere PIX sem parar.
-async function passouDoLimite(ip) {
-  const chave = new Request("https://limite.pix/" + encodeURIComponent(ip || "?"));
+async function passouDoLimite(ip, tipo = "pix", max = LIMITE) {
+  const chave = new Request(`https://limite.${tipo}/` + encodeURIComponent(ip || "?"));
   const atual = await caches.default.match(chave);
   const n = atual ? +(await atual.text()) || 0 : 0;
-  if (n >= LIMITE) return true;
+  if (n >= max) return true;
   await caches.default.put(chave, new Response(String(n + 1), { headers: { "cache-control": "max-age=600" } }));
   return false;
 }
@@ -197,8 +203,39 @@ async function situacao(request, env, ctx) {
     }
   }
   if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano, hash) });
-  const fim = ["refused", "cancelled", "refunded", "failed", "chargeback"].includes(reg.situacao);
+  const fim = ENCERRADA.includes(reg.situacao);
   return json(200, { status: fim ? "cancelado" : "aguardando" });
+}
+
+// Venda do checkout da Unico Pag (página de obrigado). Qualquer venda paga da loja libera o link de
+// acesso; o plano sai pelo valor (só para escolher ACESSO_LINK_<PLANO>, se existir).
+const ENCERRADA = ["refused", "cancelled", "refunded", "failed", "chargeback"];
+async function venda(request, env, ctx) {
+  if (!env.UNICO_API_TOKEN) return json(503, { erro: "API da Unico Pag não configurada" });
+  const hash = new URL(request.url).searchParams.get("h") || "";
+  if (!/^[A-Za-z0-9]{4,40}$/.test(hash)) return json(404, { erro: "não encontrado" });
+  // A mesma venda é consultada na Unico Pag no máximo a cada CONFERIR_CADA s (paga: guardada por um dia).
+  const chave = new Request("https://venda.checkout/" + hash);
+  const guardada = await caches.default.match(chave);
+  if (guardada) return json(200, await guardada.json());
+  if (await passouDoLimite(request.headers.get("cf-connecting-ip") || "", "venda", 40)) return json(429, { erro: "muitas consultas; tente de novo em alguns minutos" });
+  const r = await unico(env, "GET", "/transactions/" + encodeURIComponent(hash));
+  if (r.status === 404) return json(404, { erro: "não encontrado" });
+  const d = r.dados || {};
+  if (r.status !== 200 || !d.payment_status) {
+    console.log("venda: GET /transactions", r.status, JSON.stringify(d).slice(0, 200));
+    return json(502, { erro: "não foi possível consultar a venda" });
+  }
+  let out = { status: ENCERRADA.includes(d.payment_status) ? "cancelado" : "aguardando" };
+  if (d.payment_status === "paid") {
+    const precos = [d.amount, ...(Array.isArray(d.items) ? d.items.map(i => i && i.price) : [])].map(Number);
+    const p = (await planos(env)).find(x => x && x.preco > 0 && precos.includes(centavos(x.preco)));
+    const plano = p ? p.id : "";
+    out = { status: "pago", plano, valor: (+d.amount_total || +d.amount || 0) / 100, acesso: acessoDo(env, plano, hash) };
+  }
+  const idade = out.status === "pago" ? 86400 : CONFERIR_CADA;
+  ctx.waitUntil(caches.default.put(chave, new Response(JSON.stringify(out), { headers: { "cache-control": "max-age=" + idade } })));
+  return json(200, out);
 }
 
 async function aviso(request, env, ctx, seg) {

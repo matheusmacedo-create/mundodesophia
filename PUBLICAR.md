@@ -104,7 +104,8 @@ da Unico Pag (`POST /payments`, oferta do plano) com dados fixos de comprador, c
 e o link ficam guardados no aparelho: quem volta à página vê o mesmo PIX ou o acesso. Código:
 `src/pix.js` (API) e a parte "PIX direto" de `public/exclusivo/index.html`.
 
-- Em reais só. Embaixo do botão fica "Prefere pagar no cartão?", que leva ao checkout da Unico Pag.
+- Em reais só. Embaixo do botão fica "Prefere pagar no cartão?", que leva ao checkout da Unico Pag
+  no modo cartão (`?cartao=1`, veja "Checkout (Unico Pag)").
 - Sem os secrets abaixo, ou se a Unico Pag falhar, a página segue para o checkout da Unico Pag.
 - A página só gera o PIX se o preço que ela mostra for o mesmo do plano no Worker (painel salvo
   ou `PLANOS_PADRAO` em `src/pix.js`; mudou o preço em `ofertas.js`, mude lá também).
@@ -242,17 +243,84 @@ Os planos usam o produto "Assinatura Digital" na Unico Pag, uma oferta por plano
 | Trimestral | https://pay.unicopag.com.br/fwfaray9lc |
 | Vitalício | https://pay.unicopag.com.br/m4w6jm378v |
 
-O CSS e o script personalizados do checkout valem para a loja inteira, que também atende outros
-produtos. Por isso o visual da página só entra nessas três ofertas:
+A loja da Unico Pag é só da Sophya (o Promptoteca Hot saiu em 30/11/2026), então o CSS e o script
+personalizados valem para todas as ofertas, inclusive as "Assinatura mensal - Mundo de Sophya".
 
-- `checkout/script.html` é o "Script personalizado": põe `ms-sophya` e `ms-<plano>` no `<html>`
-  quando o endereço é de uma das ofertas.
-- `checkout/sophya.css` fica no fim do "CSS personalizado", depois do CSS que a loja já usa.
-  Toda regra começa com `html.ms-sophya`, então as outras ofertas não mudam.
+- `checkout/script.html` é o "Script personalizado": põe `ms-sophya` no `<html>` em toda oferta,
+  `ms-<plano>` nas três da tabela acima, e monta a janela de escolha do pagamento (abaixo).
+- `checkout/sophya.css` é o "CSS personalizado" inteiro, depois da linha do `@import` das fontes:
+  `@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap");`
+  Vai para o painel gerado com `python3 scripts/min-css.py checkout/sophya.css` (sem comentários nem
+  recuos). As regras do checkout usam `html.ms-sophya`; as da página do pedido usam só `html`.
+
+Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
+
+1. A pessoa preenche WhatsApp, nome, e-mail e CPF. O botão "Continuar para o pagamento" só
+   acende com os quatro preenchidos (isso é feito só no CSS). O formulário de pagamento da
+   Unico Pag fica escondido.
+2. Abre a janela "Como você prefere pagar?": PIX ou cartão, com o aviso sobre o alerta de
+   segurança que os bancos mostram no Pix e no cartão.
+3. PIX: o script marca PIX e aperta o "Finalizar" do checkout. A Unico Pag leva para a página
+   do pedido (`/customer/<venda>`), que já tem QR, copia e cola, o botão "Abrir app do banco
+   para pagar" (com a lista de bancos dela) e atualiza sozinha quando o pagamento cai.
+4. Cartão: o próprio formulário do checkout vira a janela, só com número, validade e CVV
+   (parcelas escondidas; vale o padrão da loja). O 3D Secure e o resultado são da Unico Pag
+   (abaixo).
+
+### Modo cartão (`?cartao=1`): só os dados do cartão e a confirmação do banco
+
+É para onde vai o "Prefere pagar no cartão?" da Meu Exclusivo. A página do checkout mostra só o CPF
+do titular e os dados do cartão (número, validade e CVV), sem janela; ao tocar em Finalizar vem a
+confirmação do banco (3D Secure) e, aprovado, a pessoa volta para a Meu Exclusivo com o acesso.
+
+- **Comprador fixo**: o script escreve nome, e-mail e WhatsApp (`COMPRADOR` em `checkout/script.html`)
+  nos campos escondidos, como o PIX direto faz na API: "Cliente Mundo de Sophya",
+  `compras@mundodesophya.com` e `11000000000` (número que não existe). Os e-mails da Unico Pag dessas
+  vendas vão para esse endereço.
+- **CPF**: o checkout da Unico Pag recusa qualquer compra sem CPF/CNPJ, mesmo com "CPF opcional"
+  ligado na loja (o layout novo confere `lead.cpf` antes de enviar). Por isso o modo cartão pede o
+  CPF do titular. Para fixar um CPF/CNPJ e tirar o campo, acrescente `cpf: "<só dígitos>"` em
+  `COMPRADOR` (o script põe `ms-cpf-fixo` e o CSS esconde a seção); fica visível para quem abrir o
+  código do checkout e vai para o banco e o antifraude como documento de toda venda no cartão.
+- **3D Secure**: a loja passa o cartão na Cielo com 3DS (`three_ds.provider = cielo`, script da
+  Braspag). Enquanto a confirmação do banco ou a verificação de robô está aberta, o script põe
+  `ms-3ds` no `<html>` e a janela do cartão (fluxo normal) sai da frente. A janela do cartão fica
+  dentro de `.uc-col--form` (z-index 4 da Unico Pag), então os avisos e o 3DS já ficam por cima dela.
+- **"Pagamento Realizado!" parado**: com o tempo do aviso em 0 ms (necessário para o PIX), o aviso de
+  cartão aprovado da Unico Pag não fecha sozinho nem leva à página de obrigado. O script fecha esse
+  aviso 1,2 s depois de abrir (um toque fora dele), o que dispara a ida para a página de obrigado.
+- **Avisos no modo cartão**: sem o botão "Pagar com Pix" do aviso de recusa (o PIX do checkout pede
+  CPF e WhatsApp; o PIX sem dados é o da Meu Exclusivo) e, no aprovado, sem "enviados por e-mail".
+
+### Página de obrigado
+
+`pagina_obrigado` da loja = `https://meuexclusivo.mundodesophya.com/`. A Unico Pag manda para lá
+depois do pagamento com `?transaction_reference=<venda>` (e os parâmetros que o checkout tinha).
+A página tira esses parâmetros do endereço, pergunta ao Worker (`/api/pix/venda?h=<venda>`, em
+`src/pix.js`, que confere em `GET /transactions/{hash}`) e, paga, mostra "Pagamento confirmado" com
+o mesmo botão de acesso do PIX direto (`ACESSO_LINK` / `https://telegram.me/mundodesophya_bot?start=pago_<venda>`).
+Em análise, confere a cada 5 s; recusada, avisa que nada foi cobrado. Vale para toda venda da loja
+(cartão, e o PIX do checkout quando a Unico Pag redireciona). A compra para a Meta continua saindo
+do pixel da loja na Unico Pag; a página manda só a do GA4 e a do dataLayer.
+
+Configurações da loja que o fluxo usa (painel ou `personalizar_checkout`): página de obrigado
+`https://meuexclusivo.mundodesophya.com/`; parcelas padrão 1x; aviso de confirmação 0 ms (com 5000, a Unico Pag segura 5 s o aviso "PIX emitido" antes de abrir o
+QR); "abrir app do banco" ligado. O botão "Abrir app do banco para pagar" é da Unico Pag e só aparece
+no Android, fora do navegador do Instagram/Facebook: no iPhone e no computador ela não mostra.
+
+A página do pedido (`/customer/...`: QR do PIX, pago, recusado) não roda script nenhum, só recebe o
+CSS da loja; por isso as regras dela valem para a loja inteira. A fonte Caveat do título não carrega
+ali (o `@import` não chega nessa página), então o "Mundo de Sophya" do topo sai na fonte reserva.
+
+O que a análise de segurança do painel recusa no script (testado): área de transferência,
+`sessionStorage`, `document.referrer`, ler o valor dos campos, interceptar cliques
+(`preventDefault`/`stopImmediatePropagation`), `MutationObserver`, endereços montados no código
+(`img.src = …`, `a.href = …`) e regex com `\x..`/`\u....`. Também recusa `function (`, `fetch` e
+`innerHTML`. Criar elementos, `textContent`, classes, `click()` e `setInterval` passam.
 
 Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
-resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres e scripts com
-`function (`, `fetch` ou `innerHTML`.
+resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres (hoje o CSS da loja
+inteiro fica em cerca de 36.500).
 
 ## Integração com a Meta (app.mundodesophya.com)
 

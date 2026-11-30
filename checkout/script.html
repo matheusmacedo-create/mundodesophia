@@ -1,9 +1,137 @@
 <script>
 {
+  // A loja é só da Sophya: janela de pagamento em toda oferta; ms-<plano> nas três da Meu Exclusivo.
+  // Este script só põe classes, cria as janelas, clica nos botões do próprio checkout e, no modo
+  // cartão, escreve o comprador fixo nos campos escondidos (regras do painel: PUBLICAR.md).
+  // A página do pedido (/customer/...) não roda script.
   const planos = { "9vojh2ujyf": "mensal", "fwfaray9lc": "trimestral", "m4w6jm378v": "vitalicio" };
-  const oferta = (location.pathname.split("/")[1] || "").toLowerCase();
-  if (planos[oferta]) {
-    document.documentElement.classList.add("ms-sophya", "ms-" + planos[oferta]);
+  const pagina = (location.pathname.split("/")[1] || "").toLowerCase();
+  const plano = planos[pagina];
+  // Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): a página mostra só os
+  // dados do cartão e o CPF do titular (o checkout recusa compra sem CPF, mesmo com "CPF opcional");
+  // depois vem a confirmação do banco (3D Secure). Nome, e-mail e WhatsApp vão fixos, como no PIX
+  // direto (src/pix.js). Com um "cpf" aqui, o CPF também vai fixo e some da página.
+  const soCartao = /[?&]cartao=1(&|$)/.test(location.search);
+  const COMPRADOR = { name: "Cliente Mundo de Sophya", email: "compras@mundodesophya.com", phone_number: "11000000000" };
+
+  if (pagina && pagina !== "customer") {
+    const H = document.documentElement;
+    H.classList.add("ms-sophya");
+    if (plano) H.classList.add("ms-" + plano);
+    if (soCartao) H.classList.add("ms-so-cartao");
+    if (soCartao && COMPRADOR.cpf) H.classList.add("ms-cpf-fixo");
+
+    const $ = s => document.querySelector(s);
+    const el = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt) e.textContent = txt;
+      return e;
+    };
+    const total = () => (($(".uc-summary-total span:last-child") || {}).textContent || "").trim();
+
+    const ov = el("div", "ms-ov");
+    const box = el("div", "ms-box");
+    ov.append(box);
+    let espera = 0;
+
+    const fechar = () => {
+      clearTimeout(espera);
+      H.classList.remove("ms-aberto", "ms-v-cartao");
+      ov.remove();
+    };
+    ov.addEventListener("click", e => { if (e.target === ov && !box.classList.contains("ms-box--gerando")) fechar(); });
+
+    const abrir = nome => {
+      box.replaceChildren();
+      box.className = "ms-box ms-box--" + nome;
+      H.classList.add("ms-aberto");
+      if (!ov.isConnected) document.body.append(ov);
+      const x = el("button", "ms-x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "Fechar");
+      x.addEventListener("click", fechar);
+      box.append(x);
+    };
+    const titulo = (t, sub) => {
+      box.append(el("h3", "ms-h", t));
+      if (sub) box.append(el("p", "ms-sub", sub));
+    };
+    const opcao = (cls, nome, desc, acao) => {
+      const b = el("button", "ms-op " + cls);
+      b.type = "button";
+      b.append(el("strong", "", nome), el("span", "", desc));
+      b.addEventListener("click", acao);
+      box.append(b);
+    };
+
+    // PIX: marca PIX e finaliza; a Unico Pag abre a página do PIX (QR, copia e cola e app do banco)
+    const pagarPix = () => {
+      const aba = $(".uc-payment-tab--pix .uc-payment-tab-head");
+      const pay = $("#uc-btn-pay");
+      if (!aba || !pay) return;
+      abrir("gerando");
+      box.append(el("div", "ms-spin"));
+      titulo("Gerando o seu PIX…", "Leva só alguns segundos.");
+      aba.click();
+      setTimeout(() => pay.click(), 350);
+      espera = setTimeout(fechar, 15000);
+    };
+
+    // Cartão: o formulário do checkout vira a janela (número, validade e CVV)
+    const pagarCartao = () => {
+      const aba = $(".uc-payment-tab--credit .uc-payment-tab-head");
+      if (aba) aba.click();
+      abrir("cartao");
+      H.classList.add("ms-v-cartao");
+    };
+
+    const escolher = () => {
+      abrir("escolha");
+      titulo("Como você prefere pagar?", "Total: " + total());
+      opcao("ms-op--pix", "PIX", "Aprovado na hora · QR Code ou copia e cola", pagarPix);
+      opcao("ms-op--cc", "Cartão de crédito", "Só número, validade e CVV", pagarCartao);
+      box.append(el("p", "ms-mini", "🔒 Pagamento criptografado · compra discreta"));
+    };
+
+    const cta = el("button", "ms-cta", "Continuar para o pagamento");
+    cta.type = "button";
+    cta.addEventListener("click", escolher);
+    const nota = el("p", "ms-cta-nota", "🔒 PIX ou cartão · acesso liberado na hora");
+    const voltar = el("button", "ms-cartao-voltar", "×");
+    voltar.type = "button";
+    voltar.setAttribute("aria-label", "Fechar");
+    voltar.addEventListener("click", fechar);
+
+    const escritos = new Set();
+    let marcou = false, aprovado = null;
+    setInterval(() => {
+      // Enquanto a confirmação do banco (3D Secure) ou a verificação de robô estiver aberta,
+      // a janela do cartão sai da frente.
+      H.classList.toggle("ms-3ds", !!$("[data-cielo-3ds], [id^='Cardinal'], .mp-3ds-overlay, .captcha-layer--interactive"));
+      // Cartão aprovado: com o tempo do aviso em 0 ms (necessário para o PIX), o "Pagamento Realizado!"
+      // da Unico Pag não fecha sozinho nem leva à página de obrigado. Um toque fora dele faz isso.
+      const ok = $(".swal2-container .swal2-icon-success");
+      if (ok && ok !== aprovado) { aprovado = ok; setTimeout(() => { if (ok.isConnected) ok.parentNode.click(); }, 1200); }
+      const sec = $("#uc-section-payment");
+      if (!sec) return;
+      if (!soCartao) {
+        if (!cta.isConnected) sec.parentNode.insertBefore(cta, sec);
+        if (!nota.isConnected) sec.parentNode.insertBefore(nota, sec);
+        if (!voltar.isConnected) sec.append(voltar);
+        return;
+      }
+      // Modo cartão: o formulário fica na própria página, já no cartão de crédito
+      Object.keys(COMPRADOR).forEach(id => {
+        const c = document.getElementById(id);
+        if (!c || escritos.has(c)) return;
+        escritos.add(c);
+        c.value = COMPRADOR[id];
+        ["input", "change", "blur"].forEach(t => c.dispatchEvent(new Event(t, { bubbles: true })));
+      });
+      const aba = $(".uc-payment-tab--credit .uc-payment-tab-head");
+      if (aba && !marcou) { marcou = true; aba.click(); }
+    }, 400);
   }
 }
 </script>

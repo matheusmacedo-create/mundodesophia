@@ -608,7 +608,10 @@
       pixAlert: "Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo. Confira se o valor é o mesmo desta tela e confirme.",
       pixPaid: "Pagamento confirmado! 🎉", pixPaidSub: "Seu acesso está liberado. Toque abaixo para entrar.",
       pixEnter: "Entrar no meu acesso", pixKeep: "O link também fica salvo neste aparelho: é só voltar a esta página.",
-      pixOver: "Este PIX expirou ou foi cancelado.", pixNew: "Gerar um novo PIX"
+      pixOver: "Este PIX expirou ou foi cancelado.", pixNew: "Gerar um novo PIX",
+      vendaConf: "Confirmando o seu pagamento…", vendaEspera: "Estamos confirmando com o banco. Esta página libera sozinha.",
+      vendaNao: "O pagamento não foi aprovado", vendaNaoSub: "Nenhum valor foi cobrado. Tente outro cartão ou pague com PIX.",
+      vendaErro: "Não consegui confirmar o pagamento agora.", vendaDeNovo: "Tentar de novo"
     },
     en: {
       lang: "Language",
@@ -679,7 +682,10 @@
       pixAlert: "Did your bank app show a security alert? It's common on a first payment to a new recipient. Check the amount matches this screen and confirm.",
       pixPaid: "Payment confirmed! 🎉", pixPaidSub: "Your access is unlocked. Tap below to get in.",
       pixEnter: "Go to my access", pixKeep: "The link is also saved on this device: just come back to this page.",
-      pixOver: "This PIX expired or was cancelled.", pixNew: "Create a new PIX"
+      pixOver: "This PIX expired or was cancelled.", pixNew: "Create a new PIX",
+      vendaConf: "Confirming your payment…", vendaEspera: "We're confirming with the bank. This page unlocks by itself.",
+      vendaNao: "The payment was not approved", vendaNaoSub: "Nothing was charged. Try another card or pay with PIX.",
+      vendaErro: "I couldn't confirm the payment right now.", vendaDeNovo: "Try again"
     },
     es: {
       lang: "Idioma",
@@ -750,7 +756,10 @@
       pixAlert: "¿Tu banco mostró una alerta de seguridad? Es común en el primer pago a un destinatario nuevo. Revisa que el monto sea el de esta pantalla y confirma.",
       pixPaid: "¡Pago confirmado! 🎉", pixPaidSub: "Tu acceso está liberado. Toca abajo para entrar.",
       pixEnter: "Entrar a mi acceso", pixKeep: "El enlace también queda guardado en este dispositivo: solo vuelve a esta página.",
-      pixOver: "Este PIX expiró o fue cancelado.", pixNew: "Generar un nuevo PIX"
+      pixOver: "Este PIX expiró o fue cancelado.", pixNew: "Generar un nuevo PIX",
+      vendaConf: "Confirmando tu pago…", vendaEspera: "Estamos confirmando con el banco. Esta página se libera sola.",
+      vendaNao: "El pago no fue aprobado", vendaNaoSub: "No se cobró nada. Prueba otra tarjeta o paga con PIX.",
+      vendaErro: "No pude confirmar el pago ahora.", vendaDeNovo: "Intentar de nuevo"
     }
   };
 
@@ -824,6 +833,9 @@
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
   const checkoutURL = (p, fp) => String(linkOf(p)).split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
+  // "Prefere pagar no cartão?": o checkout da Unico Pag no modo cartão (checkout/script.html), que
+  // pede só os dados do cartão e o CPF do titular e depois a confirmação do banco (3D Secure).
+  const cartaoURL = (p, fp) => { const u = checkoutURL(p, fp); return u + (u.includes("?") ? "&" : "?") + "cartao=1"; };
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
@@ -1096,7 +1108,7 @@
       a.dataset.plan = p.id;
       $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
     });
-    $$("[data-cartao]", app).forEach(a => { a.href = href; a.dataset.plan = p.id; });
+    $$("[data-cartao]", app).forEach(a => { a.href = cartaoURL(p); a.dataset.plan = p.id; });
     const s = $(".sticky .sel", app);
     if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${money(priceOf(p))}</small>`;
   }
@@ -1388,14 +1400,14 @@
       return r && r.requestId ? String(r.requestId).replace(/[^A-Za-z0-9_-]/g, "-") : "";
     });
   }
-  function antifraude(e, a, p) {
+  function antifraude(e, a, p, url = checkoutURL) {
     if (!fpPro || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (a.dataset.busy) return;
     a.dataset.busy = "1";
     identificar(p).then(reqId => {
       delete a.dataset.busy;
-      location.href = checkoutURL(p, reqId);
+      location.href = url(p, reqId);
     });
   }
 
@@ -1425,6 +1437,8 @@
       <p class="pix-alerta">${esc(L.pixAlert)}</p>
       <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
   }
+  // x.checkout: venda feita no checkout da Unico Pag, que já manda a compra para a Meta pelo pixel da
+  // loja; aqui sai só a do GA4 e a do dataLayer.
   function pixPago(x, d) {
     pixParar();
     const acesso = String(d.acesso || "");
@@ -1436,7 +1450,7 @@
     if (store.get("ms_pix_pago") !== x.hash) {
       store.set("ms_pix_pago", x.hash);
       const p = planById(x.plano);
-      fbEvent("Purchase", { content_type: "product", content_ids: [x.plano], content_name: x.plano, num_items: 1, value: x.valor, currency: "BRL" }, x.hash);
+      if (!x.checkout) fbEvent("Purchase", { content_type: "product", content_ids: [x.plano], content_name: x.plano, num_items: 1, value: x.valor, currency: "BRL" }, x.hash);
       gaEvent("purchase", { transaction_id: x.hash, currency: "BRL", value: x.valor, items: p ? [Object.assign(item(p), { price: x.valor })] : [] });
       try { if (window.Rastreio) window.Rastreio.evento("purchase", { plano: x.plano, value: x.valor, currency: "BRL", transaction_id: x.hash }); } catch (e) {}
     }
@@ -1495,6 +1509,64 @@
       .then(feito, () => { if (ta) { ta.focus(); ta.select(); try { doc.execCommand("copy"); feito(); } catch (e) {} } });
     gaEvent("select_content", { content_type: "pix", content_id: "copiar" });
   }
+  /* ---------- Volta do checkout da Unico Pag (página de obrigado da loja) ---------- */
+  // A Unico Pag manda para cá com ?transaction_reference=<venda> depois do pagamento (cartão com 3D
+  // Secure ou o PIX de lá). O Worker confere a venda (api/pix/venda) e, paga, a página mostra o acesso,
+  // como no PIX direto: no modo cartão o checkout não pede WhatsApp nem e-mail.
+  const VENDA_KEY = "ms_venda";
+  let vendaHash = "", vendaTentativas = 0;
+  function vendaComecar(hash) {
+    if (!/^[A-Za-z0-9]{4,40}$/.test(hash || "")) return;
+    vendaHash = hash;
+    vendaTentativas = 0;
+    store.set(VENDA_KEY, JSON.stringify({ hash, criado: Date.now() }));
+    const el = pixEl();
+    if (!el) return;
+    openOverlay(el);
+    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.vendaConf)}</h3><p>${esc(L.pixMakingSub)}</p>`);
+    vendaConferir(hash);
+  }
+  function vendaConferir(hash, uma) {
+    pixParar();
+    pixApi(`api/pix/venda?h=${encodeURIComponent(hash)}`).then(d => {
+      if (d.status === "pago") {
+        store.set(VENDA_KEY, "");
+        if (!openEl || openEl !== pixEl()) openOverlay(pixEl());
+        return pixPago({ hash, plano: d.plano, valor: d.valor, checkout: true }, d);
+      }
+      if (d.status === "cancelado") {
+        store.set(VENDA_KEY, "");
+        if (uma) return;
+        return pixTela(`<h3 id="pix-t">${esc(L.vendaNao)}</h3><p>${esc(L.vendaNaoSub)}</p>
+          <button type="button" class="btn" data-goplans>${esc(L.sticky)}</button>
+          <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+      }
+      // Aguardando (cartão em análise ou PIX ainda não caiu): confere a cada 5 s por até 10 minutos.
+      if (uma || openEl !== pixEl()) return;
+      if (vendaTentativas++ === 0) pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.vendaConf)}</h3><p>${esc(L.vendaEspera)}</p>`);
+      if (vendaTentativas < 120) pixTimer = setTimeout(() => vendaConferir(hash), 5000);
+    }, () => {
+      if (uma || openEl !== pixEl()) return;
+      if (++vendaTentativas < 4) { pixTimer = setTimeout(() => vendaConferir(hash), 3000); return; }
+      pixTela(`<h3 id="pix-t">${esc(L.vendaErro)}</h3>
+        <button type="button" class="btn" data-venda-denovo>${esc(L.vendaDeNovo)}</button>
+        <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+    });
+  }
+  // Na volta do checkout: tira a referência do endereço (recarregar não repete) e confere a venda.
+  // Sem ela, quem volta à página com uma venda recente ainda não confirmada vê o acesso se já foi paga.
+  function vendaRetomar() {
+    const q = new URLSearchParams(location.search), h = q.get("transaction_reference");
+    if (h) {
+      for (const k of ["transaction_reference", "unico_track_purchase", "cartao"]) q.delete(k);
+      try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch (e) {}
+      return vendaComecar(h);
+    }
+    let v = null;
+    try { v = JSON.parse(store.get(VENDA_KEY)); } catch (e) {}
+    if (v && v.hash && Date.now() - v.criado < 6 * 36e5) { vendaHash = v.hash; vendaConferir(v.hash, true); }
+  }
+
   // Quem volta à página com um PIX recente: se já foi pago, mostra o acesso.
   function pixRetomar() {
     const x = pixLer();
@@ -1523,7 +1595,7 @@
     wireImages(gate);
   }
 
-  let pixRetomado = false;
+  let pixRetomado = false, vendaRetomada = false;
   function renderApp() {
     if (!RASCUNHO) prepAntifraude();
     app.innerHTML = appHTML() + (RASCUNHO ? '<div class="rascunho">Pré-visualização · não salvo</div>' : "");
@@ -1533,6 +1605,7 @@
     observe();
     tick();
     if (pixOn() && !pixRetomado) { pixRetomado = true; pixRetomar(); }
+    if (!RASCUNHO && !vendaRetomada) { vendaRetomada = true; vendaRetomar(); }
   }
 
   function enter() {
@@ -1594,7 +1667,8 @@
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
     if (tg.closest("[data-pix-novo]")) { pixGuardar(null); const p = planById(sel); closeOverlay(); return pixComecar(p); }
     const cartao = tg.closest("[data-cartao]");
-    if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p); leave(e, cartao); return; }
+    if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p, cartaoURL); leave(e, cartao); return; }
+    if (tg.closest("[data-venda-denovo]")) return vendaComecar(vendaHash);
     const ct = tg.closest("[data-contact]");
     if (ct) { contact(); leave(e, ct); }
   });
