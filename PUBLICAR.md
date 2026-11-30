@@ -10,7 +10,7 @@
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
-Preços, planos, textos, fotos, stories, prévias e a conversa da aba Mensagens são editados no
+Preços, planos, textos, fotos, stories, prévias e a conversa da aba Chat privado são editados no
 **painel** (`/admin`, abaixo). O `public/exclusivo/ofertas.js` é o conteúdo inicial: vale até a
 primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas.js?padrao=1`).
 
@@ -41,10 +41,13 @@ primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas
 - **Código**: `public/exclusivo/admin/index.html` (tela) e `src/dinamico.js` (API, `/m/...` e
   `ofertas.js` salvo).
 
-## Meu Exclusivo: tema, moeda e stories
+## Meu Exclusivo: visual, moeda e stories
 
-- **Tema claro/escuro**: botão de lua/sol no portão 18+ e no topo. Sem escolha salva, segue o
-  aparelho. O escuro usa a mesma paleta do checkout (`checkout/sophya.css`).
+- **Visual**: cópia da página antiga da Sophya (`pagina-sophia-production.up.railway.app`), pedida
+  na reunião de 30/11: sempre escura (a versão clara parecia "página de blogueirinha"), letras
+  Inter e Playfair Display, perfil alinhado à esquerda, os mesmos textos. Fica igual à de lá, com
+  os planos, o checkout (Unico Pag) e a medição daqui. O escuro usa a mesma paleta do checkout
+  (`checkout/sophya.css`). As regras do visual novo ficam no fim do `<style>`, por cima das antigas.
 - **Moeda**: em português a página fica em reais; em inglês ou espanhol, dólar; quem está na
   Europa (pelo fuso horário do aparelho) vê euro. A moeda só entra quando todos os planos têm
   `precos` e `links` nela em `ofertas.js`; até lá a página fica em reais. Para conferir antes:
@@ -52,8 +55,9 @@ primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas
   Fora do real, os textos de pagamento falam em cartão em vez de PIX, e os eventos da Meta e do
   GA4 saem com a moeda e o valor mostrados.
 - **Stories**: tocar na foto de perfil abre os stories, para qualquer visitante.
-- **Aba Mensagens**: quarta aba do feed, com uma conversa de exemplo que aparece aos poucos e um
-  campo bloqueado que abre os planos.
+- **Aba Chat privado**: quarta aba do feed, com uma conversa de exemplo que aparece aos poucos e o
+  aviso "O chat é só para assinantes", cujo botão abre os planos. Uma mensagem com `img` vira um
+  vídeo bloqueado (desfocado), com o texto como legenda.
 
 ## Bio: Telegram por origem
 
@@ -79,10 +83,10 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Abriu a bio ou entrou na Meu Exclusivo | `PageView` | `page_view` (sai sozinho) |
 | Bio: clicou no Telegram | `Lead` (origem em `content_category`) | `select_content` (link `telegram`) e `generate_lead` (com `origem`) |
 | Bio: clicou no Meu Exclusivo ou no Instagram | — | `select_content` (link `meuexclusivo` / `instagram`) |
-| Viu os planos, tocou numa prévia bloqueada ou no campo da aba Mensagens | `ViewContent` | `view_item_list` |
+| Viu os planos, tocou numa prévia bloqueada ou no botão da aba Chat privado | `ViewContent` | `view_item_list` |
 | Tocou numa prévia | — | `select_content` (`previa_gratis` / `previa_bloqueada`) |
 | Viu um story | — | `select_content` (`stories`, número do story) |
-| Abriu a aba Mensagens | — | `select_content` (`aba`, `mensagens`) |
+| Abriu a aba Chat privado | — | `select_content` (`aba`, `chat_privado`) |
 | Trocou de plano | — | `select_item` |
 | Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |

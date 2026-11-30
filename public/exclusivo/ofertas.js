@@ -27,33 +27,34 @@ window.OFERTAS = {
   marca: "Mundo de Sophya",
 
   perfil: {
-    nome: "Sophia Coutinho", // mesmo nome da bio, para quem chega de lá reconhecer na hora
-    usuario: "", // ex.: "@seuperfil" (vazio esconde a linha)
+    // Nome, usuário, bio e recado iguais aos da página antiga (pagina-sophia, no Railway).
+    nome: "Sophya",
+    usuario: "@sophya · 🇧🇷", // vazio esconde a linha
     bio: {
-      pt: "Oi, amor 💋 Aqui eu mostro o que não posto em nenhum outro lugar: fotos e vídeos inéditos toda semana e um chat só nosso.",
-      en: "Hi, love 💋 I'm Sophia, a Brazilian girl, and this is where I share what I don't post anywhere else: new photos and videos every week and a chat just for us.",
-      es: "Hola, amor 💋 Soy Sophia, una chica brasileña, y aquí muestro lo que no publico en ningún otro lugar: fotos y videos inéditos cada semana y un chat solo nuestro."
+      pt: "Brasileira, safada e sem filtro 😈 Aqui eu posto tudo que não posso mostrar no Instagram: vídeos caseiros, sozinha e acompanhada, sem cortes 🙈💦",
+      en: "Brazilian, naughty and unfiltered 😈 Here I post everything I can't show on Instagram: homemade videos, alone and with company, uncut 🙈💦",
+      es: "Brasileña, atrevida y sin filtro 😈 Aquí subo todo lo que no puedo mostrar en Instagram: videos caseros, sola y acompañada, sin cortes 🙈💦"
     },
     avatar: "img/avatar.jpg", // quadrada
     capa: "img/capa.jpg",     // horizontal
     // Quantidade de fotos e vídeos do conteúdo pago. Com 0, a página mostra
     // "Fotos inéditas" / "Vídeos exclusivos" sem número. Coloque os números reais
     // para aparecerem no perfil, nas abas e no "+N te esperando".
-    // 7 fotos e 22 vídeos: os mesmos números da página antiga (pagina-sophia, no Railway).
-    fotos: 7,
+    // 23 fotos e 22 vídeos: os mesmos números da página antiga (pagina-sophia, no Railway).
+    fotos: 23,
     videos: 22,
-    frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
+    frequencia: { pt: "Conteúdo novo toda semana", en: "New content every week", es: "Contenido nuevo cada semana" }
   },
 
   // Recadinho pessoal logo abaixo do perfil, com assinatura escrita à mão.
   // Escreva do jeito que ela fala. Deixe null para esconder.
   recado: {
     texto: {
-      pt: "Criei esse cantinho pra ficar mais pertinho de quem gosta de mim de verdade. Aqui eu sou eu mesma, sem filtro e sem censura. Toda semana tem coisa nova, e eu respondo cada mensagem no chat 💕",
-      en: "I'm Brazilian, and I made this little corner to be closer to the people who really like me. Here I'm just me, no filters and no censorship. There's something new every week, and I answer every message in the chat 💕",
-      es: "Soy brasileña y creé este rinconcito para estar más cerquita de quien me quiere de verdad. Aquí soy yo misma, sin filtros ni censura. Cada semana hay algo nuevo, y respondo cada mensaje en el chat 💕"
+      pt: "Eu gravo TUDO que eu faço sozinha em casa. E é bem mais safado do que você tá imaginando 🙈💦 Tô te esperando lá dentro, amor 😈",
+      en: "I film EVERYTHING I do alone at home. And it's way naughtier than you're imagining 🙈💦 I'm waiting for you inside, babe 😈",
+      es: "Grabo TODO lo que hago sola en casa. Y es mucho más atrevido de lo que te imaginas 🙈💦 Te espero adentro, amor 😈"
     },
-    assinatura: { pt: "com carinho, Sophia", en: "with love, Sophia", es: "con cariño, Sophia" }
+    assinatura: "Sophya 💋"
   },
 
   // MOEDAS. Quem vê a página em português paga em reais ("preco" e "link").
@@ -84,9 +85,11 @@ window.OFERTAS = {
 
   // O que TODO plano inclui.
   inclui: [
-    { pt: "Todo o feed liberado: fotos e vídeos inéditos", en: "The whole feed unlocked: never-seen photos and videos", es: "Todo el feed desbloqueado: fotos y videos inéditos" },
+    { pt: "Todos os vídeos e fotos, sem censura", en: "Every video and photo, uncensored", es: "Todos los videos y fotos, sin censura" },
     { pt: "Conteúdo novo toda semana", en: "New content every week", es: "Contenido nuevo cada semana" },
-    { pt: "Chat direto comigo", en: "Direct chat with me", es: "Chat directo conmigo" }
+    { pt: "Chat privado comigo", en: "Private chat with me", es: "Chat privado conmigo" },
+    { pt: "Acesso liberado na hora", en: "Instant access", es: "Acceso inmediato" },
+    { pt: "Discreto: na compra aparece só “Assinatura Digital”", en: "Discreet: the purchase only shows “Assinatura Digital”", es: "Discreto: en la compra solo aparece “Assinatura Digital”" }
   ],
 
   // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
@@ -169,10 +172,12 @@ window.OFERTAS = {
   // Sophia respondesse. de: "fa" (balão da direita) ou "ela" (Sophia, com "digitando..." antes).
   // Deixe [] para esconder a aba.
   chat: [
-    { de: "fa",  texto: { pt: "Oi Sophia! Vi suas fotos novas, você é linda demais 😍", en: "Hi Sophia! I saw your new photos, you're gorgeous 😍", es: "¡Hola Sophia! Vi tus fotos nuevas, eres preciosa 😍" } },
-    { de: "ela", texto: { pt: "Aiii, obrigada, amor 🥰 Postei um vídeo novo hoje, já viu?", en: "Aww, thank you, love 🥰 I posted a new video today, have you seen it?", es: "Aiii, gracias, amor 🥰 Subí un video nuevo hoy, ¿ya lo viste?" } },
-    { de: "fa",  texto: { pt: "Ainda não! Faz um personalizado pra mim?", en: "Not yet! Would you make a custom one for me?", es: "¡Todavía no! ¿Me haces uno personalizado?" } },
-    { de: "ela", texto: { pt: "Claro que faço 😘 Me conta sua ideia que eu gravo só pra você", en: "Of course 😘 Tell me your idea and I'll film it just for you", es: "Claro que sí 😘 Cuéntame tu idea y lo grabo solo para ti" } }
+    { de: "ela", texto: { pt: "Oi amor, que bom te ver aqui 😈", en: "Hi babe, so good to see you here 😈", es: "Hola amor, qué bueno verte aquí 😈" } },
+    { de: "fa",  texto: { pt: "oi Sophya, tava doido pra falar com você", en: "hi Sophya, I was dying to talk to you", es: "hola Sophya, me moría por hablar contigo" } },
+    { de: "ela", texto: { pt: "Gravei uma coisinha pensando em você 🙈💦", en: "I filmed a little something thinking of you 🙈💦", es: "Grabé algo pensando en ti 🙈💦" } },
+    // Com "img", a mensagem vira um vídeo bloqueado (desfocado) e o texto vira a legenda.
+    { de: "ela", img: "img/previa-1.jpg", texto: { pt: "🔒 Vídeo privado", en: "🔒 Private video", es: "🔒 Video privado" } },
+    { de: "ela", texto: { pt: "Quer ver? 😏", en: "Wanna see? 😏", es: "¿Quieres ver? 😏" } }
   ],
 
   // Prévias do feed (aparecem em grade de 3 colunas).
@@ -201,18 +206,9 @@ window.OFERTAS = {
   ],
 
   // Ofertas extras abaixo do feed. Deixe [] para esconder.
-  extras: [
-    {
-      titulo: { pt: "Quer algo só seu?", en: "Want something just for you?", es: "¿Quieres algo solo para ti?" },
-      texto: {
-        pt: "Fotos e vídeos personalizados, do jeitinho que você pedir. Me conta sua ideia no chat.",
-        en: "Custom photos and videos, exactly the way you ask. Tell me your idea in the chat.",
-        es: "Fotos y videos personalizados, como tú los pidas. Cuéntame tu idea en el chat."
-      },
-      botao: { pt: "Pedir meu personalizado", en: "Request a custom", es: "Pedir mi personalizado" },
-      link: "https://t.me/mundodesophya_bot?start=personalizado"
-    }
-  ],
+  // A página antiga não tem: o "Quer algo só seu?" (pedir personalizado no Telegram) ficou desligado.
+  // Para voltar, use: { titulo, texto, botao, link: "https://t.me/mundodesophya_bot?start=personalizado" }
+  extras: [],
 
   perguntas: [
     {

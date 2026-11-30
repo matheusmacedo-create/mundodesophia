@@ -12,18 +12,16 @@
 <meta property="og:description" content="Conteúdo exclusivo. Somente para maiores de 18 anos.">
 <meta property="og:image" content="https://meuexclusivo.mundodesophya.com/img/avatar.jpg">
 <link rel="apple-touch-icon" href="img/avatar.jpg">
-<meta name="theme-color" content="#fff8f5">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f0a10">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b6c8'/%3E%3Cstop offset='1' stop-color='%23c8285a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script>
-/* Antes de desenhar: quem já confirmou 18+ entra direto, e o tema (claro/escuro) segue a escolha
-   salva ou, sem escolha, o do aparelho. */
-(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
-if(g("ms18")==="1")d.className+=" ok18";var th=g("mstheme");
-if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)){d.className+=" dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#0f0a10"}})();
+/* Antes de desenhar: quem já confirmou 18+ entra direto. A página é sempre escura, como a página
+   antiga da Sophya (pagina-sophia, no Railway): o tema claro parecia "página de blogueirinha". */
+(function(){var d=document.documentElement;try{if(localStorage.getItem("ms18")==="1")d.className+=" ok18"}catch(e){}d.className+=" dark"})();
 </script>
 <style>
   :root{
@@ -120,8 +118,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   .langs{display:flex;justify-content:center;gap:2px}
   .tools{display:flex;align-items:center;gap:2px}
   .gate-foot{display:flex;justify-content:center;align-items:center;gap:4px}
-  .theme{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:17px}
-  .theme:hover{background:var(--blush);color:var(--hi)}
   .langs button{background:none;border:0;color:var(--mut);font-size:12.5px;font-weight:900;letter-spacing:.4px;padding:6px 9px;border-radius:8px}
   .langs button[aria-pressed="true"]{color:var(--hi);background:var(--blush)}
   .nojs{padding:40px 20px;text-align:center;color:var(--mut)}
@@ -281,9 +277,8 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   .tile .lock{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 6px rgba(120,20,60,.45)}
   .tile .lock i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(120,25,60,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px}
   .tile .lock b{font-size:12px;line-height:1.15;text-align:center;padding:0 6px}
-  .tile .unlock{margin-top:2px;padding:5px 11px;border-radius:99px;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;font-size:11px;font-weight:900;text-shadow:none;box-shadow:0 6px 14px -6px rgba(200,40,90,.8)}
   .tile.is-leve .lock i{width:34px;height:34px;font-size:15px}
-  @media (max-width:520px){.tile .lock{gap:5px}.tile .lock i{width:34px;height:34px;font-size:15px}.tile .lock b{font-size:10.5px}.tile .unlock{padding:4px 9px;font-size:10px}}
+  @media (max-width:520px){.tile .lock{gap:5px}.tile .lock b{font-size:10.5px}}
   .tile .kind{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(43,26,33,.45);color:#fff;font-size:12px}
   .tile .dur{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:99px;background:rgba(43,26,33,.55);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
   .tile .free{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;background:var(--green);color:#fff;font-size:10px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}
@@ -367,10 +362,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   .msg.typing i:nth-child(3){animation-delay:.3s}
   @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
   @keyframes dots{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-  .chat-input{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px 10px 16px;border:0;border-top:1px solid var(--line);background:var(--card);color:var(--mut);font-size:14px;text-align:left}
-  .chat-input > .ic{color:var(--hi);font-size:16px}
-  .chat-input span{flex:1}
-  .chat-input .send{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;font-size:16px}
 
   /* ---------- stories ---------- */
   .stories{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(10,4,8,.96)}
@@ -395,6 +386,99 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   .st-next{right:0;width:65%}
   .st-cta{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 20px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.5),transparent)}
   .st-cta:empty{display:none}
+
+  /* ---------- visual da página antiga (pagina-sophia): escuro, Inter + Playfair, perfil à esquerda ---------- */
+  :root{--serif:"Playfair Display",Georgia,"Times New Roman",serif}
+  html.dark{--badge:var(--rose)}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px}
+  .ava{font-family:Inter,sans-serif}
+  .logo{font-family:var(--serif);font-size:19px;letter-spacing:.3px}
+  .top-in{height:54px}
+  .langs button{font-weight:600;font-size:13px}
+  .langs button[aria-pressed="true"]{color:var(--ink);background:var(--panel2)}
+  .btn{font-weight:800}
+  .cover::after{background:linear-gradient(180deg,transparent 65%,var(--bg))}
+  @media (min-width:600px){.cover{height:300px}}
+  .profile{margin-top:-62px;text-align:left}
+  .ava-btn,.profile > .ava{margin:0}
+  .ava-btn{display:inline-block}
+  .profile .ava{width:118px;height:118px;border-width:4px;border-color:var(--bg);box-shadow:0 0 0 2px var(--rose)}
+  .ava-btn .ava{box-shadow:none}
+  .name{justify-content:flex-start;margin-top:8px;font-family:var(--serif);font-weight:700;font-size:28px}
+  .verified{width:20px;height:20px;font-size:12px}
+  .bio{margin:10px 0 0;max-width:620px;font-size:15px;color:var(--ink)}
+  .stats{justify-content:flex-start;margin-top:14px}
+  .stats li{gap:6px;font-weight:400;font-size:13.5px;color:var(--mut);background:var(--panel)}
+  .stats li{gap:4px}
+  .stats li > span{margin-right:2px;font-size:13px;line-height:1}
+  .hero-cta{max-width:520px;margin:16px 0 0}
+  .hero-note{text-align:center;font-size:13.5px}
+  .hero-note b{color:var(--ink)}
+  .note{margin-top:24px;padding:20px 18px 14px;border-radius:16px;background:var(--panel);box-shadow:none}
+  .note::before{width:86px;height:18px;background:#ff7aa855;border-radius:0}
+  .note p{color:var(--ink);font-size:15px}
+  .note .sig{font-size:25px;color:var(--rose2)}
+  .plans{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:none}
+  .plans h2{font-size:19px;font-weight:700}
+  .incl{margin:8px 0 0;gap:4px}
+  .incl li{gap:6px;color:var(--mut);font-size:14px}
+  .incl .ic{margin-top:4px;font-size:12px}
+  .plan-list{margin-top:16px;gap:14px}
+  .plan{background:var(--panel2);border-radius:16px}
+  .plan.on{background:#3a1530;box-shadow:0 0 0 1px var(--rose) inset}
+  .pname{font-weight:700;font-size:15px}
+  .price{font-weight:800}
+  .sec{margin-top:30px}
+  .sec h2,.final h2{font-weight:700}
+  .sec h2{font-size:20px}
+  .sec .sub{font-size:13px}
+  .tabs{gap:6px;margin:18px 0 12px;overflow-x:auto;scrollbar-width:none}
+  .tabs button{gap:5px;padding:10px 14px;font-weight:400;white-space:nowrap}
+  @media (max-width:520px){.tabs{gap:0;justify-content:space-between}.tabs button{padding:10px 6px;font-size:13.5px}}
+  .grid{gap:4px}
+  @media (max-width:520px){.grid{gap:2px}}
+  .tile{border-radius:6px}
+  .tile .lock{gap:6px;background:#0f0a1055;font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
+  .tile .lock i,.tile.is-leve .lock i{width:auto;height:auto;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-style:normal;font-size:26px}
+  .tile .lock b{font-weight:600}
+  .tile .kind{background:none;font-size:13px;text-shadow:0 1px 4px #000}
+  @media (max-width:520px){.tile .lock b{display:none}.tile .lock i,.tile.is-leve .lock i{font-size:24px}}
+  .more{border-radius:16px;background:var(--panel)}
+  .more-t{color:var(--ink);font-size:15px}
+  .more-t b{display:inline;margin-right:4px;font-size:20px}
+  .steps{margin-top:10px}
+  .steps li{border-radius:14px;padding:13px 14px;background:var(--panel);color:var(--ink);font-size:15px}
+  .steps li::before,.steps li:nth-child(2)::before{width:30px;height:30px;background:#ff4f8b22;color:var(--rose2);font-weight:800}
+  .steps b{font-weight:400}
+  .faq{gap:10px;margin-top:10px}
+  .faq details{border-radius:14px;background:var(--panel)}
+  .faq p{color:var(--mut)}
+  .final{margin-top:30px;padding:24px 18px;border-color:var(--rose);border-radius:20px;background:linear-gradient(160deg,#3d0d27,var(--panel))}
+  .final .ava{box-shadow:0 0 0 2px var(--rose)}
+  .final h2{margin-top:8px;font-size:22px}
+  .final p{margin:2px 0 14px;font-size:13px}
+  .final .btn,.final .trust{max-width:460px;margin-left:auto;margin-right:auto}
+  .sticky{background:#0f0a10f2}
+  .trust{gap:4px 16px;font-weight:400}
+  .trust li{gap:5px}
+  /* aba Chat privado: conversa de exemplo e o aviso de que o chat é só para assinantes */
+  .chatbox{border-radius:18px;background:var(--panel)}
+  .chat-head .ava{border-color:var(--rose)}
+  .chat-head small{color:var(--mut);font-weight:400}
+  .chat-head small i{display:none}
+  .chat-body{position:relative;height:auto;min-height:300px;padding:44px 14px 16px;background:var(--bg)}
+  .demo-tag{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;color:var(--mut);border:1px dashed var(--line);border-radius:99px;padding:2px 12px}
+  .msg.ela{background:var(--panel2);border:0;border-bottom-left-radius:5px}
+  .msg.fa{border-bottom-right-radius:5px}
+  .msg.vid{position:relative;width:200px;height:240px;padding:0;border:0;overflow:hidden;color:#fff;text-align:left}
+  .msg.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(10px);transform:scale(1.12)}
+  .msg.vid i{position:absolute;inset:0;margin:auto;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#0009;font-style:normal;font-size:20px}
+  .msg.vid span{position:absolute;left:10px;right:10px;bottom:10px;padding:4px;border-radius:99px;background:#000a;font-size:12px;font-weight:700;text-align:center}
+  .chat-lock{padding:18px;text-align:center;border-top:1px solid var(--line)}
+  .chat-lock b{display:block}
+  .chat-lock p{margin:4px 0 12px;color:var(--mut);font-size:13px}
+  .gate .gate-name{font-family:var(--serif);font-size:24px;color:var(--ink)}
+  .gate h1{font-family:var(--serif);font-weight:700}
 
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -448,33 +532,33 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       verified: "Perfil verificado",
       photos: "fotos", videos: "vídeos",
       photosChip: "Fotos inéditas", videosChip: "Vídeos exclusivos",
-      plansTitle: "Escolha seu acesso",
-      plansSub: "Quanto mais tempo, menos você paga por mês.",
-      included: "Todo plano inclui",
+      plansTitle: "Assine e veja tudo, sem censura",
+      plansSub: "",
+      included: "",
       plansAria: "Planos",
       days: n => `${n} dias de acesso`,
       forever: m => m ? `Para sempre · preço de ${m} meses` : "Acesso para sempre",
       perDay: v => `${v}/dia`,
       perMonth: v => `${v}/mês`,
       oneTime: "pagamento único",
-      cta: (n, v) => `Quero o ${n} · ${v}`,
+      cta: (n, v, pix) => pix ? `Assinar com PIX · ${v}` : `Assinar · ${v}`,
       trust: ["PIX ou cartão, com segurança", "Acesso liberado na hora", "Sem renovação automática"],
       endsIn: "termina em",
       feedTitle: "Uma prévia do que te espera",
-      feedSub: "Assinantes veem tudo, sem desfoque.",
-      all: "Tudo", photosTab: "Fotos", videosTab: "Vídeos",
+      feedSub: "Quem assina vê tudo nítido, sem cortes.",
+      all: "Tudo", photosTab: "📷 fotos", videosTab: "🎬 vídeos",
       locked: "Assine para ver", lockedAria: "Conteúdo exclusivo para assinantes",
       free: "Grátis", freeAria: "Prévia grátis",
       moreTxt: "fotos e vídeos te esperando",
       moreAll: "Muito mais te esperando lá dentro",
       moreCta: "Ver planos",
       faqTitle: "Perguntas frequentes",
-      finalTitle: "Tô te esperando lá dentro 😘",
-      finalSub: "Escolha seu plano e libere tudo agora.",
-      sticky: "Liberar acesso",
+      finalTitle: "Tô te esperando lá dentro 😈",
+      finalSub: "Escolha seu plano e veja tudo agora.",
+      sticky: "🔓 Desbloquear acesso",
       stickyAria: "Ver todos os planos",
-      sheetTitle: "Conteúdo exclusivo",
-      sheetText: n => `Assine para ver esse e mais ${n} fotos e vídeos.`,
+      sheetTitle: "Esse é só para assinantes 🙈",
+      sheetText: n => "Assine e veja esse e todos os outros, sem censura.",
       sheetAll: "Assine para ver esse e todo o resto do conteúdo.",
       sheetLater: "Agora não",
       close: "Fechar",
@@ -483,17 +567,18 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       privacy: "Política de Privacidade",
       terms: "Termos de Uso",
       deletion: "Exclusão de dados",
-      heroCta: "Quero ver tudo",
+      heroCta: "Quero ver tudo, sem censura",
       heroNote: v => `A partir de <b>${v}/dia</b> · acesso na hora`,
       stepsTitle: "Como funciona",
       steps: ["<b>Escolha seu plano</b> aqui na página", "<b>Pague com PIX</b> em segundos, sem cartão", "<b>Receba seu acesso no Telegram</b> e aproveite"],
-      noteAria: "Recadinho da Sophia",
-      dark: "Modo escuro", light: "Modo claro",
-      unlock: "Desbloquear",
+      noteAria: "Recadinho da Sophya",
       trustCard: "Pagamento no cartão, com segurança",
       stepCard: "<b>Pague no cartão</b> em segundos",
-      chatTab: "Mensagens", online: "online agora",
-      chatLocked: "Assine para conversar comigo",
+      chatTab: "💬 Chat privado", online: "Respondo assim que puder 💋",
+      chatLocked: "🔒 O chat é só para assinantes",
+      chatLockedSub: "Assine para falar comigo e receber vídeos só seus.",
+      chatCta: n => `💬 Quero falar com a ${n}`,
+      chatDemo: "Prévia · exemplo de conversa",
       storiesAria: "Ver os stories", prev: "Anterior", next: "Próximo"
     },
     en: {
@@ -506,33 +591,33 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       verified: "Verified profile",
       photos: "photos", videos: "videos",
       photosChip: "Unseen photos", videosChip: "Exclusive videos",
-      plansTitle: "Choose your access",
-      plansSub: "The longer the plan, the less you pay per month.",
-      included: "Every plan includes",
+      plansTitle: "Subscribe and see it all, uncensored",
+      plansSub: "",
+      included: "",
       plansAria: "Plans",
       days: n => `${n} days of access`,
       forever: m => m ? `Forever · the price of ${m} months` : "Lifetime access",
       perDay: v => `${v}/day`,
       perMonth: v => `${v}/mo`,
       oneTime: "one-time payment",
-      cta: (n, v) => `Get ${n} · ${v}`,
+      cta: (n, v, pix) => pix ? `Subscribe with PIX · ${v}` : `Subscribe · ${v}`,
       trust: ["PIX or card, securely", "Instant access", "No auto-renewal"],
       endsIn: "ends in",
       feedTitle: "A peek at what's waiting for you",
-      feedSub: "Subscribers see everything, no blur.",
-      all: "All", photosTab: "Photos", videosTab: "Videos",
+      feedSub: "Subscribers see it all, sharp and uncut.",
+      all: "All", photosTab: "📷 photos", videosTab: "🎬 videos",
       locked: "Subscribe to see", lockedAria: "Subscriber-only content",
       free: "Free", freeAria: "Free preview",
       moreTxt: "photos and videos waiting for you",
       moreAll: "Much more waiting for you inside",
       moreCta: "See plans",
       faqTitle: "FAQ",
-      finalTitle: "I'm waiting for you inside 😘",
-      finalSub: "Pick your plan and unlock everything now.",
-      sticky: "Unlock access",
+      finalTitle: "I'm waiting for you inside 😈",
+      finalSub: "Pick your plan and see it all now.",
+      sticky: "🔓 Unlock access",
       stickyAria: "See all plans",
-      sheetTitle: "Exclusive content",
-      sheetText: n => `Subscribe to see this and ${n} more photos and videos.`,
+      sheetTitle: "This one is for subscribers only 🙈",
+      sheetText: n => "Subscribe and see this one and all the others, uncensored.",
       sheetAll: "Subscribe to see this and everything else.",
       sheetLater: "Not now",
       close: "Close",
@@ -541,17 +626,18 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       privacy: "Privacy Policy",
       terms: "Terms of Use",
       deletion: "Data deletion",
-      heroCta: "I want to see it all",
+      heroCta: "I want to see it all, uncensored",
       heroNote: v => `From <b>${v}/day</b> · instant access`,
       stepsTitle: "How it works",
       steps: ["<b>Pick your plan</b> right here", "<b>Pay with PIX</b> in seconds, no card needed", "<b>Get your access on Telegram</b> and enjoy"],
-      noteAria: "A note from Sophia",
-      dark: "Dark mode", light: "Light mode",
-      unlock: "Unlock",
+      noteAria: "A note from Sophya",
       trustCard: "Card payment, securely",
       stepCard: "<b>Pay by card</b> in seconds",
-      chatTab: "Messages", online: "online now",
-      chatLocked: "Subscribe to chat with me",
+      chatTab: "💬 Private chat", online: "I reply as soon as I can 💋",
+      chatLocked: "🔒 The chat is for subscribers only",
+      chatLockedSub: "Subscribe to talk to me and get videos made just for you.",
+      chatCta: n => `💬 I want to talk to ${n}`,
+      chatDemo: "Preview · sample conversation",
       storiesAria: "Watch stories", prev: "Previous", next: "Next"
     },
     es: {
@@ -564,33 +650,33 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       verified: "Perfil verificado",
       photos: "fotos", videos: "videos",
       photosChip: "Fotos inéditas", videosChip: "Videos exclusivos",
-      plansTitle: "Elige tu acceso",
-      plansSub: "Cuanto más tiempo, menos pagas por mes.",
-      included: "Todos los planes incluyen",
+      plansTitle: "Suscríbete y velo todo, sin censura",
+      plansSub: "",
+      included: "",
       plansAria: "Planes",
       days: n => `${n} días de acceso`,
       forever: m => m ? `Para siempre · precio de ${m} meses` : "Acceso de por vida",
       perDay: v => `${v}/día`,
       perMonth: v => `${v}/mes`,
       oneTime: "pago único",
-      cta: (n, v) => `Quiero el ${n} · ${v}`,
+      cta: (n, v, pix) => pix ? `Suscribirme con PIX · ${v}` : `Suscribirme · ${v}`,
       trust: ["PIX o tarjeta, con seguridad", "Acceso inmediato", "Sin renovación automática"],
       endsIn: "termina en",
       feedTitle: "Un adelanto de lo que te espera",
-      feedSub: "Los suscriptores ven todo, sin desenfoque.",
-      all: "Todo", photosTab: "Fotos", videosTab: "Videos",
+      feedSub: "Quien se suscribe lo ve todo nítido, sin cortes.",
+      all: "Todo", photosTab: "📷 fotos", videosTab: "🎬 videos",
       locked: "Suscríbete para ver", lockedAria: "Contenido exclusivo para suscriptores",
       free: "Gratis", freeAria: "Adelanto gratis",
       moreTxt: "fotos y videos te esperan",
       moreAll: "Mucho más te espera adentro",
       moreCta: "Ver planes",
       faqTitle: "Preguntas frecuentes",
-      finalTitle: "Te espero adentro 😘",
-      finalSub: "Elige tu plan y desbloquea todo ahora.",
-      sticky: "Desbloquear acceso",
+      finalTitle: "Te espero adentro 😈",
+      finalSub: "Elige tu plan y velo todo ahora.",
+      sticky: "🔓 Desbloquear acceso",
       stickyAria: "Ver todos los planes",
-      sheetTitle: "Contenido exclusivo",
-      sheetText: n => `Suscríbete para ver esto y ${n} fotos y videos más.`,
+      sheetTitle: "Este es solo para suscriptores 🙈",
+      sheetText: n => "Suscríbete y mira este y todos los demás, sin censura.",
       sheetAll: "Suscríbete para ver esto y todo lo demás.",
       sheetLater: "Ahora no",
       close: "Cerrar",
@@ -599,17 +685,18 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       privacy: "Política de Privacidad",
       terms: "Términos de Uso",
       deletion: "Eliminación de datos",
-      heroCta: "Quiero verlo todo",
+      heroCta: "Quiero verlo todo, sin censura",
       heroNote: v => `Desde <b>${v}/día</b> · acceso inmediato`,
       stepsTitle: "Cómo funciona",
       steps: ["<b>Elige tu plan</b> aquí en la página", "<b>Paga con PIX</b> en segundos, sin tarjeta", "<b>Recibe tu acceso en Telegram</b> y disfruta"],
-      noteAria: "Una notita de Sophia",
-      dark: "Modo oscuro", light: "Modo claro",
-      unlock: "Desbloquear",
+      noteAria: "Una notita de Sophya",
       trustCard: "Pago con tarjeta, con seguridad",
       stepCard: "<b>Paga con tarjeta</b> en segundos",
-      chatTab: "Mensajes", online: "en línea ahora",
-      chatLocked: "Suscríbete para hablar conmigo",
+      chatTab: "💬 Chat privado", online: "Respondo en cuanto pueda 💋",
+      chatLocked: "🔒 El chat es solo para suscriptores",
+      chatLockedSub: "Suscríbete para hablar conmigo y recibir videos solo tuyos.",
+      chatCta: n => `💬 Quiero hablar con ${n}`,
+      chatDemo: "Adelanto · ejemplo de conversación",
       storiesAria: "Ver las historias", prev: "Anterior", next: "Siguiente"
     }
   };
@@ -620,20 +707,13 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     check: svg('<path d="M5 12.5l4.2 4.2L19 7"/>'),
     lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/>'),
     play: svg('<path d="M8.5 5.8v12.4L18.5 12z" fill="currentColor" stroke="none"/>'),
-    camera: svg('<path d="M4 8.6A2.6 2.6 0 0 1 6.6 6h1.5l1.5-2h4.8l1.5 2h1.5A2.6 2.6 0 0 1 20 8.6v7.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.4z"/><circle cx="12" cy="12.4" r="3.4"/>'),
-    video: svg('<rect x="3" y="6" width="13" height="12" rx="2.6"/><path d="M16 10.4l5-2.9v9l-5-2.9z"/>'),
-    spark: svg('<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>'),
-    shield: svg('<path d="M12 3l7 3v5.6c0 4.3-2.9 7.9-7 9.4-4.1-1.5-7-5.1-7-9.4V6z"/><path d="M9 12l2.1 2.1L15 10.2"/>'),
     bolt: svg('<path d="M13 3L5.5 13.2h5.8L10.5 21l8-10.2h-5.8z"/>'),
-    calendar: svg('<rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M8 3.5v4M16 3.5v4M4 10h16M9.5 15l2 2 3.5-3.5"/>'),
     heart: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="none"/>'),
     gift: svg('<rect x="4" y="9" width="16" height="11" rx="2.2"/><path d="M12 9v11M4 13.5h16M12 9C10.6 6 7.5 5.6 7.5 7.6 7.5 8.8 9.3 9 12 9zm0 0c1.4-3 4.5-3.4 4.5-1.4 0 1.2-1.8 1.4-4.5 1.4z"/>'),
     chat: svg('<path d="M5 19V7.6A2.6 2.6 0 0 1 7.6 5h8.8A2.6 2.6 0 0 1 19 7.6v6.3a2.6 2.6 0 0 1-2.6 2.6H9.2z"/><path d="M9 10.5h6M9 13.5h4"/>'),
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
     x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-    moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
-    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>')
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
   };
 
   /* ---------- dados ---------- */
@@ -717,10 +797,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     return i > 0 ? `${esc(b.slice(0, i + 1))}<span>${esc(b.slice(i + 1))}</span>` : `<span>${esc(b)}</span>`;
   };
   const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
-  const isDark = () => ROOT.classList.contains("dark");
-  const themeIcon = () => isDark() ? I.sun : I.moon;
-  const themeLabel = () => isDark() ? L.light : L.dark;
-  const themeHTML = () => `<button type="button" class="theme" data-tema aria-label="${esc(themeLabel())}" title="${esc(themeLabel())}">${themeIcon()}</button>`;
   // Stories: o anel fica cinza depois que a pessoa viu os stories atuais (muda quando entram stories novos).
   const storiesKey = () => { let h = 0; const k = stories.map(x => x.id || x.img || x.video || JSON.stringify(x.texto)).join("|"); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return String(h); };
   const profileAvaHTML = () => stories.length
@@ -737,7 +813,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   };
   // Fora do real o pagamento é no cartão: sai o PIX dos textos.
   const stepLines = () => cur === "BRL" ? L.steps : [L.steps[0], L.stepCard, L.steps[2]];
-  const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
+  const trustHTML = () => `<ul class="trust"><li><span aria-hidden="true">🛡️</span>${esc(cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li><span aria-hidden="true">⚡</span>${esc(L.trust[1])}</li><li><span aria-hidden="true">📅</span>${esc(L.trust[2])}</li></ul>`;
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
   function planHTML(p, mini) {
@@ -778,11 +854,11 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       // Bloqueadas: "leve" deixa ver a silhueta (só o cadeado); as outras ficam bem desfocadas,
       // com "Assine para ver" e o botão Desbloquear.
       const cls = (free ? "is-free" : leve ? "is-locked is-leve" : "is-locked") + (it.pre ? " pre" : "");
-      const lock = leve ? `<span class="lock"><i>${I.lock}</i></span>`
-        : `<span class="lock"><i>${I.lock}</i><b>${esc(L.locked)}</b><span class="unlock">${esc(L.unlock)}</span></span>`;
+      const lock = leve ? `<span class="lock"><i>🔒</i></span>`
+        : `<span class="lock"><i>🔒</i><b>${esc(L.locked)}</b></span>`;
       return `<button type="button" class="tile g${i % 6 + 1} ${cls}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
         ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">` : ""}
-        ${video ? `<span class="kind">${I.play}</span>` : ""}
+        ${video ? `<span class="kind">🎬</span>` : ""}
         ${video && it.duracao ? `<span class="dur">${esc(it.duracao)}</span>` : ""}
         ${free ? `<span class="free">${esc(L.free)}</span>` : ""}
         ${lock}
@@ -795,7 +871,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     return `
     <header class="top"><div class="top-in">
       <a class="logo" href="#topo">${brandHTML()}</a>
-      <div class="tools">${langsHTML()}${themeHTML()}</div>
+      <div class="tools">${langsHTML()}</div>
     </div></header>
 
     <main id="topo" class="col">
@@ -807,9 +883,9 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
           ${P.usuario ? `<div class="handle">${esc(P.usuario)}</div>` : ""}
           ${P.bio ? `<p class="bio">${esc(t(P.bio))}</p>` : ""}
           <ul class="stats">
-            <li>${I.camera}<span>${photos ? `<b>${num(photos)}</b> ${esc(L.photos)}` : esc(L.photosChip)}</span></li>
-            <li>${I.video}<span>${videos ? `<b>${num(videos)}</b> ${esc(L.videos)}` : esc(L.videosChip)}</span></li>
-            ${P.frequencia ? `<li>${I.spark}<span>${esc(t(P.frequencia))}</span></li>` : ""}
+            <li><span aria-hidden="true">📷</span>${photos ? `<b>${num(photos)}</b> ${esc(L.photos)}` : esc(L.photosChip)}</li>
+            <li><span aria-hidden="true">🎬</span>${videos ? `<b>${num(videos)}</b> ${esc(L.videos)}` : esc(L.videosChip)}</li>
+            ${P.frequencia ? `<li><span aria-hidden="true">✨</span>${esc(t(P.frequencia))}</li>` : ""}
           </ul>
           <div class="hero-cta">
             <button type="button" class="btn" data-goplans data-hero>${esc(L.heroCta)}${I.arrow}</button>
@@ -824,9 +900,9 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
 
         <section class="plans" id="planos" aria-labelledby="planos-t">
           <h2 id="planos-t">${esc(L.plansTitle)}</h2>
-          <p class="sub">${esc(L.plansSub)}</p>
+          ${L.plansSub ? `<p class="sub">${esc(L.plansSub)}</p>` : ""}
           ${promoHTML()}
-          ${(C.inclui || []).length ? `<p class="incl-t">${esc(L.included)}</p>
+          ${(C.inclui || []).length ? `${L.included ? `<p class="incl-t">${esc(L.included)}</p>` : ""}
           <ul class="incl">${C.inclui.map(x => `<li>${I.heart}<span>${esc(t(x))}</span></li>`).join("")}</ul>` : ""}
           <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
           ${ctaHTML("main")}
@@ -837,18 +913,18 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
           <h2 id="feed-t">${esc(L.feedTitle)}</h2>
           <p class="sub">${esc(L.feedSub)}</p>
           <div class="tabs" role="tablist" aria-label="${esc(L.feedTitle)}">
-            <button type="button" role="tab" data-tab="all">${esc(L.all)}${total ? ` <small>${num(total)}</small>` : ""}</button>
-            <button type="button" role="tab" data-tab="foto">${esc(L.photosTab)}${photos ? ` <small>${num(photos)}</small>` : ""}</button>
-            <button type="button" role="tab" data-tab="video">${esc(L.videosTab)}${videos ? ` <small>${num(videos)}</small>` : ""}</button>
-            ${chatMsgs.length ? `<button type="button" role="tab" data-tab="chat">${I.chat}${esc(L.chatTab)}</button>` : ""}
+            <button type="button" role="tab" data-tab="all">${esc(L.all)}</button>
+            <button type="button" role="tab" data-tab="foto">${esc(L.photosTab)}</button>
+            <button type="button" role="tab" data-tab="video">${esc(L.videosTab)}</button>
+            ${chatMsgs.length ? `<button type="button" role="tab" data-tab="chat">${esc(L.chatTab)}</button>` : ""}
           </div>
           <div class="grid" role="tabpanel">${tilesHTML()}</div>
           ${chatMsgs.length ? `<div class="chatbox" role="tabpanel" hidden>
-            <div class="chat-head">${avaHTML()}<div><b>${esc(P.nome)}</b><small><i></i>${esc(L.online)}</small></div></div>
-            <div class="chat-body"></div>
-            <button type="button" class="chat-input" data-lockchat>${I.lock}<span>${esc(L.chatLocked)}</span><i class="send">${I.arrow}</i></button>
+            <div class="chat-head">${avaHTML()}<div><b>${esc(P.nome)} <span class="verified" role="img" aria-label="${esc(L.verified)}">${I.check}</span></b><small><i></i>${esc(L.online)}</small></div></div>
+            <div class="chat-body" data-demo="${esc(L.chatDemo)}"></div>
+            <div class="chat-lock"><b>${esc(L.chatLocked)}</b><p>${esc(L.chatLockedSub)}</p><button type="button" class="btn" data-lockchat>${esc(L.chatCta(P.nome))}${I.arrow}</button></div>
           </div>` : ""}
-          <div class="more"><p class="more-t">${rest ? `<b>+${num(rest)}</b>${esc(L.moreTxt)}` : `<b>${esc(L.moreAll)}</b>`}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>
+          <div class="more"><p class="more-t">${total ? `<b>${num(total)}</b>${esc(L.moreTxt)}` : `<b>${esc(L.moreAll)}</b>`}</p><button type="button" class="btn soft" data-goplans>${esc(L.moreCta)}</button></div>
         </section>` : ""}
 
         <section class="sec" aria-labelledby="steps-t">
@@ -951,7 +1027,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       const r = $("input", el);
       if (r) r.checked = on;
     });
-    const href = checkoutURL(p), full = L.cta(t(p.nome), money(priceOf(p)));
+    const href = checkoutURL(p), full = L.cta(t(p.nome), money(priceOf(p)), cur === "BRL");
     $$("[data-cta]", app).forEach(a => {
       a.href = href;
       a.dataset.plan = p.id;
@@ -974,13 +1050,17 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
 
   /* ---------- aba Mensagens: a conversa aparece aos poucos, com "digitando..." antes da Sophia ---------- */
   let chatRun = 0;
-  const bubble = m => `<div class="msg ${m.de === "ela" ? "ela" : "fa"}">${esc(t(m.texto))}</div>`;
+  // Mensagem com "img" vira um vídeo bloqueado (o texto é a legenda); tocar abre os planos.
+  const bubble = m => m.img
+    ? `<button type="button" class="msg ela vid" data-lockchat><img src="${esc(m.img)}" alt=""><i>▶</i><span>${esc(t(m.texto))}</span></button>`
+    : `<div class="msg ${m.de === "ela" ? "ela" : "fa"}">${esc(t(m.texto))}</div>`;
+  const demoTag = body => `<span class="demo-tag">${esc(body.dataset.demo || "")}</span>`;
   function playChat(instant) {
     const body = $(".chat-body", app);
     if (!body) return;
     const run = ++chatRun;
-    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { body.innerHTML = chatMsgs.map(bubble).join(""); return; }
-    body.innerHTML = "";
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { body.innerHTML = demoTag(body) + chatMsgs.map(bubble).join(""); return; }
+    body.innerHTML = demoTag(body);
     let i = 0;
     const later = (fn, ms) => setTimeout(() => { if (run === chatRun) fn(); }, ms);
     const next = () => {
@@ -1061,15 +1141,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     stPaused = on;
     const v = $(".stories .st-media video", app);
     if (v) { try { on ? v.pause() : v.play(); } catch (e) {} }
-  }
-
-  /* ---------- tema claro/escuro ---------- */
-  function applyTheme(dark, save) {
-    ROOT.classList.toggle("dark", dark);
-    if (save) store.set("mstheme", dark ? "dark" : "light");
-    const m = $('meta[name="theme-color"]');
-    if (m) m.content = dark ? "#0f0a10" : "#fff8f5";
-    $$("[data-tema]").forEach(b => { b.innerHTML = themeIcon(); b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); });
   }
 
   function setSticky(on) {
@@ -1272,7 +1343,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       <button type="button" class="btn" data-enter>${esc(L.gateEnter)}</button>
       <a class="btn ghost" href="${esc((C.links && C.links.sair) || "https://www.google.com")}" rel="nofollow noopener">${esc(L.gateLeave)}</a>
       <small>${esc(L.gateNote)}</small>
-      <div class="gate-foot">${langsHTML()}${themeHTML()}</div>
+      <div class="gate-foot">${langsHTML()}</div>
     </div>`;
     wireImages(gate);
   }
@@ -1314,7 +1385,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     const tg = e.target;
     const lb = tg.closest("[data-lang]");
     if (lb) return setLang(lb.dataset.lang);
-    if (tg.closest("[data-tema]")) return applyTheme(!isDark(), true);
     if (tg.closest("[data-stories]")) return openStories();
     const sn = tg.closest("[data-st]");
     if (sn) { if (Date.now() - stDown < 350) showStory(stI + +sn.dataset.st); return; }
@@ -1322,7 +1392,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
     if (tg.closest("[data-enter]")) return enter();
     const tb = tg.closest("[data-tab]");
     if (tb) {
-      if (tb.dataset.tab === "chat" && tab !== "chat") gaEvent("select_content", { content_type: "aba", content_id: "mensagens" });
+      if (tb.dataset.tab === "chat" && tab !== "chat") gaEvent("select_content", { content_type: "aba", content_id: "chat_privado" });
       return filter(tb.dataset.tab);
     }
     const tile = tg.closest(".tile");
@@ -1352,8 +1422,6 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   // Stories: segurar pausa (como no Instagram); um toque rápido passa para o próximo ou volta.
   doc.addEventListener("pointerdown", e => { if (e.target.closest(".st-nav")) { stDown = Date.now(); pauseStory(true); } });
   ["pointerup", "pointercancel"].forEach(n => doc.addEventListener(n, () => { if (stPaused) pauseStory(false); }));
-  // Sem escolha salva, o tema acompanha o aparelho.
-  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { if (!store.get("mstheme")) applyTheme(e.matches); }); } catch (e) {}
 
   meta();
   if (ROOT.classList.contains("ok18")) {
