@@ -157,6 +157,11 @@ pagar e poder sair sem nada, ou ganhar dinheiro, seria jogo de azar.
 - **Prêmios**: link (pasta do Drive, álbum, canal privado) ou arquivo enviado pelo painel (até
   25 MB, servido em `/m/...`). O link só vai para quem ganhou; a página pública só recebe o nome.
   "Limpar arquivos sem uso" no `/admin` não apaga os arquivos dos prêmios.
+- **Cartela de fidelidade**: a cada N raspadinhas pagas e raspadas (padrão 5), um prêmio garantido,
+  sem sorteio (nome e link no painel; sem link, fica escondida). A cartela fica no aparelho (a lista
+  de raspadinhas pagas de "Meus prêmios"); no resgate o Worker confere cada uma no KV (PIX pago, código
+  certo, já raspada) e marca `selo:<hash>`, para cada raspadinha valer uma vez só. Por isso o PIX pago
+  da raspadinha fica guardado por 180 dias (os outros, 3).
 - **Depoimentos**: quem raspou (vale da grátis ou PIX pago) deixa um recadinho; ele fica em
   `rdep:<ref>` até ser aprovado no painel. Dá também para pôr um depoimento real recebido em outro
   lugar. Só os aprovados aparecem (`raspadinha:dep`); sem nenhum, a seção some.

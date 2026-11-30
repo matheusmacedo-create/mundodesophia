@@ -233,6 +233,8 @@
         <div class="f" style="margin:0"><label class="chk"><input type="checkbox" data-c="gratis" ${cfg.gratis !== false ? "checked" : ""}> 1ª raspadinha grátis</label><p class="fd" style="margin-top:4px">Cada aparelho ganha uma grátis (e no máximo 3 por internet por dia).</p></div>
       </div>
 
+      ${cartelaHTML()}
+
       <h2>Prêmios</h2>
       <p class="ajuda"><b>Todo mundo ganha:</b> a raspadinha paga sempre entrega um <b>conteúdo</b> (link de uma pasta, vídeo ou foto). Desconto num plano só sai na <b>grátis</b>. Nunca ponha dinheiro como prêmio. A <b>chance</b> é o peso de cada prêmio no sorteio: com pesos 3 e 1, o primeiro sai 3 vezes mais.</p>
       <div class="lista">${cfg.premios.map((p, i) => premioHTML(p, i, p.onde === "gratis" ? gratis : pago)).join("") || '<p class="vazio">Nenhum prêmio ainda.</p>'}</div>
@@ -265,6 +267,26 @@
           <div class="f"><button class="btn pri" type="submit">Pôr na página</button></div>
         </form>
       </details>`;
+  }
+
+  function cartelaHTML() {
+    const f = cfg.fidelidade;
+    const ok = f.ativa !== false && /^https:\/\//.test(f.link || "") && String(f.nome || "").trim();
+    return `<h2>Cartela de fidelidade</h2>
+      <p class="ajuda">A cada <b>${esc(f.meta || 5)}</b> raspadinhas pagas, a pessoa ganha o prêmio abaixo, <b>garantido, sem sorteio</b>. Cada raspadinha vira um selo, e cada selo vale uma vez só (o servidor confere o Pix). A cartela fica no aparelho da pessoa, como os prêmios.</p>
+      ${f.ativa !== false && !ok ? `<p class="ajuda warn">A cartela fica escondida até o prêmio ter nome e link.</p>` : ""}
+      <div class="card">
+        <div class="f"><label class="chk"><input type="checkbox" data-f="ativa" ${f.ativa !== false ? "checked" : ""}> Cartela ligada</label></div>
+        <div class="grid2">
+          <div class="f"><label class="fl" for="f-meta">Raspadinhas para completar</label><input id="f-meta" type="number" min="2" max="20" step="1" data-f="meta" value="${esc(f.meta)}"></div>
+          <div class="f"><label class="fl" for="f-nome">Prêmio</label><input id="f-nome" type="text" maxlength="80" data-f="nome" value="${esc(f.nome || "")}" placeholder="Ex.: Vídeo exclusivo"></div>
+        </div>
+        <div class="f"><label class="fl" for="f-desc">Descrição (opcional)</label><input id="f-desc" type="text" maxlength="200" data-f="descricao" value="${esc(f.descricao || "")}"></div>
+        <div class="f" style="margin:0"><label class="fl" for="f-link">Link do prêmio</label><input id="f-link" type="url" data-f="link" value="${esc(f.link || "")}" placeholder="https://...">
+          <p class="fd">Só quem completa a cartela vê o link. Ou envie um arquivo:</p>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" data-arquivo-fid>
+          <div class="prog" id="f-prog" hidden><i></i></div></div>
+      </div>`;
   }
 
   function premioHTML(p, i, ch) {
@@ -305,6 +327,7 @@
   $("#main").addEventListener("input", e => {
     const el = e.target;
     if (el.dataset.c) { cfg[el.dataset.c] = lerValor(el); mudou(); return; }
+    if (el.dataset.f) { cfg.fidelidade[el.dataset.f] = lerValor(el); mudou(); return; }
     const it = el.closest("[data-i]");
     if (it && el.dataset.p) {
       const p = cfg.premios[+it.dataset.i];
@@ -316,6 +339,18 @@
   $("#main").addEventListener("change", async e => {
     const el = e.target;
     const it = el.closest("[data-i]");
+    if (el.matches("[data-arquivo-fid]") && el.files && el.files[0]) {
+      const bar = $("#f-prog");
+      bar.hidden = false;
+      try {
+        cfg.fidelidade.link = await enviar(el.files[0], f => { $("i", bar).style.width = Math.round(f * 100) + "%"; });
+        mudou();
+        toast("Arquivo enviado. Salve para valer.");
+        desenhar();
+      } catch (er) { toast(er.message, "err"); bar.hidden = true; }
+      return;
+    }
+    if (el.dataset.f && (el.dataset.f === "ativa" || el.dataset.f === "link" || el.dataset.f === "nome")) { desenhar(); return; }
     if (el.matches("[data-arquivo]") && el.files && el.files[0]) {
       const p = cfg.premios[+it.dataset.i], bar = $(".prog", it);
       bar.hidden = false;
@@ -438,6 +473,8 @@
       return;
     }
     if (!cfg) cfg = JSON.parse(JSON.stringify(D.config || D.padrao));
+    // Configuração salva antes de existir a cartela: começa com a cartela padrão (sem link, escondida).
+    if (!cfg.fidelidade) cfg.fidelidade = JSON.parse(JSON.stringify(D.padrao.fidelidade));
     $("#login").hidden = true;
     $("#app").hidden = false;
     $("#salvar").disabled = !sujo;

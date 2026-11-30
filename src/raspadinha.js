@@ -13,6 +13,8 @@
 //   POST /api/raspadinha/resgatar       prêmio de desconto: PIX do plano já com o desconto; a
 //                                       situação dele sai em /api/pix/status, como um plano comum
 //   POST /api/raspadinha/depoimento     recadinho de quem raspou: espera aprovação no painel
+//   POST /api/raspadinha/fidelidade     cartela completa: confere os PIX pagos (selos) e entrega o
+//                                       prêmio garantido; cada selo vale uma vez só
 //   /api/admin/raspadinha...            painel (/admin/raspadinha/), com a senha do /admin
 //
 // KV (DADOS):
@@ -22,6 +24,11 @@
 //   rdep:<ref>          depoimento esperando aprovação (um por raspadinha)
 //   pix:<hash>          o PIX, no mesmo formato de src/pix.js, com tipo "raspadinha" e o prêmio
 //   usado:<ref>         desconto já usado numa compra paga (gravado por src/pix.js)
+//   selo:<hash>         raspadinha paga já usada numa cartela de fidelidade completa
+//
+// Cartela de fidelidade: a cada N raspadinhas pagas (padrão 5), um prêmio garantido, sem sorteio.
+// Sem cadastro, a cartela fica no aparelho (a lista de raspadinhas pagas e os códigos delas); o
+// Worker confere cada uma no KV. Por isso o PIX pago da raspadinha fica guardado por SELO_DIAS.
 
 import { PIX, DIAS, pronto, centavos, comprador, unico, planos, avisoURL, passouDoLimite, atualizar, fimDoPix, json } from "./pix.js";
 
@@ -34,6 +41,8 @@ const TITULO = "Conteúdo Digital";     // nome que aparece na compra e nos e-ma
 const GRATIS_POR_IP = 3;               // raspadinhas grátis por IP a cada 24 h (além do aparelho)
 const MAX_APROVADOS = 60;
 const MAX_PREMIOS = 40;
+const SELO = "selo:";
+const SELO_DIAS = 180 * 86400;         // quanto tempo uma raspadinha paga vale como selo
 
 // Valendo até alguém salvar no painel: só a 1ª grátis, com descontos nos planos. A paga só aparece
 // quando houver um conteúdo (link) cadastrado para ela, no painel.
@@ -42,6 +51,8 @@ export const PADRAO = {
   preco: 2,
   gratis: true,
   validadeHoras: 48,
+  // Prêmio garantido a cada "meta" raspadinhas pagas. Sem link, a cartela fica escondida.
+  fidelidade: { ativa: true, meta: 5, nome: "Vídeo exclusivo", descricao: "Um vídeo meu que não está em nenhum outro lugar.", link: "" },
   premios: [
     { id: "mensal-off", nome: "Plano Mensal por R$ 14,90", descricao: "Um mês de tudo liberado, com desconto.", tipo: "desconto", plano: "mensal", preco: 14.9, onde: "gratis", peso: 5, ativo: true },
     { id: "trimestral-off", nome: "Plano Trimestral por R$ 29,90", descricao: "Três meses de tudo liberado, com desconto.", tipo: "desconto", plano: "trimestral", preco: 29.9, onde: "gratis", peso: 3, ativo: true },
@@ -58,6 +69,7 @@ export async function raspadinha(request, env, ctx, rota) {
   if (rota === "/status" && m === "GET") return status(request, env);
   if (rota === "/resgatar" && m === "POST") return resgatar(request, env);
   if (rota === "/depoimento" && m === "POST") return depoimento(request, env);
+  if (rota === "/fidelidade" && m === "POST") return fidelidade(request, env);
   return json(404, { erro: "não encontrado" });
 }
 
@@ -171,6 +183,8 @@ async function info(request, env, ctx) {
     premios: [...potes.pago, ...potes.gratis].filter(p => !ids.has(p.id) && ids.add(p.id)).map(publico),
     depoimentos: (Array.isArray(deps) ? deps : []).slice(0, 24).map(d => ({ nome: d.nome, texto: d.texto, estrelas: d.estrelas, quando: d.quando })),
   };
+  const fid = cartela(cfg);
+  corpo.fidelidade = corpo.pago && fid ? { meta: fid.meta, nome: fid.nome, descricao: fid.descricao } : null;
   const res = new Response(JSON.stringify(corpo), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=30", "x-content-type-options": "nosniff" },
   });
@@ -239,7 +253,8 @@ async function status(request, env) {
     const p = sortear(valendo(cfg, lista, "pago"));
     if (!p) return json(200, { status: "pago", premio: null });
     reg = { ...reg, premio: premioGanho(p, lista), sorteadoEm: Date.now() };
-    await env.DADOS.put(PIX + hash, JSON.stringify(reg), { expirationTtl: DIAS });
+    // Raspadinha paga fica guardada por mais tempo: ela é um selo da cartela de fidelidade.
+    await env.DADOS.put(PIX + hash, JSON.stringify(reg), { expirationTtl: SELO_DIAS });
   }
   return json(200, { status: "pago", valor: reg.valor, premio: reg.premio });
 }
@@ -316,6 +331,40 @@ async function pixCriado(env, r, extra, preco, exato) {
   return json(201, { hash: d.hash, t, valor, codigo: qr, qr: d.pix.pix_base64 || null, plano: extra.plano });
 }
 
+/* ---------- cartela de fidelidade ---------- */
+
+// A cartela valendo agora, ou null (desligada ou sem prêmio com link).
+function cartela(cfg) {
+  const f = cfg && cfg.fidelidade;
+  if (!f || f.ativa === false || !ehLink(f.link) || !String(f.nome || "").trim()) return null;
+  return { meta: Math.round(+f.meta) || 5, nome: String(f.nome), descricao: String(f.descricao || ""), link: f.link };
+}
+
+async function fidelidade(request, env) {
+  const cfg = await config(env);
+  const f = cartela(cfg);
+  if (cfg.ativa === false || !f) return json(409, { erro: "cartela de fidelidade desligada" });
+  const corpo = await corpoJSON(request);
+  const lista = Array.isArray(corpo.cartelas) ? corpo.cartelas.slice(0, 30) : [];
+  const hashes = lista.map(x => String(x && x.h || ""));
+  if (lista.length !== f.meta || new Set(hashes).size !== f.meta || hashes.some(h => !/^[A-Za-z0-9]{4,40}$/.test(h))) {
+    return json(400, { erro: `mande ${f.meta} raspadinhas diferentes`, meta: f.meta });
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  if (await passouDoLimite(ip, "rasp-fid", 10, 3600)) return json(429, { erro: "muitas tentativas; tente mais tarde" });
+  // Cada selo: PIX da raspadinha, pago, com o código (t) certo e ainda não usado noutra cartela.
+  const [regs, usados] = await Promise.all([
+    Promise.all(hashes.map(h => env.DADOS.get(PIX + h, { type: "json" }))),
+    Promise.all(hashes.map(h => env.DADOS.get(SELO + h))),
+  ]);
+  const invalidos = hashes.filter((h, i) => !regs[i] || regs[i].t !== String(lista[i].t || "") || regs[i].tipo !== "raspadinha" || !regs[i].pago);
+  const jaUsados = hashes.filter((h, i) => usados[i]);
+  if (invalidos.length || jaUsados.length) return json(409, { erro: "algumas raspadinhas não valem", invalidos, usados: jaUsados });
+  const quando = Date.now();
+  await Promise.all(hashes.map(h => env.DADOS.put(SELO + h, String(quando), { expirationTtl: 400 * 86400 })));
+  return json(200, { premio: { id: "fidelidade", nome: f.nome, descricao: f.descricao, tipo: "pack", link: f.link }, quando });
+}
+
 /* ---------- depoimentos ---------- */
 
 const limpo = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -375,6 +424,13 @@ function validar(cfg, lista) {
   if (!(+cfg.preco >= 1 && +cfg.preco <= 50)) return "O preço da raspadinha precisa ficar entre R$ 1 e R$ 50.";
   if (!(+cfg.validadeHoras >= 1 && +cfg.validadeHoras <= 720)) return "A validade do desconto precisa ficar entre 1 e 720 horas.";
   if (cfg.premios.length > MAX_PREMIOS) return `No máximo ${MAX_PREMIOS} prêmios.`;
+  const f = cfg.fidelidade;
+  if (f.ativa) {
+    if (!(Number.isInteger(f.meta) && f.meta >= 2 && f.meta <= 20)) return "Cartela de fidelidade: escolha de 2 a 20 raspadinhas.";
+    if (f.link && !ehLink(f.link)) return "Cartela de fidelidade: o link do prêmio precisa começar com https://";
+    if (f.link && (!f.nome || f.nome.length > 80)) return "Cartela de fidelidade: dê um nome ao prêmio (até 80 letras).";
+    if (f.descricao.length > 200) return "Cartela de fidelidade: a descrição passa de 200 letras.";
+  }
   const ids = new Set();
   for (const p of cfg.premios) {
     const nome = p && String(p.nome || "").trim();
@@ -405,6 +461,13 @@ async function painelSalvar(request, env, ctx) {
     preco: Math.round(+c.preco * 100) / 100,
     gratis: c.gratis !== false,
     validadeHoras: Math.round(+c.validadeHoras),
+    fidelidade: (f => ({
+      ativa: f.ativa !== false,
+      meta: Math.round(+f.meta) || PADRAO.fidelidade.meta,
+      nome: String(f.nome || "").trim(),
+      descricao: String(f.descricao || "").trim(),
+      link: String(f.link || "").trim(),
+    }))(c.fidelidade && typeof c.fidelidade === "object" ? c.fidelidade : PADRAO.fidelidade),
     premios: (Array.isArray(c.premios) ? c.premios : []).map(p => ({
       id: String(p && p.id || ""),
       nome: String(p && p.nome || "").trim(),

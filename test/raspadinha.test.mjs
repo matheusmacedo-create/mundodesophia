@@ -29,7 +29,7 @@ function criarKV() {
       return tipo === "json" ? JSON.parse(v.valor) : v.valor;
     },
     async getWithMetadata(k) { const v = dados.get(k); return { value: v ? v.valor : null, metadata: v ? v.metadata : null }; },
-    async put(k, valor, o) { dados.set(k, { valor: typeof valor === "string" ? valor : String(valor), metadata: (o && o.metadata) || null }); },
+    async put(k, valor, o) { dados.set(k, { valor: typeof valor === "string" ? valor : String(valor), metadata: (o && o.metadata) || null, ttl: (o && o.expirationTtl) || null }); },
     async delete(k) { dados.delete(k); },
     async list({ prefix = "" } = {}) {
       return { keys: [...dados.keys()].filter(k => k.startsWith(prefix)).sort().map(name => ({ name, metadata: dados.get(name).metadata })), list_complete: true };
@@ -339,5 +339,76 @@ describe("PIX dos planos continua igual", () => {
     const { corpo } = unico.pagamentos.get(r.dados.hash);
     assert.match(corpo.postback_url, /^https:\/\/meuexclusivo\.mundodesophya\.com\/api\/pix\/aviso\/[a-f0-9]{32}$/);
     assert.equal(corpo.amount, undefined);
+  });
+});
+
+describe("cartela de fidelidade", () => {
+  const FID = { ativa: true, meta: 5, nome: "Vídeo exclusivo", descricao: "", link: "https://exemplo.com/video-secreto" };
+  // Raspadinha paga e raspada (o prêmio sorteado grava o PIX por mais tempo, como selo).
+  async function raspadinhaPaga(i) {
+    const { dados: px } = await chamar("/api/raspadinha/pix", { method: "POST", corpo: { preco: 2 }, ip: "10.0.0." + i });
+    unico.pagar(px.hash);
+    const st = await chamar(`/api/raspadinha/status?h=${px.hash}&t=${px.t}`);
+    assert.equal(st.dados.status, "pago");
+    return { h: px.hash, t: px.t };
+  }
+  const resgatar = (cartelas, ip = "3.3.3.3") => chamar("/api/raspadinha/fidelidade", { method: "POST", corpo: { cartelas }, ip });
+
+  test("sem link do prêmio a cartela fica escondida", async () => {
+    await configurarComPack();
+    const r = await chamar("/api/raspadinha");
+    assert.equal(r.dados.pago, true);
+    assert.equal(r.dados.fidelidade, null);
+  });
+
+  test("com prêmio: aparece sem o link, e 5 raspadinhas pagas resgatam uma vez só", async () => {
+    await configurarComPack({ fidelidade: FID });
+    const info = await chamar("/api/raspadinha");
+    assert.deepEqual(info.dados.fidelidade, { meta: 5, nome: "Vídeo exclusivo", descricao: "" });
+    assert.ok(!JSON.stringify(info.dados).includes("video-secreto"));
+
+    const selos = [];
+    for (let i = 0; i < 5; i++) selos.push(await raspadinhaPaga(i));
+    const reg = env.DADOS.dados.get("pix:" + selos[0].h);
+    assert.equal(reg.ttl, 180 * 86400, "raspadinha paga fica guardada como selo");
+
+    assert.equal((await resgatar(selos.slice(0, 4))).status, 400, "faltando selo");
+    assert.equal((await resgatar([...selos.slice(0, 4), selos[0]])).status, 400, "selo repetido");
+    const errado = await resgatar([...selos.slice(0, 4), { h: selos[4].h, t: "errado" }]);
+    assert.equal(errado.status, 409);
+    assert.deepEqual(errado.dados.invalidos, [selos[4].h]);
+
+    const ok = await resgatar(selos);
+    assert.equal(ok.status, 200, JSON.stringify(ok.dados));
+    assert.equal(ok.dados.premio.link, FID.link);
+    const de_novo = await resgatar(selos);
+    assert.equal(de_novo.status, 409);
+    assert.equal(de_novo.dados.usados.length, 5);
+  });
+
+  test("raspadinha paga que ainda não foi raspada (sem prêmio) e PIX não pago não valem", async () => {
+    await configurarComPack({ fidelidade: FID });
+    const selos = [];
+    for (let i = 0; i < 4; i++) selos.push(await raspadinhaPaga(i));
+    const { dados: px } = await chamar("/api/raspadinha/pix", { method: "POST", corpo: { preco: 2 }, ip: "10.0.1.1" });
+    const r = await resgatar([...selos, { h: px.hash, t: px.t }]);
+    assert.equal(r.status, 409);
+    assert.deepEqual(r.dados.invalidos, [px.hash]);
+  });
+
+  test("desligada ou sem link: 409", async () => {
+    await configurarComPack();
+    assert.equal((await resgatar([])).status, 409);
+  });
+
+  test("painel recusa link sem https e meta fora de 2 a 20", async () => {
+    const cookie = await entrarNoPainel();
+    const { dados } = await painel("raspadinha", { cookie });
+    const salvar = fidelidade => painel("raspadinha", { method: "PUT", corpo: { config: { ...dados.padrao, premios: [PACK], fidelidade } }, cookie });
+    assert.equal((await salvar({ ...FID, link: "javascript:alert(1)" })).status, 400);
+    assert.equal((await salvar({ ...FID, meta: 1 })).status, 400);
+    const ok = await salvar({ ...FID, meta: 3 });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.dados.config.fidelidade.meta, 3);
   });
 });

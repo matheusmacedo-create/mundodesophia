@@ -160,6 +160,21 @@
   .pend span{flex:1}
   .ok-chip{display:inline-flex;align-items:center;gap:6px;margin:0 auto 10px;padding:4px 12px;border-radius:99px;background:#123d22;color:var(--green);font-size:13px;font-weight:800}
 
+  /* cartela de fidelidade */
+  .cartela{max-width:440px;margin:18px auto 0;padding:14px 16px 12px;border:1px dashed var(--gold2);border-radius:18px;background:linear-gradient(160deg,#2a1d0a,var(--panel) 60%);text-align:left}
+  .c-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .c-top b{font-size:14.5px}
+  .c-top span{color:var(--gold);font-size:13px;font-weight:800;white-space:nowrap}
+  .cartela > p{margin:4px 0 0;color:var(--soft);font-size:13.5px}
+  .cartela > p b{color:var(--gold)}
+  .selos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+  .selos li{display:grid;place-items:center;width:38px;height:38px;border:2px dashed var(--line2);border-radius:50%;color:var(--mut2);font-size:13px;font-weight:800}
+  .selos li.on{border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%,#ffe7a3,#d9a23a);color:#3a2605;font-size:17px}
+  .selos li.pr{border-color:var(--gold2);font-size:18px}
+  .selos li.pr.on{font-size:18px}
+  .cartela .btn{margin-top:12px}
+  .cartela small{display:block;margin-top:8px;color:var(--mut2);font-size:12px}
+
   /* recadinho depois de ganhar */
   .dep-f{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left}
   .dep-f summary{cursor:pointer;font-weight:700;list-style:none}
@@ -493,7 +508,7 @@
   function guardarGanho(a) {
     const lista = meus().filter(m => m.id !== a.id);
     lista.unshift({ id: a.id, premio: a.premio, quando: Date.now(), ref: a.ref, h: a.h, t: a.t, validade: a.validade, tipo: a.tipo });
-    store.put(K.meus, lista.slice(0, 40));
+    store.put(K.meus, lista.slice(0, 100));
   }
   const ganhoId = a => a.ref ? a.ref.split(".")[0] : "p" + a.h;
   const vencido = m => m.premio && m.premio.tipo === "desconto" && m.validade && Date.now() > m.validade;
@@ -529,6 +544,7 @@
             <p class="t-foot">Toda raspadinha tem prêmio · Nunca vem vazia</p>
           </div>
           <div class="acao" id="acao" aria-live="polite"></div>
+          <div class="cartela" id="cartela" hidden></div>
         </section>
         <section class="sec" id="meus" hidden aria-labelledby="meus-t"></section>
         <section class="sec" id="podeganhar" hidden aria-labelledby="pg-t"></section>
@@ -563,6 +579,7 @@
       ["Como recebo o prêmio?", "Ele aparece na hora, aqui mesmo, com o botão para abrir. Fica guardado em Meus prêmios neste aparelho: se for usar em outro, salve o link."],
       ["Paguei e não liberou", "Deixe a tela do Pix aberta por alguns segundos: ela confere o pagamento sozinha. Se fechou, é só voltar a esta página no mesmo aparelho. Não gere outro Pix se você já pagou."],
       ["É discreto?", "Sim. Você não informa nenhum dado pessoal, e a compra aparece só como “Conteúdo Digital”."],
+      ...(INFO && INFO.fidelidade ? [["Como funciona a cartela de fidelidade?", `Cada raspadinha paga que você raspa vira um selo. Com ${INFO.fidelidade.meta} selos, você resgata ${esc(INFO.fidelidade.nome)}: garantido, sem sorteio. A cartela fica guardada neste aparelho, então use sempre o mesmo celular e não limpe os dados do navegador.`]] : []),
       ["E se der algum problema?", `Fala com o suporte no <a href="${SUPORTE}" rel="noopener">Telegram</a> que a gente resolve rapidinho.`]
     ];
     return itens.map(([p, r]) => `<details><summary>${esc(p)}</summary><p>${r}</p></details>`).join("");
@@ -674,6 +691,61 @@
       </form></details>`;
   }
 
+  // Selos livres: raspadinhas pagas (e raspadas) neste aparelho que ainda não completaram cartela.
+  const selosLivres = () => meus().filter(m => m.tipo === "pago" && m.h && m.t && !m.selo).sort((a, b) => a.quando - b.quando);
+  function desenharCartela() {
+    const el = $("#cartela");
+    if (!el) return;
+    const f = INFO && INFO.fidelidade;
+    el.hidden = !f;
+    if (!f) return;
+    const n = selosLivres().length, feitos = Math.min(n, f.meta), extra = n - feitos;
+    const bolinhas = Array.from({ length: f.meta }, (_, i) => {
+      const ult = i === f.meta - 1, on = i < feitos;
+      return `<li class="${on ? "on" : ""}${ult ? " pr" : ""}" aria-hidden="true">${on ? "✓" : ult ? "🎁" : i + 1}</li>`;
+    }).join("");
+    el.innerHTML = `<div class="c-top"><b>🎟️ Cartela de fidelidade</b><span>${feitos} de ${f.meta}</span></div>
+      <p>A cada ${f.meta} raspadinhas, você ganha <b>${esc(f.nome)}</b>. Garantido, sem sorteio.</p>
+      <ol class="selos" aria-label="${feitos} de ${f.meta} selos">${bolinhas}</ol>
+      ${n >= f.meta ? `<button type="button" class="btn gold" data-fidelidade>Resgatar: ${esc(f.nome)} 🎁</button>` : ""}
+      <small>${n >= f.meta ? "Cartela completa!" : `Faltam ${f.meta - feitos} para o seu prêmio.`}${extra > 0 ? ` +${extra} já ${extra > 1 ? "contam" : "conta"} para a próxima.` : ""} A cartela fica guardada neste aparelho.</small>`;
+  }
+
+  async function resgatarFidelidade(btn) {
+    const f = INFO && INFO.fidelidade;
+    const selos = selosLivres().slice(0, f ? f.meta : 0);
+    if (!f || selos.length < f.meta) return;
+    btn.disabled = true;
+    try {
+      const d = await post(API + "/fidelidade", { cartelas: selos.map(m => ({ h: m.h, t: m.t })) });
+      const ids = new Set(selos.map(m => m.id));
+      const lista = meus().map(m => ids.has(m.id) ? Object.assign(m, { selo: true }) : m);
+      lista.unshift({ id: "f" + selos[0].h, tipo: "fidelidade", premio: d.premio, quando: Date.now() });
+      store.put(K.meus, lista.slice(0, 100));
+      gaEvent("select_content", { content_type: "raspadinha", content_id: "fidelidade" });
+      confete();
+      pixModo = "fid";
+      abrirSheet();
+      const p = d.premio || {};
+      pixTela(`<div class="pix-ok" aria-hidden="true">🎁</div><h3 id="pix-t">Cartela completa!</h3>
+        <p>Você ganhou: <b>${esc(p.nome)}</b></p>${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}
+        ${seguro(p.link) ? `<a class="btn gold" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir meu prêmio 🎁</a>` : ""}
+        <p class="mini">Ele também fica em Meus prêmios, neste aparelho. A próxima cartela já começou.</p>`);
+      desenharCartela();
+      desenharMeus();
+    } catch (e) {
+      btn.disabled = false;
+      if (e.status === 409 && e.dados && (e.dados.invalidos || e.dados.usados)) {
+        // Raspadinhas que já completaram outra cartela (ou que não valem mais) saem da conta.
+        const ruins = new Set([...(e.dados.invalidos || []), ...(e.dados.usados || [])]);
+        store.put(K.meus, meus().map(m => m.h && ruins.has(m.h) ? Object.assign(m, { selo: true }) : m));
+        toast("Algumas raspadinhas desta cartela já tinham sido usadas. Atualizei a sua cartela.");
+        return desenharCartela();
+      }
+      toast(e.status === 429 ? "Muitas tentativas. Tente de novo mais tarde." : "Não deu para resgatar agora. Tente de novo em instantes.");
+    }
+  }
+
   function desenharMeus() {
     const s = $("#meus");
     if (!s) return;
@@ -689,7 +761,7 @@
       else if (p.tipo === "desconto" && vencido(m)) bot = `<span class="x">Venceu</span>`;
       else if (p.tipo === "desconto") bot = `<button type="button" data-resgatar="${esc(m.id)}">Usar</button>`;
       const titulo = p.tipo === "desconto" ? `${p.planoNome ? "Plano " + p.planoNome : p.nome} por ${money(p.preco)}` : p.nome;
-      return `<div class="meu"><i aria-hidden="true">${p.tipo === "desconto" ? "🏷️" : "🎁"}</i><div><b>${esc(titulo)}</b><small>${m.tipo === "gratis" ? "Raspadinha grátis" : "Raspadinha paga"} · ${quando(m.quando)}</small></div>${bot}</div>`;
+      return `<div class="meu"><i aria-hidden="true">${p.tipo === "desconto" ? "🏷️" : "🎁"}</i><div><b>${esc(titulo)}</b><small>${m.tipo === "gratis" ? "Raspadinha grátis" : m.tipo === "fidelidade" ? "Cartela de fidelidade" : "Raspadinha paga"} · ${quando(m.quando)}</small></div>${bot}</div>`;
     }).join("")}</div>`;
   }
 
@@ -705,7 +777,7 @@
     s.innerHTML = `<h2 id="pg-t">O que você pode ganhar</h2>
       <p class="sub">O prêmio é sorteado na hora em que você raspa.</p>
       <ul class="premios">${pagos.map(p => li(p, `<span class="tag paid">${money(INFO.preco)}</span>`)).join("")}${gratis.map(p => li(p, '<span class="tag free">Grátis</span>')).join("")}</ul>
-      <div class="garantia"><span aria-hidden="true">✨</span><span><b>Todo mundo ganha.</b> Quem paga ${money(INFO.preco)} sempre leva um conteúdo exclusivo. Não existe raspadinha vazia e o prêmio nunca é dinheiro.</span></div>`;
+      <div class="garantia"><span aria-hidden="true">✨</span><span><b>Todo mundo ganha.</b> Quem paga ${money(INFO.preco)} sempre leva um conteúdo exclusivo. Não existe raspadinha vazia e o prêmio nunca é dinheiro.${INFO.fidelidade ? ` E a cada ${INFO.fidelidade.meta}, ${esc(INFO.fidelidade.nome)} garantido.` : ""}</span></div>`;
   }
 
   function desenharDepoimentos() {
@@ -721,6 +793,7 @@
 
   function desenharTudo() {
     desenharBilhete();
+    desenharCartela();
     desenharMeus();
     desenharPremios();
     desenharDepoimentos();
@@ -765,7 +838,7 @@
     const v = a.tipo === "gratis" ? 0 : (INFO ? INFO.preco : 0);
     gaEvent("select_content", { content_type: "raspadinha_premio", content_id: a.premio.id || a.premio.tipo });
     if (a.tipo === "gratis") { fbEvent("Lead", { content_name: "raspadinha_gratis", content_category: a.premio.tipo }); gaEvent("generate_lead", { origem: "raspadinha_gratis", value: v, currency: "BRL" }); }
-    setTimeout(() => { desenharBilhete(); desenharMeus(); }, 420);
+    setTimeout(() => { desenharBilhete(); desenharCartela(); desenharMeus(); }, 420);
   }
 
   /* ---------- PIX (raspadinha paga e desconto ganho) ---------- */
@@ -1022,6 +1095,8 @@
     if (tg.closest("[data-verpix]")) return comprar();
     // "Revelar sem raspar": na grátis, pede o prêmio como se tivesse começado a raspar.
     if (tg.closest("[data-revelar]")) { if (raspa) { raspa.comecar(); raspa.revelar(); } return; }
+    const fd = tg.closest("[data-fidelidade]");
+    if (fd) return resgatarFidelidade(fd);
     const rs = tg.closest("[data-resgatar]");
     if (rs) return resgatar(rs.dataset.resgatar);
     const cp = tg.closest("[data-copiar]");
