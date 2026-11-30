@@ -1,0 +1,157 @@
+/* Visual da Sophya para a página do pedido da Unico Pag (/customer/<venda>): PIX, pago e recusado.
+   NÃO ESTÁ PUBLICADO. Essa página não roda script personalizado e não mostra o produto, então na loja
+   atual (que também vende o Promptoteca Hot) não há como aplicar só às compras da Sophya.
+   Para usar numa loja só da Sophya: troque "html.ms-pedido" por "html" e cole no fim do CSS da loja. */
+
+html.ms-pedido #uc-checkout { background: none !important; }
+html.ms-pedido .uc-transaction,
+html.ms-pedido .uc-tx-rejected { padding: 0 16px 40px !important; background: none !important; }
+html.ms-pedido .uc-transaction::before,
+html.ms-pedido .uc-tx-rejected::before {
+  content: "Mundo de Sophya";
+  display: block;
+  margin: 0 -16px 20px;
+  height: 56px;
+  border-bottom: 1px solid #f2dfe3;
+  background: rgba(255, 248, 245, .9);
+  color: #2b1a21;
+  font: 700 27px/56px Caveat, "Segoe Script", "Bradley Hand", cursive;
+  text-align: center;
+}
+html.ms-pedido .uc-tx-inner {
+  position: relative;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  padding: 28px 18px 20px !important;
+  overflow: hidden;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 26px !important;
+  background: #fff !important;
+  box-shadow: 0 30px 70px -34px rgba(200, 40, 90, .45) !important;
+  color: #2b1a21 !important;
+  font-family: Lato, system-ui, sans-serif !important;
+  text-align: center;
+}
+html.ms-pedido .uc-tx-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #f7b6c8, #ec4f82, #9cc3ef);
+}
+html.ms-pedido .uc-tx-head { margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; text-align: center !important; }
+html.ms-pedido .uc-tx-title { margin: 0 0 4px !important; color: #2b1a21 !important; font: 900 24px/1.2 Lato, system-ui, sans-serif !important; letter-spacing: 0 !important; }
+html.ms-pedido .uc-transaction--pix .uc-tx-title { font-size: 0 !important; }
+html.ms-pedido .uc-transaction--pix .uc-tx-title::after { content: "Pague com PIX"; font-size: 24px; }
+html.ms-pedido .uc-tx-subtitle { margin: 0 !important; color: #806a73 !important; font: 400 14.5px/1.45 Lato, system-ui, sans-serif !important; }
+html.ms-pedido .uc-tx-countdown,
+html.ms-pedido .uc-tx-countdown strong { color: #c8285a !important; font-weight: 900 !important; }
+html.ms-pedido .uc-tx-pix-grid { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+html.ms-pedido .uc-tx-qr { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; width: 100% !important; }
+html.ms-pedido .uc-tx-qr-frame {
+  align-self: center;
+  width: 210px !important;
+  max-width: 100%;
+  padding: 10px !important;
+  border: 1.5px solid #f2dfe3 !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+html.ms-pedido .uc-tx-qr-frame img { display: block; width: 100% !important; height: auto !important; }
+html.ms-pedido .uc-tx-total { display: flex !important; flex-direction: column; align-items: center; gap: 0; color: #806a73 !important; font-size: 13px !important; }
+html.ms-pedido .uc-tx-total strong { color: #c8285a !important; font: 900 26px/1.15 Lato, system-ui, sans-serif !important; }
+html.ms-pedido .uc-pix-banks { width: 100%; }
+html.ms-pedido .uc-pix-banks-cta,
+html.ms-pedido .uc-tx-copy-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100% !important;
+  min-height: 56px;
+  margin: 0 !important;
+  padding: 14px 18px !important;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: linear-gradient(135deg, #ec4f82, #c8285a) !important;
+  color: #fff !important;
+  font: 900 16.5px/1.2 Lato, system-ui, sans-serif !important;
+  box-shadow: 0 14px 28px -12px rgba(200, 40, 90, .6) !important;
+}
+html.ms-pedido .uc-pix-banks ~ .uc-tx-copy-btn {
+  min-height: 48px;
+  border: 1px solid #f6c3d3 !important;
+  background: #fde3ea !important;
+  color: #c8285a !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
+}
+html.ms-pedido .uc-pix-banks-cta-icon { color: inherit !important; background: none !important; }
+html.ms-pedido .uc-pix-banks-hint { color: #806a73 !important; font-size: 13px !important; }
+html.ms-pedido .uc-pix-banks-overlay { background: rgba(60, 25, 40, .45) !important; }
+html.ms-pedido .uc-pix-banks-sheet {
+  background: #fff !important;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 26px 26px 0 0 !important;
+  color: #2b1a21 !important;
+  font-family: Lato, system-ui, sans-serif !important;
+}
+html.ms-pedido .uc-pix-banks-sheet-title { color: #2b1a21 !important; font-weight: 900 !important; }
+html.ms-pedido .uc-pix-banks-sheet-desc { color: #806a73 !important; }
+html.ms-pedido .uc-pix-banks-sheet-close { background: #fff2f4 !important; color: #806a73 !important; border: 0 !important; }
+html.ms-pedido .uc-pix-banks-sheet-handle { background: #e7c6cf !important; }
+html.ms-pedido .uc-pix-bank { border: 1px solid #f2dfe3 !important; border-radius: 16px !important; background: #fff !important; color: #2b1a21 !important; }
+html.ms-pedido .uc-pix-bank-name { color: #2b1a21 !important; font-weight: 700 !important; }
+html.ms-pedido .uc-pix-bank-action { color: #c8285a !important; font-weight: 900 !important; }
+html.ms-pedido .uc-tx-instructions {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 18px !important;
+  background: #fff8f5 !important;
+  text-align: left !important;
+}
+html.ms-pedido .uc-tx-instructions-title { margin: 0 0 8px !important; color: #2b1a21 !important; font: 900 15px/1.3 Lato, system-ui, sans-serif !important; }
+html.ms-pedido .uc-tx-steps,
+html.ms-pedido .uc-tx-steps li { color: #4f3b43 !important; font: 400 14px/1.5 Lato, system-ui, sans-serif !important; }
+html.ms-pedido .uc-tx-steps strong { color: #2b1a21 !important; font-weight: 900 !important; }
+html.ms-pedido .uc-tx-steps i { color: #ec4f82 !important; }
+html.ms-pedido .uc-tx-polling { margin-top: 10px !important; border: 0 !important; background: none !important; padding: 0 !important; color: #1d9255 !important; font-weight: 700 !important; font-size: 13px !important; }
+html.ms-pedido .uc-tx-polling-dot { background: #1d9255 !important; }
+html.ms-pedido .uc-tx-instructions::after {
+  content: "Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo, pela regra antifraude do Pix. Confira se o valor é o mesmo desta tela e confirme.";
+  display: block;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid #b8d4f3;
+  border-radius: 14px;
+  background: #e7f1fc;
+  color: #3f6fa8;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+html.ms-pedido .uc-tx-footer { margin-top: 14px !important; padding: 0 !important; border: 0 !important; background: none !important; color: #9c8890 !important; font-size: 12.5px !important; }
+html.ms-pedido .uc-tx-footer strong { color: #4f3b43 !important; }
+html.ms-pedido .uc-tx-rejected-icon,
+html.ms-pedido .uc-tx-paid-check { border: 0 !important; box-shadow: none !important; }
+html.ms-pedido .uc-tx-rejected-icon { background: #fde3ea !important; color: #c8143c !important; }
+html.ms-pedido .uc-tx-paid-check { background: #e6f6ed !important; color: #1d9255 !important; }
+html.ms-pedido .uc-tx-rejected .uc-tx-subtitle::after {
+  content: " Volte ao checkout e pague com PIX, que aprova na hora, ou use outro cartão.";
+}
+html.ms-pedido .uc-transaction--paid .uc-tx-head::after {
+  content: "Seu acesso chega agora no WhatsApp que você informou.";
+  display: block;
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #e6f6ed;
+  color: #1d9255;
+  font-size: 14px;
+  font-weight: 700;
+}
+html.ms-pedido .uc-tx-paid-summary,
+html.ms-pedido .uc-tx-paid-item { border-color: #f2dfe3 !important; background: #fff8f5 !important; color: #2b1a21 !important; }
+

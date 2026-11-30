@@ -134,8 +134,11 @@ aviso de confirmação 0 ms (com 5000, a Unico Pag segura 5 s o aviso "PIX emiti
 QR); "abrir app do banco" ligado. O botão "Abrir app do banco para pagar" é da Unico Pag e só aparece
 no Android, fora do navegador do Instagram/Facebook: no iPhone e no computador ela não mostra.
 
-A página do pedido (`/customer/...`) ainda fica com o visual escuro da loja: o script não tem como
-saber ali que a compra é da Sophya (a análise recusou `document.referrer` e `sessionStorage`).
+A página do pedido (`/customer/...`: QR do PIX, pago, recusado) fica com o visual escuro da loja.
+Ela recebe o CSS da loja, mas não roda o "Script personalizado" nem o script da página de obrigado,
+e não mostra o produto: só com CSS não há como separar Sophya de Promptoteca Hot (ambos R$ 19,90).
+O visual dela está pronto em `checkout/sophya-pedido.css`, para quando a Sophya tiver uma loja só dela
+na Unico Pag. (O script ainda grava `window.name = "ms-sophya"`, que ficou sem uso.)
 
 O que a análise de segurança do painel recusa no script (testado): área de transferência,
 `sessionStorage`, `document.referrer`, ler o valor dos campos, interceptar cliques

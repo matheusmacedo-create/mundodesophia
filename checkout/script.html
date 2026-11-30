@@ -2,11 +2,18 @@
 {
   // Só nas ofertas da Assinatura Digital (Meu Exclusivo). Este script só põe classes, cria a
   // janela de escolha e clica nos botões do próprio checkout (regras do painel: PUBLICAR.md).
+  // Na página do PIX/resultado (/customer/...) a marca vem do nome da aba, gravado no checkout.
   const planos = { "9vojh2ujyf": "mensal", "fwfaray9lc": "trimestral", "m4w6jm378v": "vitalicio" };
-  const plano = planos[(location.pathname.split("/")[1] || "").toLowerCase()];
+  const pagina = (location.pathname.split("/")[1] || "").toLowerCase();
+  const H = document.documentElement;
+  const plano = planos[pagina];
+  if (pagina === "customer") {
+    if (window.name.indexOf("ms-sophya") === 0) H.classList.add("ms-sophya", "ms-pedido");
+  } else {
+    window.name = plano ? "ms-sophya" : "";
+  }
 
   if (plano) {
-    const H = document.documentElement;
     H.classList.add("ms-sophya", "ms-" + plano);
 
     const $ = s => document.querySelector(s);
