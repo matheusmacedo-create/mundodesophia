@@ -1,32 +1,38 @@
-/* ═══════════════════════════════════════════════════════════════════
-   MUNDO DE SOPHYA — só nas ofertas da Assinatura Digital (Meu Exclusivo).
-   O script do checkout põe "ms-sophya" e "ms-mensal", "ms-trimestral" ou
-   "ms-vitalicio" no <html> quando o endereço é de uma delas. Nas outras
-   ofertas da loja nada abaixo se aplica. Visual igual ao da página
-   meuexclusivo.mundodesophya.com.
-   ═══════════════════════════════════════════════════════════════════ */
+/* MUNDO DE SOPHYA: a loja da Unico Pag é só da Sophya, então este CSS vale para a loja inteira.
+   Checkout: as regras com html.ms-sophya dependem do script (checkout/script.html), que põe ms-sophya
+   em toda oferta e ms-<plano> nas três da página Meu Exclusivo. Página do pedido (/customer/...: PIX,
+   pago, recusado): não roda script, então as regras dela no fim deste arquivo usam só "html".
+   Visual da página Meu Exclusivo (creme, rosa, Lato) e pagamento em janelas: veja PUBLICAR.md. */
 
-html.ms-sophya #uc-checkout {
-  --uc-bg: #0f0a10 !important;
-  --uc-surface: #1a1119 !important;
-  --uc-border: #3a2433 !important;
-  --uc-text: #f6eef3 !important;
-  --uc-muted: #b9a3b1 !important;
-  --uc-accent: #ff4f8b !important;
-  --uc-radius: 14px !important;
-  --btn-primary-bg-color: linear-gradient(135deg, #ff4f8b 0%, #e0336f 100%) !important;
-  --btn-tertiary-txt-color: #ff7aa8 !important;
+html #uc-checkout {
+  --uc-bg: #fff8f5 !important;
+  --uc-surface: #ffffff !important;
+  --uc-border: #f2dfe3 !important;
+  --uc-text: #2b1a21 !important;
+  --uc-muted: #806a73 !important;
+  --uc-accent: #ec4f82 !important;
+  --uc-accent-contrast: #ffffff !important;
+  --uc-radius: 18px !important;
+  --uc-shadow: 0 12px 28px -18px rgba(200, 40, 90, .45) !important;
+  --btn-primary-bg-color: linear-gradient(135deg, #ec4f82 0%, #c8285a 100%) !important;
+  --btn-primary-txt-color: #ffffff !important;
+  --btn-tertiary-txt-color: #d43a6c !important;
+  color: #2b1a21 !important;
+  font-family: Lato, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
-html.ms-sophya,
-html.ms-sophya body,
-html.ms-sophya #__nuxt,
-html.ms-sophya #__layout,
-html.ms-sophya .bg-gray-200,
-html.ms-sophya .ai-layout-adapter {
-  background: radial-gradient(900px 520px at 50% -160px, rgba(122, 23, 71, .42), transparent 70%) no-repeat, #0f0a10 !important;
+html,
+html body,
+html #__nuxt,
+html #__layout,
+html .bg-gray-200,
+html .ai-layout-adapter {
+  background:
+    radial-gradient(700px 420px at 100% -80px, rgba(156, 195, 239, .28), transparent 70%) no-repeat,
+    radial-gradient(800px 500px at 0% -120px, rgba(253, 214, 226, .7), transparent 70%) no-repeat,
+    #fff8f5 !important;
 }
 
-/* ── Topo: barra com o nome e a capa com a foto, como na página ───── */
+/* Topo: barra com o nome e a capa com a foto, como na página */
 html.ms-sophya #uc-checkout .uc-header {
   display: flex !important;
   flex-wrap: wrap;
@@ -34,28 +40,27 @@ html.ms-sophya #uc-checkout .uc-header {
   padding: 0 !important;
   border: 0 !important;
   background:
-    linear-gradient(#140d14, #140d14) 0 0 / 100% 56px no-repeat,
-    linear-gradient(#3a2433, #3a2433) 0 56px / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 248, 245, .9), rgba(255, 248, 245, .9)) 0 0 / 100% 56px no-repeat,
+    linear-gradient(#f2dfe3, #f2dfe3) 0 56px / 100% 1px no-repeat,
     transparent !important;
 }
 html.ms-sophya #uc-checkout .uc-header::before,
 html.ms-sophya #uc-checkout .uc-header::after {
   height: 56px;
-  font: 700 19px/56px "Playfair Display", Georgia, "Times New Roman", serif;
-  letter-spacing: .2px;
+  font: 700 27px/56px Caveat, "Segoe Script", "Bradley Hand", cursive;
   white-space: pre;
 }
 html.ms-sophya #uc-checkout .uc-header::before {
   content: "Mundo de ";
   order: 1;
-  padding-left: max(16px, calc((100% - 1120px) / 2 + 16px));
-  color: #f6eef3;
+  padding-left: max(16px, calc((100% - 600px) / 2 + 16px));
+  color: #2b1a21;
 }
 html.ms-sophya #uc-checkout .uc-header::after {
   content: "Sophya";
   order: 2;
   flex: 1;
-  color: #ff4f8b;
+  color: #ec4f82;
 }
 html.ms-sophya #uc-checkout .uc-header-inner {
   order: 3;
@@ -63,139 +68,207 @@ html.ms-sophya #uc-checkout .uc-header-inner {
   max-width: none !important;
   display: flex !important;
   flex-direction: column;
-  align-items: flex-start !important;
+  align-items: center !important;
   justify-content: flex-start !important;
   min-height: 0 !important;
-  padding: 76px max(16px, calc((100% - 1120px) / 2 + 16px)) 4px !important;
+  padding: 96px 16px 6px !important;
+  text-align: center;
   background:
-    linear-gradient(180deg, rgba(15, 10, 16, 0) 40%, #0f0a10 100%) 0 0 / 100% 124px no-repeat,
-    radial-gradient(55% 90% at 88% 0%, rgba(255, 198, 107, .3), transparent 60%) 0 0 / 100% 124px no-repeat,
-    radial-gradient(70% 110% at 8% 100%, rgba(255, 79, 139, .55), transparent 60%) 0 0 / 100% 124px no-repeat,
-    linear-gradient(135deg, #3d0d27, #7a1747 55%, #ff4f8b) 0 0 / 100% 124px no-repeat,
+    linear-gradient(180deg, rgba(255, 248, 245, 0) 40%, #fff8f5 100%) 0 0 / 100% 150px no-repeat,
+    radial-gradient(60% 90% at 90% 0%, rgba(156, 195, 239, .55), transparent 60%) 0 0 / 100% 150px no-repeat,
+    radial-gradient(70% 110% at 8% 100%, rgba(236, 79, 130, .35), transparent 60%) 0 0 / 100% 150px no-repeat,
+    linear-gradient(135deg, #fde3ea, #f8cbd7 55%, #e7f1fc) 0 0 / 100% 150px no-repeat,
     transparent !important;
 }
-html.ms-sophya #uc-checkout .uc-brand-logo { display: none !important; }
+html.ms-sophya #uc-checkout .uc-brand-logo,
+html.ms-sophya #uc-checkout .uc-brand img { display: none !important; }
 html.ms-sophya #uc-checkout .uc-brand {
   display: flex !important;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
 }
 html.ms-sophya #uc-checkout .uc-brand::before {
   content: "";
-  width: 96px;
-  height: 96px;
-  border: 4px solid #0f0a10;
+  width: 104px;
+  height: 104px;
+  border: 5px solid #fff;
   border-radius: 50%;
   box-sizing: border-box;
-  background: #7a1747 url("data:image/jpeg;base64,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") center / cover no-repeat;
-  box-shadow: 0 0 0 2px #ff4f8b, 0 14px 30px -10px rgba(255, 79, 139, .55);
+  background: #f7b6c8 url("data:image/jpeg;base64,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") center / cover no-repeat;
+  box-shadow: 0 0 0 3px #9cc3ef, 0 16px 30px -12px rgba(200, 40, 90, .45);
 }
 html.ms-sophya #uc-checkout .uc-brand::after {
-  content: "Sophya";
+  content: "Sophia Coutinho";
   display: block;
   margin-top: 10px;
   padding-right: 30px;
-  font: 700 30px/1.15 "Playfair Display", Georgia, "Times New Roman", serif;
-  letter-spacing: 0;
-  text-align: left;
-  color: #f6eef3;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='%23ff4f8b'/><path d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") right 2px center / 22px 22px no-repeat;
+  font: 900 26px/1.15 Lato, system-ui, sans-serif;
+  letter-spacing: -.01em;
+  color: #2b1a21;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='%233f6fa8'/><path d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") right 2px center / 22px 22px no-repeat;
 }
 html.ms-sophya #uc-checkout .uc-header-inner::after {
   content: "Meu Exclusivo · conteúdo +18 · pagamento seguro";
   margin-top: 2px;
   font-size: 14px;
-  color: #b9a3b1;
+  color: #806a73;
 }
 
-/* ── Cartão do plano escolhido, igual ao plano marcado na página ──── */
+/* Coluna única e estreita, como a página */
+html.ms-sophya #uc-checkout .uc-content,
+html.ms-sophya #uc-checkout .uc-main,
+html.ms-sophya #uc-checkout .uc-container { max-width: 600px !important; margin-left: auto !important; margin-right: auto !important; }
+html.ms-sophya #uc-checkout .uc-grid,
+html.ms-sophya #uc-checkout .uc-layout { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+html.ms-sophya #uc-checkout .uc-col { width: 100% !important; max-width: none !important; flex: none !important; }
+html.ms-sophya #uc-checkout .uc-col--summary { order: -1; }
+
+/* Plano escolhido, igual ao plano marcado na página */
 html.ms-sophya #uc-checkout .uc-content::before {
   display: block !important;
   height: auto !important;
   min-height: 0 !important;
-  margin: 18px 0 8px !important;
-  padding: 15px 16px 15px 50px !important;
-  border: 1.5px solid #ff4f8b !important;
-  border-radius: 16px !important;
+  margin: 18px 0 10px !important;
+  padding: 15px 16px 15px 48px !important;
+  border: 1.5px solid #ec4f82 !important;
+  border-radius: 18px !important;
   background:
-    radial-gradient(circle at 26px 50%, #ff4f8b 0 5px, transparent 5.5px),
-    radial-gradient(circle at 26px 50%, #24161f 0 8px, transparent 8.5px),
-    radial-gradient(circle at 26px 50%, #ff4f8b 0 11px, transparent 11.5px),
-    linear-gradient(180deg, rgba(255, 79, 139, .11), rgba(255, 79, 139, .03)),
-    #24161f !important;
-  box-shadow: 0 12px 30px -14px rgba(255, 79, 139, .55);
-  font: 700 15px/1.35 Inter, "Segoe UI", system-ui, sans-serif !important;
+    radial-gradient(circle at 25px 50%, #ec4f82 0 5px, transparent 5.5px),
+    radial-gradient(circle at 25px 50%, #fff 0 8px, transparent 8.5px),
+    radial-gradient(circle at 25px 50%, #ec4f82 0 11px, transparent 11.5px),
+    linear-gradient(180deg, #fff0f4, #fff) !important;
+  box-shadow: 0 12px 28px -16px rgba(200, 40, 90, .55);
+  font: 900 15.5px/1.35 Lato, system-ui, sans-serif !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
   text-align: left !important;
   text-shadow: none !important;
-  color: #f6eef3 !important;
+  color: #2b1a21 !important;
 }
 html.ms-sophya.ms-mensal #uc-checkout .uc-content::before { content: "Mensal · 30 dias de acesso a todo o feed"; }
 html.ms-sophya.ms-trimestral #uc-checkout .uc-content::before { content: "Trimestral · 90 dias de acesso · você economiza 33%"; }
 html.ms-sophya.ms-vitalicio #uc-checkout .uc-content::before { content: "Vitalício · acesso para sempre, pagamento único"; }
 
-/* ── Painéis e títulos como os da página ──────────────────────────── */
-html.ms-sophya #uc-checkout .uc-section {
-  background: #1a1119 !important;
-  border: 1px solid #3a2433 !important;
-  border-radius: 20px !important;
-}
-html.ms-sophya #uc-checkout .uc-section--payment,
+/* Painéis, textos e campos */
+html.ms-sophya #uc-checkout .uc-section,
 html.ms-sophya #uc-checkout .uc-summary {
-  border: 1px solid transparent !important;
-  border-radius: 20px !important;
-  background:
-    linear-gradient(#1a1119, #1a1119) padding-box,
-    linear-gradient(150deg, rgba(255, 79, 139, .75), #3a2433 35%, #3a2433 65%, rgba(255, 198, 107, .45)) border-box !important;
-  box-shadow: 0 30px 60px -40px rgba(255, 79, 139, .5);
+  background: #fff !important;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 30px 60px -48px rgba(200, 40, 90, .45) !important;
 }
-html.ms-sophya #uc-checkout .uc-section-title {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif !important;
-  font-size: 21px !important;
-  letter-spacing: 0 !important;
-}
+html.ms-sophya #uc-checkout .uc-section-title,
+html.ms-sophya #uc-checkout .uc-summary-item-title,
+html.ms-sophya #uc-checkout .uc-summary-total,
+html.ms-sophya #uc-checkout .uc-cpx-mobile-cta-total { color: #2b1a21 !important; font-family: inherit !important; }
+html.ms-sophya #uc-checkout .uc-section-title { font-size: 20px !important; font-weight: 900 !important; letter-spacing: 0 !important; }
+html.ms-sophya #uc-checkout .uc-section-desc,
+html.ms-sophya #uc-checkout .uc-summary-title,
+html.ms-sophya #uc-checkout .uc-cpx-qty,
+html.ms-sophya #uc-checkout .uc-cpx-secure-note,
+html.ms-sophya #uc-checkout .uc-cpx-trust-item,
+html.ms-sophya #uc-checkout .uc-summary-item-price,
+html.ms-sophya #uc-checkout .uc-field label,
+html.ms-sophya #uc-checkout .uc-footer,
+html.ms-sophya #uc-checkout .uc-cpx-mobile-cta-label { color: #806a73 !important; }
+html.ms-sophya #uc-checkout .uc-cpx-qty { background: #fde3ea !important; color: #c8285a !important; }
 html.ms-sophya #uc-checkout .uc-section-number {
-  background: linear-gradient(135deg, #ff4f8b, #e0336f) !important;
-  color: #fff !important;
+  background: #fde3ea !important;
+  color: #c8285a !important;
+  border: 0 !important;
+  font-weight: 900 !important;
 }
-html.ms-sophya #uc-checkout .uc-summary-total span:last-child { color: #ff7aa8 !important; }
+html.ms-sophya #uc-checkout .uc-summary-total { border-top: 1px dashed #e7c6cf !important; }
+html.ms-sophya #uc-checkout .uc-summary-total span:last-child { color: #c8285a !important; font-weight: 900 !important; }
 html.ms-sophya #uc-checkout .uc-summary-item-title::after {
-  content: "Compra discreta: nos e-mails da compra ela aparece só como Assinatura Digital.";
-  color: #b9a3b1;
+  content: "Compra discreta: nos e-mails ela aparece só como Assinatura Digital.";
+  display: block;
+  margin-top: 4px;
+  color: #806a73;
+  font-size: 12.5px;
+  font-weight: 400;
 }
-html.ms-sophya #uc-checkout .uc-cpx-trust-item i { color: #3ddc84 !important; }
+/* Subtotal (R$ 0,00) e frete não fazem sentido em produto digital */
+html.ms-sophya #uc-checkout .uc-summary-line { display: none !important; }
+/* "Entrega rápida" é de e-commerce: o texto vira "Acesso imediato" */
+html.ms-sophya #uc-checkout .uc-cpx-trust-item:nth-child(3) { font-size: 0 !important; }
+html.ms-sophya #uc-checkout .uc-cpx-trust-item:nth-child(3) i { font-size: 13px !important; }
+html.ms-sophya #uc-checkout .uc-cpx-trust-item:nth-child(3)::after { content: " Acesso imediato"; font-size: 13px; }
+html.ms-sophya #uc-checkout .uc-cpx-trust-strip { border-top: 1px solid #f2dfe3 !important; }
+html.ms-sophya #uc-checkout .uc-cpx-trust-item i { color: #1d9255 !important; }
+html.ms-sophya #uc-checkout .uc-footer { background: transparent !important; border-top: 1px solid #f2dfe3 !important; }
 html.ms-sophya #uc-checkout .uc-footer span::after { content: " · Mundo de Sophya · conteúdo +18"; }
 
+html.ms-sophya #uc-checkout .uc-field div[class*="rounded-md"] {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+html.ms-sophya #uc-checkout .uc-field div[class*="rounded-md"] > label {
+  position: static !important;
+  display: block !important;
+  margin: 0 0 6px 2px !important;
+  padding: 0 !important;
+  background: none !important;
+  color: #4f3b43 !important;
+  font-size: 13.6px !important;
+  font-weight: 700 !important;
+}
 html.ms-sophya #uc-checkout input,
 html.ms-sophya #uc-checkout select {
-  background: #0f0a10 !important;
-  border: 1px solid #3a2433 !important;
-  border-radius: 12px !important;
+  min-height: 50px;
+  padding: 12px 14px !important;
+  background: #fff !important;
+  border: 1.5px solid #e7c6cf !important;
+  border-radius: 14px !important;
+  color: #2b1a21 !important;
+  font: 700 16px/1.3 Lato, system-ui, sans-serif !important;
+  -webkit-text-fill-color: #2b1a21 !important;
 }
+html.ms-sophya #uc-checkout input::placeholder { color: #b9a6ae !important; -webkit-text-fill-color: #b9a6ae !important; font-weight: 400; }
 html.ms-sophya #uc-checkout input:focus,
 html.ms-sophya #uc-checkout select:focus {
-  border-color: #ff4f8b !important;
-  box-shadow: 0 0 0 3px rgba(255, 79, 139, .18) !important;
+  border-color: #ec4f82 !important;
+  box-shadow: 0 0 0 4px rgba(236, 79, 130, .14) !important;
+  outline: none !important;
 }
-html.ms-sophya #uc-checkout .uc-coupon-btn { border-color: #ff4f8b !important; color: #ff7aa8 !important; }
+html.ms-sophya #uc-checkout input:-webkit-autofill {
+  -webkit-text-fill-color: #2b1a21 !important;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+}
+html.ms-sophya #uc-checkout .uc-coupon-input { min-height: 44px; }
+html.ms-sophya #uc-checkout .uc-coupon-btn {
+  background: #fde3ea !important;
+  border: 1px solid #f6c3d3 !important;
+  border-radius: 99px !important;
+  color: #c8285a !important;
+  font-weight: 900 !important;
+}
 
-/* Botão como o da página: degradê, brilho e o mesmo raio */
+/* Botões no padrão da página: pílula em degradê com brilho */
 html.ms-sophya #uc-checkout .uc-btn-pay,
-html.ms-sophya #uc-checkout .uc-btn--primary {
+html.ms-sophya #uc-checkout .uc-btn--primary,
+html.ms-sophya .ms-cta {
   position: relative;
   overflow: hidden;
-  border-radius: 14px !important;
-  font-weight: 800 !important;
-  box-shadow: 0 14px 30px -12px rgba(255, 79, 139, .75), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+  min-height: 56px;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: linear-gradient(135deg, #ec4f82, #c8285a) !important;
+  color: #fff !important;
+  font: 900 16.5px/1.2 Lato, system-ui, sans-serif !important;
+  letter-spacing: .1px !important;
+  box-shadow: 0 14px 28px -12px rgba(200, 40, 90, .6), inset 0 1px 0 rgba(255, 255, 255, .25) !important;
 }
-html.ms-sophya #uc-checkout .uc-col--form .uc-btn-pay { min-height: 54px; font-size: 16px !important; }
-html.ms-sophya #uc-checkout .uc-btn-pay::after {
+html.ms-sophya #uc-checkout .uc-btn-pay::after,
+html.ms-sophya .ms-cta::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .26) 50%, transparent 65%);
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .32) 50%, transparent 65%);
   transform: translateX(-120%);
   animation: ms-brilho 4s ease-in-out infinite;
 }
@@ -204,93 +277,467 @@ html.ms-sophya #uc-checkout .uc-btn-pay::after {
   100% { transform: translateX(120%); }
 }
 
-/* ── Passo 1: seus dados, com o WhatsApp primeiro ─────────────────── */
+/* Passo 1: seus dados, com o WhatsApp primeiro */
 html.ms-sophya #uc-checkout .uc-section--identification .uc-section-title,
-html.ms-sophya #uc-checkout .uc-section--identification .uc-section-desc,
-html.ms-sophya #uc-checkout .uc-section--payment .uc-section-desc { letter-spacing: 0 !important; word-spacing: 0 !important; }
-html.ms-sophya #uc-checkout .uc-section--identification .uc-section-title,
-html.ms-sophya #uc-checkout .uc-section--identification .uc-section-desc { font-size: 0 !important; }
-html.ms-sophya #uc-checkout .uc-section--identification .uc-section-title::after { content: "Seus dados"; font-size: 21px; }
+html.ms-sophya #uc-checkout .uc-section--identification .uc-section-desc { font-size: 0 !important; letter-spacing: 0 !important; word-spacing: 0 !important; }
+html.ms-sophya #uc-checkout .uc-section--identification .uc-section-title::after { content: "Seus dados"; font-size: 20px; }
 html.ms-sophya #uc-checkout .uc-section--identification .uc-section-desc::after { content: "Só o necessário para liberar o seu acesso"; font-size: 13.6px; }
 
 html.ms-sophya #uc-checkout .uc-section--identification .uc-section-body { display: flex !important; flex-direction: column; }
 html.ms-sophya #uc-checkout .uc-section--identification .uc-field-row { display: contents !important; }
-html.ms-sophya #uc-checkout .uc-section--identification .uc-field { flex-direction: column; width: 100%; margin: 0 0 14px !important; }
+html.ms-sophya #uc-checkout .uc-section--identification .uc-field { flex-direction: column; width: 100%; margin: 0 0 16px !important; }
 html.ms-sophya #uc-checkout .uc-field:has(#phone_number) { order: 1; }
 html.ms-sophya #uc-checkout .uc-field:has(#name) { order: 2; }
 html.ms-sophya #uc-checkout .uc-field:has(#email) { order: 3; }
 html.ms-sophya #uc-checkout .uc-field:has(#cpf) { order: 4; margin-bottom: 0 !important; }
 
-html.ms-sophya #uc-checkout .uc-section--identification label { font-size: 0 !important; }
+html.ms-sophya #uc-checkout .uc-section--identification label,
+html.ms-sophya #uc-checkout .uc-section--identification .uc-field div[class*="rounded-md"] > label { font-size: 0 !important; }
 html.ms-sophya #uc-checkout .uc-section--identification label::after { font-size: 13.6px; }
-html.ms-sophya #uc-checkout label[for="phone_number"]::after { content: "Seu WhatsApp"; color: #f6eef3; font-weight: 700; }
+html.ms-sophya #uc-checkout label[for="phone_number"]::after { content: "Seu WhatsApp"; }
 html.ms-sophya #uc-checkout label[for="name"]::after { content: "Como posso te chamar?"; }
 html.ms-sophya #uc-checkout label[for="email"]::after { content: "Seu e-mail"; }
 html.ms-sophya #uc-checkout label[for="cpf"]::after { content: "CPF"; }
 
 html.ms-sophya #uc-checkout .uc-section--identification .uc-field::after {
   display: block;
-  margin-top: 6px;
-  font-size: 12px;
+  margin: 6px 0 0 2px;
+  font-size: 12.5px;
   line-height: 1.4;
-  color: #b9a3b1;
+  color: #9c8890;
 }
-html.ms-sophya #uc-checkout .uc-field:has(#phone_number)::after {
-  content: "É por aqui que você recebe o seu acesso e os conteúdos exclusivos.";
-  color: #ff9cc0;
-}
-html.ms-sophya #uc-checkout .uc-field:has(#email)::after { content: "Pode ser um e-mail só para isso. É para onde vai o comprovante."; }
+html.ms-sophya #uc-checkout .uc-field:has(#phone_number)::after { content: "É por aqui que você recebe o seu acesso e os conteúdos exclusivos."; color: #d43a6c; }
+html.ms-sophya #uc-checkout .uc-field:has(#email)::after { content: "É para onde vai o comprovante."; }
 html.ms-sophya #uc-checkout .uc-field:has(#cpf)::after { content: "Pedido pelo banco só para processar o pagamento."; }
-html.ms-sophya #uc-checkout .uc-field:has(#phone_number) input { font-weight: 600; }
 
-/* ── Passo 2: o pagamento só abre com os dados preenchidos ────────── */
-html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .uc-section--payment { opacity: .6; }
-html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .uc-section--payment .uc-section-body { display: none !important; }
-html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .uc-section--payment .uc-section-desc { font-size: 0 !important; }
-html.ms-sophya #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .uc-section--payment .uc-section-desc::after {
-  content: "Preencha os seus dados acima para liberar o pagamento";
-  font-size: 13.6px;
+/* Passo 2: no lugar do formulário de pagamento, um botão só */
+html.ms-sophya #uc-checkout .uc-section--payment { display: none !important; }
+html.ms-sophya #uc-checkout .uc-cpx-mobile-cta { display: none !important; }
+html.ms-sophya .ms-cta { display: block; width: 100%; margin: 4px 0 0; padding: 14px 18px; cursor: pointer; }
+html.ms-sophya:not(.ms-so-cartao) #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta {
+  opacity: .5;
+  pointer-events: none;
+  box-shadow: none !important;
 }
-html.ms-sophya #uc-checkout:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .uc-cpx-mobile-cta { display: none !important; }
-html.ms-sophya #uc-checkout .uc-col--form:not(:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown)) .uc-section--identification .uc-section-number { font-size: 0 !important; }
-html.ms-sophya #uc-checkout .uc-col--form:not(:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown)) .uc-section--identification .uc-section-number::after {
-  content: "✓";
-  font-size: 13.6px;
-  font-weight: 800;
+html.ms-sophya:not(.ms-so-cartao) #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta-nota { font-size: 0; }
+html.ms-sophya:not(.ms-so-cartao) #uc-checkout .uc-col--form:has(#phone_number:placeholder-shown, #name:placeholder-shown, #email:placeholder-shown, #cpf:placeholder-shown) .ms-cta-nota::after {
+  content: "Preencha os seus dados acima para continuar";
+  font-size: 12.5px;
+}
+html.ms-sophya .ms-cta-nota { margin: 10px 0 18px; text-align: center; color: #806a73; font-size: 12.5px; font-weight: 700; }
+
+/* Modo cartão (?cartao=1, o "Prefere pagar no cartão?" da Meu Exclusivo): nome, e-mail e WhatsApp
+   chegam preenchidos do cadastro de ?ch= (o Worker cria um por visita) e somem; fica o CPF do titular
+   (o checkout não aceita compra sem CPF) e os dados do cartão, sem janela; depois, a confirmação do
+   banco. Campo que chegar vazio (sem ?ch=) continua aparecendo, para a pessoa preencher. */
+html.ms-so-cartao #uc-checkout .uc-field:has(#name:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-field:has(#email:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-field:has(#phone_number:not(:placeholder-shown)),
+html.ms-so-cartao #uc-checkout .uc-section--identification .uc-section-number { display: none !important; }
+html.ms-so-cartao #uc-checkout .uc-section--identification:not(:has(#name:placeholder-shown, #email:placeholder-shown, #phone_number:placeholder-shown)) .uc-section-title::after { content: "Titular do cartão"; }
+html.ms-so-cartao #uc-checkout .uc-section--identification:not(:has(#name:placeholder-shown, #email:placeholder-shown, #phone_number:placeholder-shown)) .uc-section-desc::after { content: "O banco pede o CPF de quem é o cartão"; }
+html.ms-so-cartao #uc-checkout label[for="cpf"]::after { content: "CPF do titular do cartão"; }
+html.ms-so-cartao #uc-checkout .uc-field:has(#cpf)::after { content: "Usado só pelo banco para aprovar o pagamento."; }
+html.ms-sophya.ms-so-cartao #uc-checkout .uc-section--payment { display: block !important; }
+html.ms-sophya.ms-so-cartao #uc-checkout .uc-section--payment .uc-section-head { justify-content: flex-start; text-align: left; }
+
+/* Janela (popup), como a janela de planos da página */
+html.ms-aberto, html.ms-aberto body { overflow: hidden !important; }
+.ms-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(60, 25, 40, .45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font: 15.5px/1.5 Lato, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #2b1a21;
+  -webkit-font-smoothing: antialiased;
+}
+.ms-ov *, .ms-ov *::before, .ms-ov *::after { box-sizing: border-box; }
+html.ms-3ds .ms-ov { display: none !important; }
+.ms-box {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow: auto;
+  padding: 26px 18px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid #f2dfe3;
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  background: #fff;
+  box-shadow: 0 30px 70px -34px rgba(200, 40, 90, .45);
+  text-align: center;
+  animation: ms-sobe .25s ease;
+}
+.ms-box::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(90deg, #f7b6c8, #ec4f82, #9cc3ef);
+}
+@keyframes ms-sobe { from { transform: translateY(40px); opacity: 0; } }
+@media (min-width: 600px) {
+  .ms-ov { align-items: center; padding: 16px; }
+  .ms-box { border-bottom: 1px solid #f2dfe3; border-radius: 26px; }
+}
+.ms-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff2f4;
+  color: #806a73;
+  font: 400 24px/36px Lato, sans-serif;
+  cursor: pointer;
+}
+.ms-h { margin: 4px 0 2px; font-size: 22px; font-weight: 900; line-height: 1.2; color: #2b1a21; }
+.ms-sub { margin: 0 0 16px; color: #806a73; font-size: 14px; }
+.ms-mini { margin: 12px 0 0; color: #9c8890; font-size: 12.5px; font-weight: 700; }
+
+/* Escolha: dois cartões como os planos da página */
+html.ms-sophya .ms-ov .ms-op {
+  display: flex !important;
+  width: 100%;
+  margin: 10px 0 0;
+  cursor: pointer;
+  font-family: inherit;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 0 !important;
+  padding: 16px 16px 16px 66px !important;
+  border: 1.5px solid #f2dfe3 !important;
+  border-radius: 18px !important;
+  background: #fff no-repeat 16px 50% / 36px 36px !important;
+  box-shadow: none !important;
+  color: #2b1a21 !important;
+  text-align: left;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+html.ms-sophya .ms-ov .ms-op:hover,
+html.ms-sophya .ms-ov .ms-op:focus-visible {
+  border-color: #ec4f82 !important;
+  background-color: #fff0f4 !important;
+  box-shadow: 0 12px 28px -16px rgba(200, 40, 90, .55) !important;
+}
+.ms-op strong { font-size: 17px; font-weight: 900; }
+.ms-op span { margin-top: 2px; color: #806a73; font-size: 13px; font-weight: 400; }
+html.ms-sophya .ms-ov .ms-op--pix {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><circle cx='18' cy='18' r='18' fill='%23e6f6ed'/><path d='M18 8.5l9.5 9.5-9.5 9.5L8.5 18z' fill='none' stroke='%231d9255' stroke-width='2.4' stroke-linejoin='round'/><path d='M14 18h8' stroke='%231d9255' stroke-width='2.4' stroke-linecap='round'/></svg>") !important;
+}
+.ms-op--pix strong::after {
+  content: "Mais rápido";
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #e6f6ed;
+  color: #1d9255;
+  font-size: 10.5px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+html.ms-sophya .ms-ov .ms-op--cc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><circle cx='18' cy='18' r='18' fill='%23e7f1fc'/><rect x='8' y='11.5' width='20' height='13' rx='2.5' fill='none' stroke='%233f6fa8' stroke-width='2.2'/><path d='M8 16h20' stroke='%233f6fa8' stroke-width='2.2'/></svg>") !important;
 }
 
-/* ── Pagamento: só cartão e PIX, com o aviso do 3D Secure ─────────── */
-html.ms-sophya #uc-checkout .uc-payment-tab--billet,
-html.ms-sophya #uc-checkout .uc-payment-tab--dual { display: none !important; }
-html.ms-sophya #uc-checkout .uc-payment-tab {
-  background: #24161f !important;
-  border: 1.5px solid #3a2433 !important;
-  border-radius: 16px !important;
-}
-html.ms-sophya #uc-checkout .uc-payment-tab--active {
-  background: linear-gradient(180deg, rgba(255, 79, 139, .11), rgba(255, 79, 139, .03)), #24161f !important;
-  border-color: #ff4f8b !important;
-  box-shadow: 0 12px 30px -14px rgba(255, 79, 139, .55);
-}
-html.ms-sophya #uc-checkout .uc-payment-tab--active .uc-pay-radio { border-color: #ff4f8b !important; }
-html.ms-sophya #uc-checkout .uc-payment-tab--active .uc-pay-radio::after { background: #ff4f8b; }
-html.ms-sophya #uc-checkout .uc-payment-tab--credit .uc-payment-tab-body::after {
-  content: "Seu banco pode pedir uma confirmação rápida no app ou por SMS (3D Secure). É o que protege a sua compra.";
+.ms-box--escolha::after {
+  content: "Se o app do banco mostrar um alerta de segurança no Pix, fique tranquilo: é comum na primeira compra para um recebedor novo, pela regra antifraude do Pix. Confira se o valor é o mesmo do seu pedido e confirme. No cartão, o banco pode pedir para você confirmar que reconhece a compra.";
   display: block;
   margin-top: 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 198, 107, .32);
-  border-radius: 10px;
-  background: rgba(255, 198, 107, .08);
-  color: #ffe9c4;
+  padding: 11px 13px;
+  border: 1px solid #b8d4f3;
+  border-radius: 14px;
+  background: #e7f1fc;
+  color: #3f6fa8;
   font-size: 12.5px;
+  font-weight: 700;
   line-height: 1.45;
+  text-align: left;
 }
 
-@media (max-width: 760px) {
-  html.ms-sophya #uc-checkout .uc-brand::after { font-size: 28px; }
-  html.ms-sophya #uc-checkout .uc-content::before { font-size: 14px !important; }
+/* Carregando */
+.ms-spin {
+  width: 46px;
+  height: 46px;
+  margin: 6px auto 8px;
+  border: 4px solid #fde3ea;
+  border-top-color: #ec4f82;
+  border-radius: 50%;
+  animation: ms-gira .8s linear infinite;
 }
+@keyframes ms-gira { to { transform: rotate(360deg); } }
+
+/* Cartão: o formulário do próprio checkout vira a janela */
+html.ms-v-cartao .ms-ov { display: none !important; }
+html.ms-sophya.ms-v-cartao #uc-checkout .uc-section--payment {
+  display: block !important;
+  position: fixed !important;
+  z-index: 2147483001 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  max-height: 92vh;
+  overflow: auto;
+  margin: 0 auto !important;
+  padding: 26px 18px calc(18px + env(safe-area-inset-bottom)) !important;
+  border-radius: 26px 26px 0 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 0 0 100vmax rgba(60, 25, 40, .45), 0 30px 70px -34px rgba(200, 40, 90, .45) !important;
+  animation: ms-sobe .25s ease;
+}
+@media (min-width: 600px) {
+  html.ms-sophya.ms-v-cartao #uc-checkout .uc-section--payment {
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%);
+    border-radius: 26px !important;
+    border-bottom: 1px solid #f2dfe3 !important;
+    animation: none;
+  }
+}
+html.ms-sophya.ms-v-cartao #uc-checkout .uc-section--payment::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #f7b6c8, #ec4f82, #9cc3ef);
+}
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-head { justify-content: center; text-align: center; margin-bottom: 4px; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-number { display: none !important; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-title,
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-desc { font-size: 0 !important; letter-spacing: 0 !important; word-spacing: 0 !important; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-title::after { content: "Dados do cartão"; font-size: 22px; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-section-desc::after { content: "Só o número, a validade e o código de segurança"; font-size: 14px; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab:not(.uc-payment-tab--credit),
+html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab-head,
+html.ms-sophya #uc-checkout .uc-section--payment .uc-ai-installments { display: none !important; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab,
+html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab-body {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html.ms-sophya #uc-checkout .uc-section--payment .uc-field { margin: 12px 0 0 !important; text-align: left; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-field-row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-payment-tab-body::after {
+  content: "Depois de tocar em Finalizar, o seu banco pede uma confirmação (3D Secure): um código por SMS, um aviso no app do banco ou a senha do cartão. É uma checagem de segurança das compras online: é só confirmar que foi você para liberar a compra.";
+  display: block;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #f6c9a2;
+  border-radius: 12px;
+  background: #ffe7cf;
+  color: #9b5512;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+html.ms-sophya #uc-checkout .uc-section--payment .uc-btn-pay { width: 100%; margin-top: 16px !important; }
+/* Confirmação do banco (3D Secure) e verificação de robô da Unico Pag: o script põe "ms-3ds" no
+   <html> enquanto elas estão abertas, e a janela do cartão sai da frente até terminarem. */
+html.ms-3ds #uc-checkout .uc-section--payment { visibility: hidden !important; }
+/* Avisos da Unico Pag no modo cartão: sem a troca para PIX (o PIX daqui pede CPF, que esse modo não
+   tem; o PIX sem dados é o da Meu Exclusivo) e, no aprovado, sem "enviados por e-mail" (o e-mail é o
+   fixo): o acesso aparece na página de obrigado. */
+html.ms-so-cartao .swal2-deny,
+html.ms-so-cartao .swal2-html-container p[style] { display: none !important; }
+html.ms-so-cartao .swal2-icon-success .swal2-html-container { font-size: 0 !important; }
+html.ms-so-cartao .swal2-icon-success .swal2-html-container::after { content: "Aguarde: já vamos abrir a página com o seu acesso."; font-size: 16px; }
+html.ms-sophya #uc-checkout .uc-section--payment .uc-cpx-secure-note { margin-top: 10px; text-align: center; font-size: 12.5px; }
+html.ms-sophya #uc-checkout .ms-cartao-voltar { display: none; }
+html.ms-sophya.ms-v-cartao #uc-checkout .ms-cartao-voltar {
+  display: block;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff2f4;
+  color: #806a73;
+  font: 400 24px/36px Lato, sans-serif;
+  cursor: pointer;
+}
+
+/* Página do pedido (/customer/<venda>): PIX, pago ou recusado, como uma janela da Sophya. */
+html #uc-checkout { background: none !important; }
+html .uc-transaction,
+html .uc-tx-rejected { padding: 0 16px 40px !important; background: none !important; }
+html .uc-transaction::before,
+html .uc-tx-rejected::before {
+  content: "Mundo de Sophya";
+  display: block;
+  margin: 0 -16px 20px;
+  height: 56px;
+  border-bottom: 1px solid #f2dfe3;
+  background: rgba(255, 248, 245, .9);
+  color: #2b1a21;
+  font: 700 27px/56px Caveat, "Segoe Script", "Bradley Hand", cursive;
+  text-align: center;
+}
+html .uc-tx-inner {
+  position: relative;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  padding: 28px 18px 20px !important;
+  overflow: hidden;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 26px !important;
+  background: #fff !important;
+  box-shadow: 0 30px 70px -34px rgba(200, 40, 90, .45) !important;
+  color: #2b1a21 !important;
+  font-family: Lato, system-ui, sans-serif !important;
+  text-align: center;
+}
+html .uc-tx-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #f7b6c8, #ec4f82, #9cc3ef);
+}
+html .uc-tx-head { margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; text-align: center !important; }
+html .uc-tx-title { margin: 0 0 4px !important; color: #2b1a21 !important; font: 900 24px/1.2 Lato, system-ui, sans-serif !important; letter-spacing: 0 !important; }
+html .uc-transaction--pix .uc-tx-title { font-size: 0 !important; }
+html .uc-transaction--pix .uc-tx-title::after { content: "Pague com PIX"; font-size: 24px; }
+html .uc-tx-subtitle { margin: 0 !important; color: #806a73 !important; font: 400 14.5px/1.45 Lato, system-ui, sans-serif !important; }
+html .uc-tx-countdown,
+html .uc-tx-countdown strong { color: #c8285a !important; font-weight: 900 !important; }
+html .uc-tx-pix-grid { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+html .uc-tx-qr { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; width: 100% !important; }
+html .uc-tx-qr-frame {
+  align-self: center;
+  width: 210px !important;
+  max-width: 100%;
+  padding: 10px !important;
+  border: 1.5px solid #f2dfe3 !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+html .uc-tx-qr-frame img { display: block; width: 100% !important; height: auto !important; }
+html .uc-tx-total { display: flex !important; flex-direction: column; align-items: center; gap: 0; color: #806a73 !important; font-size: 13px !important; }
+html .uc-tx-total strong { color: #c8285a !important; font: 900 26px/1.15 Lato, system-ui, sans-serif !important; }
+html .uc-pix-banks { width: 100%; }
+html .uc-pix-banks-cta,
+html .uc-tx-copy-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100% !important;
+  min-height: 56px;
+  margin: 0 !important;
+  padding: 14px 18px !important;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: linear-gradient(135deg, #ec4f82, #c8285a) !important;
+  color: #fff !important;
+  font: 900 16.5px/1.2 Lato, system-ui, sans-serif !important;
+  box-shadow: 0 14px 28px -12px rgba(200, 40, 90, .6) !important;
+}
+html .uc-pix-banks ~ .uc-tx-copy-btn {
+  min-height: 48px;
+  border: 1px solid #f6c3d3 !important;
+  background: #fde3ea !important;
+  color: #c8285a !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
+}
+html .uc-pix-banks-cta-icon { color: inherit !important; background: none !important; }
+html .uc-pix-banks-hint { color: #806a73 !important; font-size: 13px !important; }
+html .uc-pix-banks-overlay { background: rgba(60, 25, 40, .45) !important; }
+html .uc-pix-banks-sheet {
+  background: #fff !important;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 26px 26px 0 0 !important;
+  color: #2b1a21 !important;
+  font-family: Lato, system-ui, sans-serif !important;
+}
+html .uc-pix-banks-sheet-title { color: #2b1a21 !important; font-weight: 900 !important; }
+html .uc-pix-banks-sheet-desc { color: #806a73 !important; }
+html .uc-pix-banks-sheet-close { background: #fff2f4 !important; color: #806a73 !important; border: 0 !important; }
+html .uc-pix-banks-sheet-handle { background: #e7c6cf !important; }
+html .uc-pix-bank { border: 1px solid #f2dfe3 !important; border-radius: 16px !important; background: #fff !important; color: #2b1a21 !important; }
+html .uc-pix-bank-name { color: #2b1a21 !important; font-weight: 700 !important; }
+html .uc-pix-bank-action { color: #c8285a !important; font-weight: 900 !important; }
+html .uc-tx-instructions {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid #f2dfe3 !important;
+  border-radius: 18px !important;
+  background: #fff8f5 !important;
+  text-align: left !important;
+}
+html .uc-tx-instructions-title { margin: 0 0 8px !important; color: #2b1a21 !important; font: 900 15px/1.3 Lato, system-ui, sans-serif !important; }
+html .uc-tx-steps li { display: block !important; margin: 0 0 6px !important; padding: 0 !important; }
+html .uc-tx-steps i { width: 18px; margin-right: 6px; text-align: center; }
+html .uc-tx-steps,
+html .uc-tx-steps li { color: #4f3b43 !important; font: 400 14px/1.5 Lato, system-ui, sans-serif !important; }
+html .uc-tx-steps strong { color: #2b1a21 !important; font-weight: 900 !important; }
+html .uc-tx-steps i { color: #ec4f82 !important; }
+html .uc-tx-polling { margin-top: 10px !important; border: 0 !important; background: none !important; padding: 0 !important; color: #1d9255 !important; font-weight: 700 !important; font-size: 13px !important; }
+html .uc-tx-polling-dot { background: #1d9255 !important; }
+html .uc-tx-instructions::after {
+  content: "Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo, pela regra antifraude do Pix. Confira se o valor é o mesmo desta tela e confirme.";
+  display: block;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid #b8d4f3;
+  border-radius: 14px;
+  background: #e7f1fc;
+  color: #3f6fa8;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+html .uc-tx-footer { margin-top: 14px !important; padding: 0 !important; border: 0 !important; background: none !important; color: #9c8890 !important; font-size: 12.5px !important; }
+html .uc-tx-footer strong { color: #4f3b43 !important; }
+html .uc-tx-rejected-icon,
+html .uc-tx-paid-check { border: 0 !important; box-shadow: none !important; }
+html .uc-tx-rejected-icon { background: #fde3ea !important; color: #c8143c !important; }
+html .uc-tx-paid-check { background: #e6f6ed !important; color: #1d9255 !important; }
+html .uc-tx-rejected .uc-tx-subtitle::after {
+  content: " Volte ao checkout e pague com PIX, que aprova na hora, ou use outro cartão.";
+}
+html .uc-transaction--paid .uc-tx-head::after {
+  content: "Seu acesso chega agora no WhatsApp que você informou.";
+  display: block;
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #e6f6ed;
+  color: #1d9255;
+  font-size: 14px;
+  font-weight: 700;
+}
+html .uc-tx-paid-summary,
+html .uc-tx-paid-item { border-color: #f2dfe3 !important; background: #fff8f5 !important; color: #2b1a21 !important; }
+
+
 @media (prefers-reduced-motion: reduce) {
-  html.ms-sophya #uc-checkout .uc-btn-pay::after { animation: none; }
+  html.ms-sophya #uc-checkout .uc-btn-pay::after,
+  html.ms-sophya .ms-cta::after,
+  .ms-box,
+  .ms-dot { animation: none; }
 }
