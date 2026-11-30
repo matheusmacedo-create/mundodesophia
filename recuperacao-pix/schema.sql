@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS pix (
   criado_em INTEGER NOT NULL,      -- ms, quando o aviso chegou
   enviar_em INTEGER NOT NULL,      -- ms, quando sai a próxima mensagem
   estado TEXT NOT NULL,
-  etapa INTEGER NOT NULL DEFAULT 0,     -- índice da próxima mensagem da sequência (ETAPAS em src/index.js)
+  etapa INTEGER NOT NULL DEFAULT 0,     -- índice do próximo horário (HORARIOS em src/modelos.js)
+  linha TEXT,                           -- linha de teste sorteada no primeiro envio (LINHAS em src/modelos.js)
   enviadas INTEGER NOT NULL DEFAULT 0,  -- mensagens já aceitas pela Meta
   vencido INTEGER NOT NULL DEFAULT 0,   -- 1 quando a Unico Pag avisou que o PIX foi cancelado/venceu
   tentativas INTEGER NOT NULL DEFAULT 0,
@@ -23,3 +24,27 @@ CREATE TABLE IF NOT EXISTS pix (
   atualizado_em INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS pix_fila ON pix (estado, enviar_em);
+
+-- Cada mensagem aceita pela Meta: base das contas de envio, clique e recuperação por modelo.
+CREATE TABLE IF NOT EXISTS envios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  hash TEXT NOT NULL,
+  etapa INTEGER NOT NULL,
+  linha TEXT,
+  modelo TEXT NOT NULL,
+  wamid TEXT,
+  enviado_em INTEGER NOT NULL,
+  abriu_em INTEGER,                -- ms, primeira vez que tocou no botão desta mensagem
+  teste INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS envios_hash ON envios (hash, etapa);
+CREATE INDEX IF NOT EXISTS envios_modelo ON envios (modelo, enviado_em);
+
+-- Situação de cada modelo na Meta (copiada de lá a cada 15 min): só APPROVED é usado.
+CREATE TABLE IF NOT EXISTS modelos (
+  nome TEXT PRIMARY KEY,
+  status TEXT,
+  categoria TEXT,
+  motivo TEXT,
+  atualizado_em INTEGER NOT NULL
+);

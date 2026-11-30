@@ -17,29 +17,35 @@ Unico Pag ──(PIX gerado)──► /unico/<WEBHOOK_SECRET> ──► D1 "soph
 
 ## As mensagens
 
-Ficam em `ETAPAS`, no começo de `src/index.js` (texto, horário e botão). `{{1}}` é o primeiro nome
-(sem nome: "amor") e `{{2}}` o valor. Para ver todas: `GET /admin/<ADMIN_SECRET>/mensagens`.
+Ficam em `src/modelos.js`: são **19 modelos**, em 3 **linhas de teste**. Cada PIX sorteia uma linha
+(com peso) e recebe só as mensagens dela, nos 4 horários: 10 min, 1 h, 5 h (com o código) e 24 h
+(PIX vencido, o botão leva ao checkout da mesma oferta). Quando a linha tem mais de uma variação num
+horário, cada PIX fica com uma delas. Só entram modelos **aprovados** pela Meta: os pendentes ou
+recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cada 15 min.
 
-| # | Quando | Modelo | Ideia | Botão |
-| --- | --- | --- | --- | --- |
-| 1 | 10 min | `sophia_pix_1` | "Oi, aqui é a Sophia… fiquei toda animada achando que você já tava chegando" | Copiar o código Pix |
-| 2 | 1 h | `sophia_pix_2` | "Ainda tô aqui te esperando… separei umas coisas que não posto em lugar nenhum" | Copiar o código Pix |
-| 3 | 5 h | `sophia_pix_3` | "Seu Pix vence daqui a pouquinho… já tava com saudade de conversar com você" | Copiar o código Pix |
-| 4 | 24 h | `sophia_pix_4` | "Seu Pix de ontem venceu, mas eu não desisti de você" | Gerar um novo Pix (vai para o checkout da mesma oferta) |
+| Linha | Tom | Categoria | 10 min | 1 h | 5 h | 24 h |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sophia` | a Sophia íntima, flertando | marketing | `sophia_pix_1` | `sophia_pix_2` | `sophia_pix_3` | `sophia_pix_4` |
+| `pessoal` | a Sophia avisando, sem flerte | utility | `pix_pessoal_1a`, `_1b` | `pix_pessoal_2` | `pix_pessoal_3` | `pix_pessoal_4` |
+| `neutra` | aviso de pedido, com nº do pedido e validade | utility | `pix_pendente_1` a `_4` | `pix_lembrete_1`, `_2` | `pix_vence_1`, `_2` | `pix_expirado_1`, `_2` |
 
-- Pagou: a sequência para. Quem pagou depois de pelo menos uma mensagem fica como `recuperado`.
-- PIX vencido ou cancelado: as mensagens com código são puladas e vai direto a 4.
-- Pagamento recusado (antifraude, falha): para tudo.
-- Nunca saem duas mensagens com menos de 30 min entre elas.
+- Variáveis que os modelos usam: nome (sem nome: "amor" na linha sophia, "tudo bem" nas outras),
+  valor ("R$ 29,90"), pedido ("#K3J9A8B7C6") e validade ("30/11 às 21:40").
+- **Utility** custa bem menos que marketing e não entra no limite de marketing por pessoa, mas
+  precisa soar como aviso do pedido. Se a Meta achar que é marketing, ela muda a categoria sozinha:
+  o painel mostra a categoria pedida e a final de cada modelo.
+- Linha sem modelo aprovado num horário usa a `reserva` (neutra ↔ pessoal, sophia → pessoal); nunca
+  cai na linha sophia, para um aviso neutro não virar flerte no meio da conversa.
+- Para mudar a divisão, troque o `peso` da linha (0 desliga). Para tirar uma variação, apague o nome
+  da lista da linha.
+- Pagou: a sequência para. PIX vencido ou cancelado: pula para a mensagem de 24 h. Pagamento
+  recusado: para tudo. Nunca saem duas mensagens com menos de 30 min entre elas.
 - Com `UNICO_API_TOKEN`, cada envio confere antes a venda na Unico Pag (os avisos da Unico Pag não
   têm reenvio: se o "pago" se perder, essa conferência evita cobrar quem já pagou).
 - Os textos não falam de conteúdo adulto de propósito: é o que a Meta aprova e o que protege o número.
-- São modelos de **marketing** na Meta (o tom pessoal não passa como "utilidade"): a Meta cobra
-  cada mensagem entregue e pode segurar uma mensagem para quem já recebeu muito marketing
-  (erro 131049). Nesse caso a sequência segue para a próxima.
-- Texto novo = modelo novo: a Meta não deixa trocar o texto de um modelo aprovado à vontade. Mude o
-  texto, troque o `nome` (ex.: `sophia_pix_1b`), publique e chame `/modelos`.
-- Para tirar uma mensagem, apague o item de `ETAPAS`. Quem já estava na fila segue para a próxima.
+- **Texto novo = nome novo**: a Meta não deixa trocar o texto de um modelo aprovado à vontade. Mude o
+  texto, troque o nome (ex.: `pix_pendente_1b`), ponha o nome novo na linha, publique e chame `/modelos`
+  (ele só cria os que ainda não existem na Meta).
 
 ## Ligar o número (uma vez)
 
@@ -59,22 +65,31 @@ Ficam em `ETAPAS`, no começo de `src/index.js` (texto, horário e botão). `{{1
    `WABA_ID` e `PHONE_NUMBER_ID` em `wrangler.jsonc`, publique e então:
    - `POST /admin/<ADMIN_SECRET>/registrar` com `{"pin":"123456"}`, se o número aparecer sem `CONNECTED`
      (o PIN vira a verificação em duas etapas do número: guarde);
-   - `POST /admin/<ADMIN_SECRET>/modelos` manda as 4 mensagens para aprovação da Meta;
-   - `POST /admin/<ADMIN_SECRET>/teste` com `{"para":"21999998888","mensagem":"todas"}` manda a
-     sequência inteira para o seu celular (ou `"mensagem": 2` para uma só).
+   - `POST /admin/<ADMIN_SECRET>/modelos` manda para aprovação da Meta os modelos que ainda não
+     existem lá (aprovação costuma levar de minutos a algumas horas);
+   - `POST /admin/<ADMIN_SECRET>/teste` com `{"para":"21999998888","modelo":"aprovados"}` manda todos os
+     aprovados para o seu celular. Também aceita o nome de um modelo, `"linha:sophia"` (a sequência
+     de uma linha) ou `"todos"`.
 
 `WEBHOOK_SECRET` e `ADMIN_SECRET` são segredos do Worker. Perdeu um? Gere outro com
 `npx wrangler secret put ADMIN_SECRET` (e, no caso do webhook, troque a URL na Unico Pag).
 
 ## Acompanhar
 
-`GET /admin/<ADMIN_SECRET>`: contagem por estado nos últimos 7 dias, quantos recuperados depois de
-1, 2, 3 ou 4 mensagens, os 25 PIX mais recentes (telefone mascarado), a situação do número
-(inclusive a nota de qualidade) e dos modelos na Meta. Logs: Cloudflare → `sophya-pix` → Logs.
+`GET /admin/<ADMIN_SECRET>` (últimos 30 dias):
+
+- `por_linha`: PIX, quantos abriram a página e quantos recuperados em cada linha (o teste A/B).
+- `por_modelo`: envios, cliques no botão e recuperações de cada modelo. A recuperação conta para a
+  última mensagem que a pessoa recebeu antes de pagar.
+- `modelos`: situação de cada um na Meta (aprovado, pendente, recusado e o motivo, categoria final).
+- os 25 PIX mais recentes (telefone mascarado) e a situação do número (inclusive a nota de qualidade).
+
+`POST /admin/<ADMIN_SECRET>/sincronizar` busca na hora a situação dos modelos na Meta.
+Logs: Cloudflare → `sophya-pix` → Logs.
 
 | Estado | Quer dizer |
 | --- | --- |
-| `aguardando` | na fila, esperando a próxima mensagem (`etapa`) |
+| `aguardando` | na fila, esperando a próxima mensagem (`etapa` = horário, `linha` = linha de teste) |
 | `enviado` | recebeu a sequência toda e não pagou |
 | `recuperado` | pagou depois de `enviadas` mensagens |
 | `pago` | pagou antes da primeira mensagem |
@@ -82,7 +97,7 @@ Ficam em `ETAPAS`, no começo de `src/index.js` (texto, horário e botão). `{{1
 | `erro` | a Meta recusou: o motivo fica em `detalhe` |
 
 Fique de olho na nota de qualidade do número (`quality_rating`). Se cair para amarelo/vermelho,
-muita gente está bloqueando ou denunciando: tire a mensagem 2 ou 3 de `ETAPAS`.
+muita gente está bloqueando ou denunciando: veja em `por_modelo` qual mensagem puxa isso e tire a variação ou zere o peso da linha.
 
 ## Ajustes
 

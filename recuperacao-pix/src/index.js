@@ -2,66 +2,15 @@
 //
 // 1. A Unico Pag avisa em POST /unico/<WEBHOOK_SECRET> quando um PIX é gerado (transaction.waiting_payment)
 //    e quando a venda muda (paga, cancelada...). Cada PIX vai para o D1.
-// 2. A cada minuto (cron), quem segue sem pagar recebe a próxima mensagem de ETAPAS, com um botão para
-//    /p/<link>: página com o QR Code e o botão de copiar o código (ou o checkout, se o PIX já venceu).
-// 3. /admin/<ADMIN_SECRET> mostra a fila e fala com a API da Meta (o token só existe aqui, como segredo).
+// 2. A cada minuto (cron), quem segue sem pagar recebe a próxima mensagem da sua linha de teste
+//    (src/modelos.js), com um botão para /p/<link>: QR Code e botão de copiar (ou o checkout, se venceu).
+// 3. /admin/<ADMIN_SECRET> mostra a fila, os resultados por modelo e fala com a API da Meta.
 //
 // Segredos (Cloudflare → Worker → Settings → Variables and Secrets): WHATSAPP_TOKEN, WEBHOOK_SECRET,
 // ADMIN_SECRET e, opcional, UNICO_API_TOKEN (confere na Unico Pag se a venda ainda está aberta antes de enviar).
 // O resto fica em "vars" no wrangler.jsonc. Passo a passo em LEIA-ME.md.
 
-// ---------------------------------------------------------------- mensagens
-
-// Sequência de recuperação, na voz da Sophia. aposMin conta a partir do PIX gerado (o PIX vale
-// VALIDADE_MIN, 6 h no checkout). As de "codigo: true" levam ao código copia e cola e só saem enquanto
-// ele vale; a de "codigo: false" é para quem deixou vencer e leva ao checkout para gerar outro.
-// {{1}} = primeiro nome (ou "amor"), {{2}} = valor. Cada texto vira um modelo na Meta
-// (POST /admin/<segredo>/modelos). A Meta não deixa editar à vontade: texto novo, nome novo.
-// Para tirar uma mensagem, apague o item; quem já está na fila segue para a seguinte.
-const ETAPAS = [
-  {
-    nome: "sophia_pix_1",
-    aposMin: 10,
-    codigo: true,
-    botao: "Copiar o código Pix",
-    texto:
-      "Oi, {{1}}! Aqui é a Sophia 💋\n\n" +
-      "Vi que você gerou o Pix pra entrar no meu cantinho e parou no meio... confesso que fiquei toda animada achando que você já tava chegando 🙈\n\n" +
-      "Deixei o código separadinho pra você: toca no botão aqui embaixo, copia e cola no app do banco. Leva um minutinho e eu libero tudo na hora.\n\n" +
-      "Tô te esperando, viu? 😘",
-  },
-  {
-    nome: "sophia_pix_2",
-    aposMin: 60,
-    codigo: true,
-    botao: "Copiar o código Pix",
-    texto:
-      "Ei, {{1}}... ainda tô aqui te esperando 🥺\n\n" +
-      "Separei umas fotos e uns vídeos que eu não posto em lugar nenhum, e fico imaginando a sua cara quando você vir 🫣\n\n" +
-      "Seu Pix de {{2}} continua valendo. Toca no botão, copia o código e vem ficar mais pertinho de mim 💕",
-  },
-  {
-    nome: "sophia_pix_3",
-    aposMin: 300,
-    codigo: true,
-    botao: "Copiar o código Pix",
-    texto:
-      "Amor, posso ser sincera? 🙈\n\n" +
-      "Seu Pix vence daqui a pouquinho e eu não queria que você ficasse de fora justo agora, {{1}}. Já tava com saudade de conversar com você...\n\n" +
-      "Se for pra vir, vem agora: toca aqui embaixo, copia o código e eu te espero do lado de dentro 💋",
-  },
-  {
-    nome: "sophia_pix_4",
-    aposMin: 24 * 60,
-    codigo: false,
-    botao: "Gerar um novo Pix",
-    texto:
-      "Oi, {{1}} 💋\n\n" +
-      "Seu Pix de ontem venceu... mas eu não desisti de você não, tá? 😏\n\n" +
-      "É só tocar no botão aqui embaixo pra gerar um novo. Em um minutinho você tá aqui dentro comigo, vendo tudo que eu guardei pra você.\n\n" +
-      "Beijo, Sophia",
-  },
-];
+import { HORARIOS, LINHAS, MODELOS, semNome } from "./modelos.js";
 
 const UNICO_API = "https://api.cloud.unicopag.com.br/public/v1";
 const AVATAR = "https://meuexclusivo.mundodesophya.com/img/avatar.jpg";
@@ -121,7 +70,6 @@ async function receberUnico(request, env) {
   const agora = Date.now();
   if (evento === "transaction.waiting_payment" || (status === "waiting_payment" && evento !== "transaction.paid")) {
     const telefone = normalizarTelefone(ev.customer?.phone_number);
-    const primeira = ETAPAS[0]?.aposMin ?? 10;
     await env.DB.prepare(
       `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, qr, loja, oferta, criado_em, enviar_em, estado, atualizado_em)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO NOTHING`,
@@ -137,8 +85,8 @@ async function receberUnico(request, env) {
         loja,
         ofertaDe(ev),
         agora,
-        agora + primeira * MIN,
-        telefone && ETAPAS.length ? "aguardando" : "sem_telefone",
+        agora + HORARIOS[0].aposMin * MIN,
+        telefone ? "aguardando" : "sem_telefone",
         agora,
       )
       .run();
@@ -205,8 +153,15 @@ async function statusNaUnico(env, hash) {
 
 async function processarFila(env) {
   const agora = Date.now();
-  // Sem WhatsApp configurado, a fila só espera (quem passar do ponto pula para a etapa seguinte depois).
-  const pronto = env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID;
+  // Situação dos modelos na Meta, no máximo a cada 15 min.
+  const ultima = await env.DB.prepare(`SELECT MAX(atualizado_em) AS t FROM modelos`).first();
+  if (env.WHATSAPP_TOKEN && env.WABA_ID && (!ultima?.t || ultima.t < agora - 15 * MIN)) {
+    await sincronizarModelos(env).catch((e) => console.error("modelos: falha ao sincronizar", e));
+  }
+  const aprovados = await modelosAprovados(env);
+
+  // Sem WhatsApp ou sem nenhum modelo aprovado, a fila só espera (quem passar do ponto pula etapas depois).
+  const pronto = env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID && aprovados.size > 0;
   const { results } = !pronto
     ? { results: [] }
     : await env.DB.prepare(`SELECT * FROM pix WHERE estado = 'aguardando' AND enviar_em <= ? ORDER BY enviar_em LIMIT ?`)
@@ -220,7 +175,7 @@ async function processarFila(env) {
     )
       .bind(Date.now(), pix.hash)
       .run();
-    if (pego.meta?.changes) await avancar(env, pix).catch((e) => console.error(`fila: PIX ${pix.hash}`, e));
+    if (pego.meta?.changes) await avancar(env, pix, aprovados).catch((e) => console.error(`fila: PIX ${pix.hash}`, e));
   }
 
   // Dados do comprador não ficam guardados à toa: o código some depois de 2 dias e a linha depois de 90.
@@ -229,12 +184,13 @@ async function processarFila(env) {
       agora - 2 * 24 * 60 * MIN,
     ),
     env.DB.prepare(`DELETE FROM pix WHERE criado_em < ?`).bind(agora - 90 * 24 * 60 * MIN),
+    env.DB.prepare(`DELETE FROM envios WHERE enviado_em < ?`).bind(agora - 90 * 24 * 60 * MIN),
     // Linha presa em "enviando" (o cron caiu no meio): volta para a fila.
     env.DB.prepare(`UPDATE pix SET estado = 'aguardando' WHERE estado = 'enviando' AND atualizado_em < ?`).bind(agora - 10 * MIN),
   ]);
 }
 
-async function avancar(env, pix) {
+async function avancar(env, pix, aprovados) {
   const agora = Date.now();
   const status = await statusNaUnico(env, pix.hash);
   if (status === "paid") return atualizar(env, pix.hash, { estado: pix.enviadas > 0 ? "recuperado" : "pago", detalhe: "pago (conferido na Unico Pag)" });
@@ -242,38 +198,65 @@ async function avancar(env, pix) {
 
   const codigoVale = !pix.vencido && status !== "cancelled" && agora < pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN - 10 * MIN;
   let i = pix.etapa;
-  while (i < ETAPAS.length && ETAPAS[i].codigo && !codigoVale) i++; // código vencido: pula para "gerar outro"
-  if (i >= ETAPAS.length) return atualizar(env, pix.hash, { estado: pix.enviadas > 0 ? "enviado" : "expirado", etapa: i });
+  while (i < HORARIOS.length && HORARIOS[i].codigo && !codigoVale) i++; // código vencido: pula para "gerar outro"
+  if (i >= HORARIOS.length) return atualizar(env, pix.hash, { estado: pix.enviadas > 0 ? "enviado" : "expirado", etapa: i });
   if (i !== pix.etapa) {
-    const quando = pix.criado_em + ETAPAS[i].aposMin * MIN;
+    const quando = pix.criado_em + HORARIOS[i].aposMin * MIN;
     if (quando > agora) return atualizar(env, pix.hash, { estado: "aguardando", etapa: i, enviar_em: quando, tentativas: 0 });
   }
 
-  const r = await enviarEtapa(env, pix, i);
+  const escolha = escolherModelo(pix, i, aprovados);
+  if (!escolha) return proxima(env, pix, i, { detalhe: `msg ${i + 1}: nenhum modelo aprovado nesta etapa` });
+
+  const r = await enviarModelo(env, pix, escolha.modelo, i);
   if (r.ok) {
-    console.log(`fila: PIX ${pix.hash} mensagem ${i + 1} enviada`);
-    return proxima(env, pix, i, { enviadas: pix.enviadas + 1, detalhe: r.id });
+    console.log(`fila: PIX ${pix.hash} mensagem ${i + 1} (${escolha.modelo}) enviada`);
+    await env.DB.prepare(`INSERT INTO envios (hash, etapa, linha, modelo, wamid, enviado_em) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(pix.hash, i, escolha.linha, escolha.modelo, r.id, Date.now())
+      .run();
+    return proxima(env, pix, i, { enviadas: pix.enviadas + 1, linha: escolha.linha, detalhe: `${escolha.modelo} · ${r.id}` });
   }
   if (r.temporario && pix.tentativas < 4) {
     console.warn(`fila: PIX ${pix.hash} mensagem ${i + 1} vai tentar de novo: ${r.erro}`);
     return atualizar(env, pix.hash, { estado: "aguardando", etapa: i, enviar_em: agora + 2 ** pix.tentativas * 2 * MIN, tentativas: pix.tentativas + 1, detalhe: r.erro });
   }
   console.error(`fila: PIX ${pix.hash} mensagem ${i + 1} não enviada: ${r.erro}`);
-  // A Meta segurou só esta mensagem (limite de marketing por pessoa): segue a sequência.
-  if (r.pular) return proxima(env, pix, i, { detalhe: r.erro });
+  // A Meta segurou só esta mensagem (limite de marketing por pessoa) ou o modelo saiu do ar: segue a sequência.
+  if (r.pular) return proxima(env, pix, i, { linha: escolha.linha, detalhe: r.erro });
   return atualizar(env, pix.hash, { estado: "erro", etapa: i, detalhe: r.erro });
+}
+
+// Linha do PIX (sorteada uma vez, com peso, entre as que têm modelo aprovado agora) e a variação
+// dessa etapa (sorteio fixo pelo hash). Sem nada aprovado na linha, usa a reserva dela só nesta etapa.
+function escolherModelo(pix, i, aprovados) {
+  const naEtapa = (l) => (l?.etapas[i] || []).filter((m) => aprovados.has(m));
+  let linha = LINHAS.find((l) => l.nome === pix.linha);
+  if (!linha) {
+    const elegiveis = LINHAS.filter((l) => l.peso > 0 && naEtapa(l).length);
+    const total = elegiveis.reduce((s, l) => s + l.peso, 0);
+    let r = total ? sorteio(pix.hash) % total : 0;
+    linha = elegiveis.find((l) => (r -= l.peso) < 0);
+  }
+  let opcoes = naEtapa(linha);
+  let nomeLinha = linha?.nome || null;
+  if (!opcoes.length) {
+    const reserva = (linha?.reserva || []).map((n) => LINHAS.find((l) => l.nome === n)).find((l) => naEtapa(l).length);
+    if (!reserva) return null;
+    opcoes = naEtapa(reserva);
+  }
+  return { linha: nomeLinha, modelo: opcoes[sorteio(`${pix.hash}:${i}`) % opcoes.length] };
 }
 
 // Agenda a etapa seguinte (nunca menos de 30 min depois da última, para não mandar duas seguidas).
 function proxima(env, pix, i, campos) {
   const j = i + 1;
   const enviadas = campos.enviadas ?? pix.enviadas;
-  if (j >= ETAPAS.length) return atualizar(env, pix.hash, { ...campos, estado: enviadas > 0 ? "enviado" : "erro", etapa: j, tentativas: 0 });
-  const quando = Math.max(pix.criado_em + ETAPAS[j].aposMin * MIN, Date.now() + 30 * MIN);
+  if (j >= HORARIOS.length) return atualizar(env, pix.hash, { ...campos, estado: enviadas > 0 ? "enviado" : "erro", etapa: j, tentativas: 0 });
+  const quando = Math.max(pix.criado_em + HORARIOS[j].aposMin * MIN, Date.now() + 30 * MIN);
   return atualizar(env, pix.hash, { ...campos, estado: "aguardando", etapa: j, enviar_em: quando, tentativas: 0 });
 }
 
-const CAMPOS = new Set(["estado", "etapa", "enviadas", "enviar_em", "tentativas", "detalhe"]);
+const CAMPOS = new Set(["estado", "etapa", "enviadas", "enviar_em", "tentativas", "detalhe", "linha"]);
 function atualizar(env, hash, campos) {
   const chaves = Object.keys(campos).filter((k) => CAMPOS.has(k));
   const valores = chaves.map((k) => (k === "detalhe" ? String(campos[k] ?? "").slice(0, 500) : campos[k]));
@@ -304,10 +287,16 @@ async function graph(env, caminho, metodo = "GET", corpo) {
   return { status: r.status, dados };
 }
 
-async function enviarEtapa(env, pix, i) {
-  const etapa = ETAPAS[i];
+async function enviarModelo(env, pix, nome, i) {
+  const m = MODELOS[nome];
+  if (!m) return { ok: false, erro: `modelo ${nome} não existe` };
   if (!env.WHATSAPP_TOKEN || !env.PHONE_NUMBER_ID) return { ok: false, temporario: true, erro: "WhatsApp ainda não configurado" };
-  const valores = [primeiroNome(pix.nome), reais(pix.valor)];
+  const valores = {
+    nome: primeiroNome(pix.nome) || semNome(nome),
+    valor: reais(pix.valor),
+    pedido: `#${String(pix.hash).slice(0, 12).toUpperCase()}`,
+    validade: validade(env, pix),
+  };
   let r;
   try {
     r = await graph(env, `${env.PHONE_NUMBER_ID}/messages`, "POST", {
@@ -316,11 +305,12 @@ async function enviarEtapa(env, pix, i) {
       to: pix.telefone,
       type: "template",
       template: {
-        name: etapa.nome,
+        name: nome,
         language: { code: "pt_BR" },
         components: [
-          { type: "body", parameters: variaveis(etapa.texto).map((n) => ({ type: "text", text: valores[n - 1] })) },
-          { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: pix.link }] },
+          { type: "body", parameters: m.campos.map((c) => ({ type: "text", text: valores[c] })) },
+          // .<n> no fim do link diz qual mensagem levou ao clique.
+          { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: `${pix.link}.${i + 1}` }] },
         ],
       },
     });
@@ -333,48 +323,80 @@ async function enviarEtapa(env, pix, i) {
   const codigo = Number(e.code);
   // 130429/131056/80007: limite de envio; 131000/131016/1/2/4: falha passageira da Meta; 5xx: idem.
   const temporario = r.status >= 500 || [1, 2, 4, 80007, 130429, 131000, 131016, 131056].includes(codigo);
+  // 131049: a Meta segurou esta mensagem de marketing para essa pessoa. 132000-132016: problema no modelo
+  // (pausado, desativado, parâmetros): o próximo horário pode usar outro.
+  const pular = codigo === 131049 || (codigo >= 132000 && codigo <= 132016);
   const detalhe = e.error_data?.details ? ` (${e.error_data.details})` : "";
-  // 131049: a Meta segurou esta mensagem de marketing para essa pessoa (limite por usuário).
-  return { ok: false, temporario, pular: codigo === 131049, erro: `msg ${i + 1} · ${codigo || r.status}: ${e.message || "erro"}${detalhe}` };
+  return { ok: false, temporario, pular, erro: `msg ${i + 1} · ${nome} · ${codigo || r.status}: ${e.message || "erro"}${detalhe}` };
 }
 
-// Números das variáveis {{n}} na ordem em que aparecem no texto.
-function variaveis(texto) {
-  return [...new Set([...texto.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-}
-
-function modelo(env, etapa) {
+function definicao(env, nome) {
+  const m = MODELOS[nome];
   const site = env.SITE || "https://pix.mundodesophya.com";
-  const exemplos = ["Lucas", "R$ 29,90"];
-  return {
-    name: etapa.nome,
-    language: "pt_BR",
-    category: "MARKETING",
-    components: [
-      { type: "BODY", text: etapa.texto, example: { body_text: [variaveis(etapa.texto).map((n) => exemplos[n - 1])] } },
-      {
-        type: "BUTTONS",
-        buttons: [{ type: "URL", text: etapa.botao, url: `${site}/p/{{1}}`, example: [`${site}/p/a1b2c3d4e5f6g7h8`] }],
-      },
-    ],
-  };
+  const exemplos = { nome: "Lucas", valor: "R$ 29,90", pedido: "#K3J9A8B7C6", validade: "30/11 às 21:40" };
+  const componentes = [];
+  if (m.cabecalho) componentes.push({ type: "HEADER", format: "TEXT", text: m.cabecalho });
+  componentes.push({ type: "BODY", text: m.texto, example: { body_text: [m.campos.map((c) => exemplos[c])] } });
+  if (m.rodape) componentes.push({ type: "FOOTER", text: m.rodape });
+  componentes.push({
+    type: "BUTTONS",
+    buttons: [{ type: "URL", text: m.botao, url: `${site}/p/{{1}}`, example: [`${site}/p/a1b2c3d4e5f6g7h8.1`] }],
+  });
+  return { name: nome, language: "pt_BR", category: m.categoria, components: componentes };
+}
+
+async function sincronizarModelos(env) {
+  const r = await graph(env, `${env.WABA_ID}/message_templates?fields=name,status,category,rejected_reason,language&limit=250`);
+  const lista = r.dados?.data;
+  if (!Array.isArray(lista)) throw new Error(`Meta respondeu ${r.status}: ${JSON.stringify(r.dados).slice(0, 300)}`);
+  const agora = Date.now();
+  const nossos = lista.filter((t) => MODELOS[t.name] && t.language === "pt_BR");
+  const vistos = new Set(nossos.map((t) => t.name));
+  await env.DB.batch([
+    ...nossos.map((t) =>
+      env.DB.prepare(
+        `INSERT INTO modelos (nome, status, categoria, motivo, atualizado_em) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (nome) DO UPDATE SET status = excluded.status, categoria = excluded.categoria, motivo = excluded.motivo, atualizado_em = excluded.atualizado_em`,
+      ).bind(t.name, t.status, t.category, t.rejected_reason && t.rejected_reason !== "NONE" ? t.rejected_reason : null, agora),
+    ),
+    ...Object.keys(MODELOS)
+      .filter((n) => !vistos.has(n))
+      .map((n) =>
+        env.DB.prepare(
+          `INSERT INTO modelos (nome, status, atualizado_em) VALUES (?, 'NAO_CRIADO', ?)
+           ON CONFLICT (nome) DO UPDATE SET status = 'NAO_CRIADO', categoria = NULL, motivo = NULL, atualizado_em = excluded.atualizado_em`,
+        ).bind(n, agora),
+      ),
+  ]);
+}
+
+async function modelosAprovados(env) {
+  const { results } = await env.DB.prepare(`SELECT nome FROM modelos WHERE status = 'APPROVED'`).all();
+  return new Set(results.map((l) => l.nome).filter((n) => MODELOS[n]));
 }
 
 // ---------------------------------------------------------------- página do Pix
 
-async function paginaPix(link, env, ctx) {
-  if (!/^[A-Za-z0-9_-]{8,40}$/.test(link)) return pagina("Link inválido", balao("Esse link não abriu, amor. Confere se veio inteiro da mensagem 🥺"), 404);
+async function paginaPix(caminho, env, ctx) {
+  const [link, n] = caminho.split(".");
+  const invalido = () => pagina("Link inválido", balao("Esse link não abriu, amor. Confere se veio inteiro da mensagem 🥺"), 404);
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(link)) return invalido();
   const pix = await env.DB.prepare(`SELECT * FROM pix WHERE link = ?`).bind(link).first();
-  if (!pix) return pagina("Link inválido", balao("Esse link não abriu, amor. Confere se veio inteiro da mensagem 🥺"), 404);
+  if (!pix) return invalido();
 
-  if (!pix.abriu_em) {
-    ctx.waitUntil(env.DB.prepare(`UPDATE pix SET abriu_em = ? WHERE hash = ? AND abriu_em IS NULL`).bind(Date.now(), pix.hash).run());
+  const agora = Date.now();
+  const marcas = [];
+  if (!pix.abriu_em) marcas.push(env.DB.prepare(`UPDATE pix SET abriu_em = ? WHERE hash = ? AND abriu_em IS NULL`).bind(agora, pix.hash));
+  if (/^\d{1,2}$/.test(n || "")) {
+    marcas.push(env.DB.prepare(`UPDATE envios SET abriu_em = ? WHERE hash = ? AND etapa = ? AND abriu_em IS NULL`).bind(agora, pix.hash, Number(n) - 1));
   }
-  const nome = primeiroNome(pix.nome);
+  if (marcas.length) ctx.waitUntil(env.DB.batch(marcas));
+
+  const nome = primeiroNome(pix.nome) || "amor";
   if (pix.estado === "pago" || pix.estado === "recuperado") {
     return pagina("Pagamento confirmado", balao(`Recebi, ${nome}! 😍 Seu acesso já tá chegando no WhatsApp que você informou. Que bom que você veio 💕`));
   }
-  const vencido = pix.vencido || Date.now() > pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN;
+  const vencido = pix.vencido || agora > pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN;
   if (vencido || !pix.codigo || pix.estado === "cancelado" || pix.estado === "expirado") {
     // Direto para o checkout da mesma oferta, que já gera um PIX novo.
     if (pix.oferta) return Response.redirect(`https://pay.unicopag.com.br/${pix.oferta}`, 302);
@@ -441,32 +463,57 @@ ol{text-align:left;padding-left:20px;margin:0 0 14px;color:#4f3b43;font-size:14.
 
 async function admin(acao, request, env) {
   if (request.method === "GET" && acao === "") return json(await situacao(env));
-  if (request.method === "GET" && acao === "mensagens") return json(ETAPAS.map((e, i) => ({ mensagem: i + 1, ...e })));
+  if (request.method === "GET" && acao === "mensagens") {
+    return json({
+      horarios: HORARIOS,
+      linhas: LINHAS,
+      modelos: Object.entries(MODELOS).map(([nome, m]) => ({ nome, ...m })),
+    });
+  }
   if (request.method !== "POST") return texto("Use POST.", 405);
   const corpo = await request.json().catch(() => ({}));
 
+  // Cria na Meta os modelos que ainda não existem lá ({"modelos": [...]} para escolher quais).
   if (acao === "modelos" || acao === "modelo") {
     if (!env.WABA_ID) return json({ erro: "Falta WABA_ID" }, 400);
+    await sincronizarModelos(env).catch(() => {});
+    const existentes = await env.DB.prepare(`SELECT nome FROM modelos WHERE status != 'NAO_CRIADO'`).all();
+    const ja = new Set(existentes.results.map((l) => l.nome));
+    const quais = Array.isArray(corpo.modelos) ? corpo.modelos.filter((n) => MODELOS[n]) : Object.keys(MODELOS).filter((n) => !ja.has(n));
     const saida = [];
-    for (const etapa of ETAPAS) saida.push({ modelo: etapa.nome, ...(await graph(env, `${env.WABA_ID}/message_templates`, "POST", modelo(env, etapa))) });
-    return json(saida);
+    for (const nome of quais) {
+      const r = await graph(env, `${env.WABA_ID}/message_templates`, "POST", definicao(env, nome));
+      saida.push({ modelo: nome, status: r.dados?.status || null, categoria: r.dados?.category || null, erro: r.dados?.error?.error_user_msg || r.dados?.error?.message || null });
+    }
+    await sincronizarModelos(env).catch(() => {});
+    return json({ criados: saida, ja_existiam: [...ja] });
   }
   if (acao === "registrar") {
     if (!/^\d{6}$/.test(String(corpo.pin || ""))) return json({ erro: "Mande {\"pin\":\"123456\"} (6 dígitos)" }, 400);
     return json(await graph(env, `${env.PHONE_NUMBER_ID}/register`, "POST", { messaging_product: "whatsapp", pin: String(corpo.pin) }));
   }
   if (acao === "teste") {
-    // {"para":"21999998888", "mensagem": 1} — ou "mensagem": "todas" para receber a sequência inteira.
+    // {"para":"21999998888", "modelo":"pix_pendente_1"} · "modelo":"linha:sophia" (a sequência da linha)
+    // · "modelo":"aprovados" (todos os aprovados) · "modelo":"todos" (todos, aprovados ou não).
     const para = normalizarTelefone(corpo.para);
-    if (!para) return json({ erro: "Mande {\"para\":\"21999998888\"}" }, 400);
-    const quais = corpo.mensagem === "todas" ? ETAPAS.map((_, i) => i) : [Math.max(1, Math.min(ETAPAS.length, Number(corpo.mensagem) || 1)) - 1];
+    if (!para) return json({ erro: "Mande {\"para\":\"21999998888\", \"modelo\":\"...\"}" }, 400);
+    const pedido = String(corpo.modelo || "");
+    const aprovados = await modelosAprovados(env);
+    let quais;
+    if (pedido === "todos") quais = Object.keys(MODELOS);
+    else if (pedido === "aprovados") quais = Object.keys(MODELOS).filter((n) => aprovados.has(n));
+    else if (pedido.startsWith("linha:")) quais = (LINHAS.find((l) => l.nome === pedido.slice(6))?.etapas || []).map((p) => p[0]).filter(Boolean);
+    else if (MODELOS[pedido]) quais = [pedido];
+    else return json({ erro: "modelo: nome de um modelo, \"linha:<nome>\", \"aprovados\" ou \"todos\"", modelos: Object.keys(MODELOS) }, 400);
+
     const agora = Date.now();
     const pix = {
-      hash: `teste-${agora}`,
+      hash: `teste${agora.toString(36)}`,
       link: idAleatorio(),
       telefone: para,
       nome: corpo.nome || "",
       valor: 2990,
+      criado_em: agora,
       codigo: "00020126360014br.gov.bcb.pix0114TESTE-NAO-PAGUE5204000053039865802BR5905TESTE6009SAO PAULO6304ABCD",
     };
     await env.DB.prepare(
@@ -475,9 +522,21 @@ async function admin(acao, request, env) {
       .bind(pix.hash, pix.link, pix.telefone, pix.nome, pix.valor, pix.codigo, "9vojh2ujyf", agora, agora, agora)
       .run();
     const saida = [];
-    for (const i of quais) saida.push({ mensagem: i + 1, ...(await enviarEtapa(env, pix, i)) });
-    await atualizar(env, pix.hash, { detalhe: saida.map((s) => s.id || s.erro).join(" | ") });
+    for (const nome of quais) {
+      const i = Math.max(0, LINHAS.flatMap((l) => l.etapas.map((p, k) => (p.includes(nome) ? k : -1))).find((k) => k >= 0) ?? 0);
+      const r = await enviarModelo(env, pix, nome, i);
+      if (r.ok) {
+        await env.DB.prepare(`INSERT INTO envios (hash, etapa, modelo, wamid, enviado_em, teste) VALUES (?, ?, ?, ?, ?, 1)`)
+          .bind(pix.hash, i, nome, r.id, Date.now())
+          .run();
+      }
+      saida.push({ modelo: nome, ok: r.ok, ...(r.ok ? {} : { erro: r.erro }) });
+    }
     return json({ resultado: saida, pagina: `${env.SITE || ""}/p/${pix.link}` });
+  }
+  if (acao === "sincronizar") {
+    await sincronizarModelos(env);
+    return json(await situacaoModelos(env));
   }
   if (acao === "fila") {
     await processarFila(env);
@@ -486,13 +545,35 @@ async function admin(acao, request, env) {
   return texto("Não encontrado.", 404);
 }
 
+async function situacaoModelos(env) {
+  const { results } = await env.DB.prepare(`SELECT nome, status, categoria, motivo, atualizado_em FROM modelos ORDER BY nome`).all();
+  const porNome = Object.fromEntries(results.map((l) => [l.nome, l]));
+  return Object.keys(MODELOS).map((n) => ({
+    modelo: n,
+    pedida: MODELOS[n].categoria,
+    status: porNome[n]?.status || "?",
+    categoria_na_meta: porNome[n]?.categoria || null,
+    motivo: porNome[n]?.motivo || null,
+  }));
+}
+
 async function situacao(env) {
-  const desde = Date.now() - 7 * 24 * 60 * MIN;
-  const [contagem, recuperados, ultimos] = await env.DB.batch([
+  const desde = Date.now() - 30 * 24 * 60 * MIN;
+  const [contagem, porLinha, porModelo, ultimos] = await env.DB.batch([
     env.DB.prepare(`SELECT estado, COUNT(*) AS n FROM pix WHERE criado_em >= ? AND estado != 'teste' GROUP BY estado`).bind(desde),
-    env.DB.prepare(`SELECT enviadas, COUNT(*) AS n FROM pix WHERE criado_em >= ? AND estado = 'recuperado' GROUP BY enviadas`).bind(desde),
     env.DB.prepare(
-      `SELECT hash, telefone, nome, valor, estado, etapa, enviadas, tentativas, vencido, detalhe, criado_em, enviar_em, abriu_em, loja, oferta
+      `SELECT linha, COUNT(*) AS pix, SUM(estado = 'recuperado') AS recuperados, SUM(abriu_em IS NOT NULL) AS abriram
+       FROM pix WHERE criado_em >= ? AND linha IS NOT NULL AND estado != 'teste' GROUP BY linha`,
+    ).bind(desde),
+    // Recuperado "por" um modelo = foi a última mensagem que a pessoa recebeu antes de pagar.
+    env.DB.prepare(
+      `SELECT e.modelo, e.etapa + 1 AS mensagem, COUNT(*) AS enviados, SUM(e.abriu_em IS NOT NULL) AS clicaram,
+              SUM(p.estado = 'recuperado' AND e.id = (SELECT MAX(x.id) FROM envios x WHERE x.hash = e.hash AND x.teste = 0)) AS recuperou
+       FROM envios e JOIN pix p ON p.hash = e.hash
+       WHERE e.enviado_em >= ? AND e.teste = 0 GROUP BY e.modelo ORDER BY mensagem, e.modelo`,
+    ).bind(desde),
+    env.DB.prepare(
+      `SELECT hash, telefone, nome, valor, estado, linha, etapa, enviadas, tentativas, vencido, detalhe, criado_em, enviar_em, abriu_em
        FROM pix ORDER BY criado_em DESC LIMIT 25`,
     ),
   ]);
@@ -502,17 +583,20 @@ async function situacao(env) {
       numero: env.NUMERO,
       phone_number_id: env.PHONE_NUMBER_ID || null,
       waba_id: env.WABA_ID || null,
-      mensagens: ETAPAS.map((e) => `${e.nome} (${e.aposMin} min)`),
       whatsapp_token: Boolean(env.WHATSAPP_TOKEN),
       unico_api_token: Boolean(env.UNICO_API_TOKEN),
       filtro_loja: env.LOJA || null,
+      horarios_min: HORARIOS.map((h) => h.aposMin),
+      linhas: Object.fromEntries(LINHAS.map((l) => [l.nome, l.peso])),
     },
-    ultimos_7_dias: Object.fromEntries(contagem.results.map((l) => [l.estado, l.n])),
-    recuperados_por_mensagens_recebidas: Object.fromEntries(recuperados.results.map((l) => [l.enviadas, l.n])),
+    ultimos_30_dias: Object.fromEntries(contagem.results.map((l) => [l.estado, l.n])),
+    por_linha: porLinha.results,
+    por_modelo: porModelo.results,
+    modelos: await situacaoModelos(env),
     ultimos: ultimos.results.map((l) => ({
       ...l,
       telefone: l.telefone ? l.telefone.slice(0, 4) + "*****" + l.telefone.slice(-4) : null,
-      nome: primeiroNome(l.nome),
+      nome: primeiroNome(l.nome) || null,
       criado_em: quando(l.criado_em),
       enviar_em: quando(l.enviar_em),
       abriu_em: quando(l.abriu_em),
@@ -531,11 +615,6 @@ async function situacao(env) {
     const [info, numeros] = await Promise.all([graph(env, `${waba}?fields=name`), graph(env, `${waba}/phone_numbers?fields=${campos}`)]);
     saida.meta.contas.push({ waba_id: waba, nome: info.dados?.name, numeros: numeros.dados?.data || numeros.dados });
   }
-  if (env.WABA_ID) {
-    const m = await graph(env, `${env.WABA_ID}/message_templates?fields=name,status,category,language,rejected_reason&limit=100`);
-    const nomes = new Set(ETAPAS.map((e) => e.nome));
-    saida.meta.modelos = Array.isArray(m.dados?.data) ? m.dados.data.filter((t) => nomes.has(t.name)) : m.dados;
-  }
   return saida;
 }
 
@@ -547,15 +626,33 @@ function normalizarTelefone(bruto) {
   return d.length >= 12 && d.length <= 15 ? d : null;
 }
 
-// Primeiro nome com a primeira letra maiúscula; sem nome, "amor" (combina com todas as mensagens).
+// Primeiro nome com a primeira letra maiúscula, ou "" (cada modelo tem o seu jeito de falar sem nome).
 function primeiroNome(nome) {
   const p = String(nome || "").trim().split(/\s+/)[0] || "";
   const limpo = p.replace(/[^\p{L}'-]/gu, "").slice(0, 30);
-  return limpo.length >= 2 ? limpo[0].toLocaleUpperCase("pt-BR") + limpo.slice(1).toLocaleLowerCase("pt-BR") : "amor";
+  return limpo.length >= 2 ? limpo[0].toLocaleUpperCase("pt-BR") + limpo.slice(1).toLocaleLowerCase("pt-BR") : "";
 }
 
 function reais(centavos) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((Number(centavos) || 0) / 100).replace(/\s/g, " ");
+}
+
+// Quando o código vence, no horário de Brasília: "30/11 às 21:40".
+function validade(env, pix) {
+  const d = new Date(pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN);
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.day}/${p.month} às ${p.hour}:${p.minute}`;
+}
+
+// Número estável a partir de um texto (FNV-1a), para sortear sempre igual para o mesmo PIX.
+function sorteio(s) {
+  let h = 0x811c9dc5;
+  for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+  return h;
 }
 
 function qrBase64(v) {
