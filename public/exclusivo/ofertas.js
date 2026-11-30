@@ -51,12 +51,11 @@ window.OFERTAS = {
   // Para usar um link de pagamento diferente por plano, preencha "link" dentro do plano.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
-  // Pixel da Meta (Facebook/Instagram): só o número do pixel, entre aspas. Vazio = sem pixel.
-  // Ele só começa a medir depois que a pessoa confirma ter 18 anos ou mais. Eventos enviados:
-  // PageView, ViewContent (viu os planos), InitiateCheckout (clicou para assinar, com o valor
-  // do plano) e Contact (clicou em pedir personalizado). A compra acontece no Telegram e não
-  // passa por esta página.
-  pixelMeta: "",
+  // RASTREAMENTO. Os mesmos números ficam também na bio (public/bio/index.html).
+  // Aqui as tags só começam a medir depois que a pessoa confirma ter 18 anos ou mais.
+  // Vazio = desligado. A lista de eventos está em PUBLICAR.md.
+  pixelMeta: "1848243426381805", // Meta (Facebook/Instagram): pixel "Mundo de Sophya"
+  analytics: "",                 // Google Analytics 4: ID da métrica, começa com G-
 
   // O que TODO plano inclui.
   inclui: [

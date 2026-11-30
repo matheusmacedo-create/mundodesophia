@@ -99,17 +99,17 @@
   </div>
 
   <h1>Sophia Coutinho</h1>
-  <p class="handle"><a href="https://www.instagram.com/sophia.coutinhofsp/" rel="noopener">@sophia.coutinhofsp</a></p>
+  <p class="handle"><a href="https://www.instagram.com/sophia.coutinhofsp/" rel="noopener" data-track="instagram">@sophia.coutinhofsp</a></p>
   <p class="hello">Bem-vindo ao meu mundo 💋</p>
 
   <nav class="links" aria-label="Links">
-    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener">
+    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram">
       <span class="thumb t1" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg>
       </span>
       <span class="label"><b>Meu conteúdo Exclusivo</b><small>Direto no Telegram</small></span>
     </a>
-    <a class="btn" href="https://meuexclusivo.mundodesophya.com/" rel="noopener">
+    <a class="btn" href="https://meuexclusivo.mundodesophya.com/" rel="noopener" data-track="meuexclusivo">
       <span class="age" aria-label="Somente maiores de 18 anos">18+</span>
       <span class="thumb t2" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2.600"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/><circle cx="12" cy="15.400" r="1.100" fill="currentColor"/></svg>
@@ -121,5 +121,54 @@
   <footer>© Sophia Coutinho</footer>
 </main>
 <!-- Imagens em public/bio/img/: capa.jpg (16:9) · avatar.jpg (quadrada) -->
+<script>
+/* Rastreamento: Meta Pixel e Google Analytics 4, com os mesmos números de
+   public/exclusivo/ofertas.js. Vazio = desligado. A lista de eventos está em PUBLICAR.md. */
+(function () {
+  var PIXEL = "1848243426381805"; // Meta (Facebook/Instagram): pixel "Mundo de Sophya"
+  var GA = "";                    // Google Analytics 4: ID da métrica, começa com G-
+  var d = document, pixelOn = false, gaOn = false;
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent);
+
+  if (/^\d{8,20}$/.test(PIXEL)) {
+    pixelOn = true;
+    // Código base oficial da Meta.
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,d,"script","https://connect.facebook.net/en_US/fbevents.js");
+    fbq("init", PIXEL);
+    fbq("track", "PageView");
+  }
+  if (/^G-[A-Z0-9]{4,}$/.test(GA)) {
+    gaOn = true;
+    // Código base oficial do Google (gtag.js). A visita (page_view) sai sozinha.
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", GA);
+    var s = d.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+    d.head.appendChild(s);
+  }
+
+  // Cliques nos links: select_content em todos; o do Telegram também vira Lead / generate_lead.
+  d.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-track]");
+    if (!a) return;
+    var id = a.getAttribute("data-track");
+    if (gaOn) gtag("event", "select_content", { content_type: "link", content_id: id });
+    if (id !== "telegram") return;
+    if (gaOn) gtag("event", "generate_lead", { lead_source: "bio_telegram" });
+    if (!pixelOn) return;
+    fbq("track", "Lead", { content_name: "telegram" });
+    // Dentro do Instagram/Facebook e no computador o Telegram abre nesta mesma aba e a página
+    // fecharia antes de o aviso chegar à Meta: espera um instante antes de seguir.
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!IN_APP && !matchMedia("(pointer: fine)").matches) return;
+    e.preventDefault();
+    var href = a.href;
+    setTimeout(function () { location.href = href; }, 300);
+  });
+})();
+</script>
 </body>
 </html>

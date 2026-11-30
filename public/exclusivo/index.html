@@ -812,7 +812,9 @@
   function onTile(el) {
     const it = tiles[+el.dataset.i];
     if (!it) return;
-    if (it.gratis && el.classList.contains("has-img")) {
+    const open = it.gratis && el.classList.contains("has-img");
+    gaEvent("select_content", { content_type: open ? "previa_gratis" : "previa_bloqueada", content_id: String(+el.dataset.i + 1) });
+    if (open) {
       const v = $(".viewer", app);
       $(".vbox", v).innerHTML = it.video
         ? `<video src="${esc(it.video)}" poster="${esc(it.img)}" controls playsinline autoplay></video>`
@@ -834,37 +836,66 @@
     $(".cd", el).textContent = `${L.endsIn} ${d ? d + "d " : ""}${pad(h)}:${pad(mi)}:${pad(s)}`;
   }
 
-  /* ---------- medição: Meta Pixel (e Google Tag Manager, se um dia for instalado) ---------- */
-  // O pixel só carrega depois que a pessoa confirma ter 18+ e só se houver um número em ofertas.js.
+  /* ---------- medição: Meta Pixel e Google Analytics 4 ---------- */
+  // As tags só carregam depois que a pessoa confirma ter 18+ e só com os números preenchidos em
+  // ofertas.js. A lista de eventos está em PUBLICAR.md.
   const PIXEL = String(C.pixelMeta || "").trim();
+  const GA = String(C.analytics || "").trim().toUpperCase();
   const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent);
-  let pixelOn = false, viewed = false, vo = null;
+  let pixelOn = false, gaOn = false, viewed = false, vo = null;
 
-  function loadPixel() {
-    if (pixelOn || !/^\d{8,20}$/.test(PIXEL)) return;
-    pixelOn = true;
-    // Código base oficial da Meta.
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,doc,"script","https://connect.facebook.net/en_US/fbevents.js");
-    window.fbq("init", PIXEL);
-    window.fbq("track", "PageView");
+  function loadTags() {
+    if (!pixelOn && /^\d{8,20}$/.test(PIXEL)) {
+      pixelOn = true;
+      // Código base oficial da Meta.
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,doc,"script","https://connect.facebook.net/en_US/fbevents.js");
+      window.fbq("init", PIXEL);
+      window.fbq("track", "PageView");
+    }
+    if (!gaOn && /^G-[A-Z0-9]{4,}$/.test(GA)) {
+      gaOn = true;
+      // Código base oficial do Google (gtag.js). A visita (page_view) sai sozinha.
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", GA);
+      const s = doc.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+      doc.head.appendChild(s);
+    }
   }
 
-  function emit(fb, gtm, data) {
-    try { if (window.fbq) window.fbq("track", fb, data); } catch (e) {}
-    try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: gtm }, data)); } catch (e) {}
-  }
+  const fbEvent = (name, data) => { try { if (pixelOn) window.fbq("track", name, data); } catch (e) {} };
+  const gaEvent = (name, data) => { try { if (gaOn) window.gtag("event", name, data); } catch (e) {} };
+  // Nos relatórios o plano aparece sempre com o nome em português, qualquer que seja o idioma da visita.
+  const ptName = v => v && typeof v === "object" ? String(v.pt || "") : String(v || "");
+  const item = p => ({ item_id: p.id, item_name: ptName(p.nome) || p.id, price: p.preco, quantity: 1 });
 
-  // ViewContent: a pessoa viu os planos (uma vez por visita).
+  // Viu os planos (uma vez por visita): ViewContent / view_item_list.
   function viewPlans() {
     if (viewed) return;
     viewed = true;
-    emit("ViewContent", "view_item", { content_type: "product", content_ids: plans.map(p => p.id) });
+    fbEvent("ViewContent", { content_type: "product", content_ids: plans.map(p => p.id) });
+    gaEvent("view_item_list", { item_list_id: "planos", item_list_name: "Planos", items: plans.map(item) });
   }
 
-  // InitiateCheckout: clicou para assinar, com o valor do plano escolhido.
+  // Trocou de plano: select_item.
+  function pickPlan(p) {
+    if (p) gaEvent("select_item", { item_list_id: "planos", item_list_name: "Planos", items: [item(p)] });
+  }
+
+  // Clicou para assinar, com o valor do plano escolhido: InitiateCheckout / begin_checkout.
   function track(p) {
     if (!p) return;
-    emit("InitiateCheckout", "begin_checkout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: p.preco, currency: "BRL" });
+    fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: p.preco, currency: "BRL" });
+    gaEvent("begin_checkout", { currency: "BRL", value: p.preco, items: [item(p)] });
+  }
+
+  // Clicou em pedir personalizado: Contact / generate_lead.
+  function contact() {
+    fbEvent("Contact", { content_name: "personalizado" });
+    gaEvent("generate_lead", { lead_source: "personalizado" });
   }
 
   // Dentro do Instagram/Facebook e no computador, o Telegram abre nesta mesma aba e a página
@@ -910,7 +941,7 @@
 
   function enter() {
     store.set("ms18", "1");
-    loadPixel();
+    loadTags();
     ROOT.classList.add("ok18");
     gate.hidden = true;
     gate.innerHTML = "";
@@ -950,10 +981,10 @@
     const cta = tg.closest("[data-cta]");
     if (cta) { track(planById(cta.dataset.plan)); leave(e, cta); return; }
     const ct = tg.closest("[data-contact]");
-    if (ct) { emit("Contact", "contact", { content_name: "personalizado" }); leave(e, ct); }
+    if (ct) { contact(); leave(e, ct); }
   });
   doc.addEventListener("change", e => {
-    if (e.target.matches('input[name="plano"],input[name="plano-m"]')) select(e.target.value);
+    if (e.target.matches('input[name="plano"],input[name="plano-m"]')) { select(e.target.value); pickPlan(planById(e.target.value)); }
   });
   doc.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay(); });
 
@@ -961,7 +992,7 @@
   if (ROOT.classList.contains("ok18")) {
     gate.hidden = true;
     app.hidden = false;
-    loadPixel();
+    loadTags();
     renderApp();
   } else {
     renderGate();

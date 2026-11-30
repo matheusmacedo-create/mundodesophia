@@ -10,6 +10,38 @@ Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
 Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
 
+## Rastreamento
+
+| Ferramenta | Onde está | Número | Onde fica no código |
+| --- | --- | --- | --- |
+| Meta Pixel | "Mundo de Sophya", no Business Unegocios, ligado à conta de anúncios UNICO6 | `1848243426381805` | `public/exclusivo/ofertas.js` (`pixelMeta`) e `public/bio/index.html` (`PIXEL`) |
+| Google Analytics 4 | conta "Mundo de Sophya" | ainda não criado | `public/exclusivo/ofertas.js` (`analytics`) e `public/bio/index.html` (`GA`) |
+
+Número vazio desliga a ferramenta. Na Meu Exclusivo as tags só carregam depois que a pessoa
+confirma ter 18 anos ou mais (quem já confirmou antes entra direto).
+
+| Momento | Meta | GA4 |
+| --- | --- | --- |
+| Abriu a bio ou entrou na Meu Exclusivo | `PageView` | `page_view` (sai sozinho) |
+| Bio: clicou no Telegram | `Lead` | `select_content` (link `telegram`) e `generate_lead` |
+| Bio: clicou no Meu Exclusivo ou no Instagram | — | `select_content` (link `meuexclusivo` / `instagram`) |
+| Viu os planos ou tocou numa prévia bloqueada | `ViewContent` | `view_item_list` |
+| Tocou numa prévia | — | `select_content` (`previa_gratis` / `previa_bloqueada`) |
+| Trocou de plano | — | `select_item` |
+| Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
+| Clicou em pedir personalizado | `Contact` | `generate_lead` |
+
+No GA4, `begin_checkout` e `generate_lead` são eventos principais (conversões). O GA4 também
+mede sozinho a rolagem e os cliques para outros sites.
+
+Dentro do Instagram/Facebook e no computador, o Telegram abre na mesma aba: por isso os links
+que mandam evento para a Meta esperam 0,3 s antes de sair. No navegador do celular eles seguem
+na hora, para o app do Telegram abrir direto.
+
+A compra acontece no Telegram e não passa pelas páginas. Para a Meta otimizar anúncios por
+venda, o bot ou o sistema de pagamento precisa enviar o evento `Purchase` direto para a Meta
+(API de Conversões).
+
 ## Publicar de uma máquina comum
 
 ```bash
