@@ -909,6 +909,7 @@
     } catch (e) {
       if (e.status === 410) { marcarMeu(id, /usado/.test(e.message) ? { usado: true } : { validade: Date.now() - 1 }); desenharTudo(); return pixErro(/usado/.test(e.message) ? "Esse desconto já foi usado." : "Esse desconto venceu."); }
       if (e.status === 429) return pixErro("Muitos Pix gerados em pouco tempo. Tente de novo em alguns minutos.");
+      if (e.dados && e.dados.prometido) return pixErro("Não consegui aplicar o seu desconto agora, então não gerei o Pix (para você não pagar a mais). Seu desconto continua guardado: tente de novo mais tarde.");
       pixErro("Não deu para gerar o Pix agora. Tente de novo em alguns minutos.");
     }
   }

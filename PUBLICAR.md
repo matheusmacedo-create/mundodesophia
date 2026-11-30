@@ -144,8 +144,11 @@ pagar e poder sair sem nada, ou ganhar dinheiro, seria jogo de azar.
   sorteia descontos nos planos (`PADRAO` em `src/raspadinha.js`: Mensal R$ 14,90, Trimestral
   R$ 29,90, Vitalício R$ 59,90, válidos por 48 h).
 - **Desconto ganho**: o botão gera o PIX do plano na própria página, com a oferta do plano no
-  carrinho e o total com desconto em `amount` (a API não aceita cupom). Pago, aparece o mesmo link
-  de acesso de uma assinatura comum (`ACESSO_LINK`), e o desconto não vale de novo (`usado:<ref>`).
+  carrinho e o preço com desconto no próprio item (a API não aceita cupom, e o campo `amount` foi
+  ignorado no teste de 30/11). Pago, aparece o mesmo link de acesso de uma assinatura comum
+  (`ACESSO_LINK`), e o desconto não vale de novo (`usado:<ref>`).
+- **Trava de valor**: se a Unico Pag devolver um total diferente do prometido (desconto ou R$ 2),
+  o Worker não mostra o PIX (ele vence sem pagamento) e a página explica. Ninguém paga a mais.
 - **Paga**: só aparece quando há pelo menos um conteúdo com link marcado para ela no painel (e o
   PIX direto configurado). O PIX vai com o produto `raspadinha-sophya`, nome "Conteúdo Digital"
   (a Unico Pag cria o produto na primeira venda). Pago, o prêmio é sorteado uma vez e guardado no
@@ -249,6 +252,7 @@ Para voltar o Worker a uma versão anterior: Cloudflare → Workers & Pages → 
 Deployments → Rollback (a última versão sem o painel é `7a0840c8-6488-444b-8d9d-51b3ab262a38`).
 Voltar o código não apaga o que foi salvo no painel.
 A versão de antes do visual escuro da página antiga (30/11) é `d84bd9ad-9123-4fbe-b257-f50c6cdd0412`.
+A versão de antes da raspadinha (30/11) é `bbb81eee-6627-43cc-a6e8-3deb5970394b`.
 
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo

@@ -54,6 +54,7 @@ function criarCache() {
 function criarUnico() {
   const pagamentos = new Map();
   let n = 0;
+  const precoDaOferta = {}; // hash da oferta → preço que a Unico Pag usaria no lugar do enviado
   async function responder(url, init) {
     const u = new URL(url);
     const caminho = u.pathname.replace("/public/v1", "");
@@ -62,8 +63,9 @@ function criarUnico() {
     if (caminho === "/me") return Response.json({ user: { email: "loja@exemplo.com" }, document: "" });
     if (caminho === "/payments" && metodo === "POST") {
       const hash = "tx" + ++n + "abc";
-      const subtotal = corpo.cart.reduce((s, i) => s + i.price * i.quantity, 0);
-      const total = corpo.amount != null ? corpo.amount : subtotal;
+      // Como a Unico Pag real (teste de 30/11): o desconto por "amount" é ignorado.
+      const subtotal = corpo.cart.reduce((s, i) => s + (precoDaOferta[i.hash] || i.price) * i.quantity, 0);
+      const total = subtotal;
       pagamentos.set(hash, { corpo, status: "waiting_payment" });
       return Response.json({ hash, payment_status: "waiting_payment", amount: subtotal, amount_total: total, pix: { pix_qr_code: "00020126PIX" + hash, pix_base64: "iVBORw0KGgo=" } }, { status: 201 });
     }
@@ -71,7 +73,7 @@ function criarUnico() {
     if (m && pagamentos.has(m[1])) return Response.json({ hash: m[1], payment_status: pagamentos.get(m[1]).status });
     return Response.json({ error: "não encontrado" }, { status: 404 });
   }
-  return { pagamentos, responder, pagar: h => { pagamentos.get(h).status = "paid"; } };
+  return { pagamentos, responder, precoDaOferta, pagar: h => { pagamentos.get(h).status = "paid"; } };
 }
 
 let env, cache, unico, pend;
@@ -251,8 +253,7 @@ describe("desconto ganho", () => {
     assert.equal(r.dados.valor, g.premio.preco);
     assert.equal(r.dados.plano, g.premio.plano);
     const { corpo } = unico.pagamentos.get(r.dados.hash);
-    assert.equal(corpo.cart[0].price, Math.round(g.premio.de * 100), "preço cheio no carrinho");
-    assert.equal(corpo.amount, Math.round(g.premio.preco * 100), "total com desconto");
+    assert.equal(corpo.cart[0].price, Math.round(g.premio.preco * 100), "preço com desconto no item");
     assert.match(corpo.cart[0].hash, /^[a-z0-9]{10}$/, "oferta do plano na Unico Pag");
     // pago: a página do plano recebe o acesso, como uma assinatura comum
     unico.pagar(r.dados.hash);
@@ -261,6 +262,16 @@ describe("desconto ganho", () => {
     assert.match(st.dados.acesso, /^https:\/\/telegram\.me\/mundodesophya_bot\?start=pago_/);
     const de_novo = await chamar("/api/raspadinha/resgatar", { method: "POST", corpo: { ref: g.ref } });
     assert.equal(de_novo.status, 410);
+  });
+
+  test("se a Unico Pag cobrar outro valor, o PIX não aparece", async () => {
+    const { dados: g } = await chamar("/api/raspadinha/gratis", { method: "POST", corpo: {} });
+    const ofertas = { mensal: "9vojh2ujyf", trimestral: "fwfaray9lc", vitalicio: "m4w6jm378v" };
+    unico.precoDaOferta[ofertas[g.premio.plano]] = Math.round(g.premio.de * 100);
+    const r = await chamar("/api/raspadinha/resgatar", { method: "POST", corpo: { ref: g.ref } });
+    assert.equal(r.status, 502);
+    assert.equal(r.dados.cobrado, g.premio.de);
+    assert.equal(r.dados.codigo, undefined, "sem código PIX para pagar");
   });
 
   test("vale adulterado ou vencido não vale", async () => {

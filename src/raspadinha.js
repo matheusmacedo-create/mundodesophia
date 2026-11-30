@@ -221,7 +221,7 @@ async function criarPix(request, env) {
     tracking: rastreio(corpo),
     metadata: { pagina: "raspadinha", visitor_id: curto(corpo.metadata && corpo.metadata.visitor_id) },
   });
-  return pixCriado(env, r, { plano: "raspadinha", tipo: "raspadinha" }, preco);
+  return pixCriado(env, r, { plano: "raspadinha", tipo: "raspadinha" }, preco, true);
 }
 
 async function status(request, env) {
@@ -276,16 +276,16 @@ async function resgatar(request, env) {
   const r = await unico(env, "POST", "/payments", {
     payment_method: "pix",
     installments: 1,
-    // Preço cheio da oferta no carrinho e o total com desconto em amount (o desconto da Unico Pag).
-    cart: [{ hash: oferta[1], title: "Assinatura Digital", price: centavos(pl.preco), quantity: 1 }],
-    amount: centavos(premio.preco),
+    // O preço com desconto vai no próprio item: a Unico Pag ignorou o desconto por "amount" (teste
+    // em produção, 30/11: pediu 2990 e cobrou 3990). pixCriado confere o total antes de mostrar.
+    cart: [{ hash: oferta[1], title: "Assinatura Digital", price: centavos(premio.preco), quantity: 1 }],
     customer: cliente,
     postback_url: await avisoURL(request, env),
     ip_address: ip || undefined,
     tracking: rastreio(corpo),
     metadata: { plano: pl.id, pagina: "raspadinha", cupom: quem.ref, visitor_id: curto(corpo.metadata && corpo.metadata.visitor_id) },
   });
-  return pixCriado(env, r, { plano: pl.id, cupom: quem.ref }, premio.preco);
+  return pixCriado(env, r, { plano: pl.id, cupom: quem.ref }, premio.preco, true);
 }
 
 /* ---------- PIX: peças comuns ---------- */
@@ -296,13 +296,19 @@ function rastreio(corpo) {
   return { src: curto(tr.src), utm_source: curto(tr.utm_source), utm_campaign: curto(tr.utm_campaign), utm_content: curto(tr.utm_content), utm_term: curto(tr.utm_term) };
 }
 
-async function pixCriado(env, r, extra, preco) {
+// exato: o total cobrado tem que ser o preço prometido (desconto). Se a Unico Pag cobrar outro
+// valor, o PIX não é mostrado (fica sem pagar e vence sozinho): ninguém paga mais do que viu.
+async function pixCriado(env, r, extra, preco, exato) {
   const d = r.dados || {};
   const qr = d.pix && d.pix.pix_qr_code;
   if (r.status >= 300 || d.errors || !d.hash || !qr) {
     console.log("raspadinha: falha ao criar PIX", r.status, JSON.stringify(d).slice(0, 500));
     const motivo = [d.message, d.error, typeof d.errors === "string" ? d.errors : d.errors && Object.keys(d.errors).join(",")].filter(Boolean).join(" | ").slice(0, 200);
     return json(502, { erro: "não foi possível gerar o PIX", status: r.status, motivo });
+  }
+  if (exato && +d.amount_total !== centavos(preco)) {
+    console.log("raspadinha: total diferente do prometido", d.hash, d.amount_total, centavos(preco));
+    return json(502, { erro: "a Unico Pag não aplicou o desconto", cobrado: (+d.amount_total || 0) / 100, prometido: +preco });
   }
   const t = crypto.randomUUID();
   const valor = (+d.amount_total || centavos(preco)) / 100;
