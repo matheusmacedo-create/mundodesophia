@@ -268,6 +268,11 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   .tile.is-locked img{filter:blur(18px) saturate(1.1);transform:scale(1.2)}
   .tile.is-leve img{filter:blur(7px) saturate(1.05);transform:scale(1.08)}
   .tile.is-leve:hover img{transform:scale(1.12)}
+  /* "pre": a imagem já foi desfocada no envio pelo painel (o original nunca sai do aparelho de quem
+     enviou). No desfoque leve ela aparece como veio; no total ganha mais um pouco de desfoque. */
+  .tile.is-locked.pre img{filter:blur(10px) saturate(1.1);transform:scale(1.12)}
+  .tile.is-leve.pre img,.tile.is-leve.pre:hover img{filter:none;transform:none}
+  .rascunho{position:fixed;left:50%;top:64px;z-index:90;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:#2b1a21;color:#fff;font-size:12.5px;font-weight:900;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);pointer-events:none}
   html.dark .tile::before{filter:brightness(.5) saturate(1.2)}
   .tile:hover img{transform:scale(1.05)}
   .tile.is-locked:hover img{transform:scale(1.24)}
@@ -407,6 +412,12 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
 <script>
 (() => {
   "use strict";
+  // Pré-visualização do painel (/admin): ?rascunho mostra o que ainda não foi salvo, guardado
+  // neste navegador pelo painel. Nesse modo nada é medido (Pixel e GA4 ficam desligados).
+  const RASCUNHO = new URLSearchParams(location.search).has("rascunho");
+  if (RASCUNHO) {
+    try { const r = JSON.parse(localStorage.getItem("ms_rascunho")); if (r && Array.isArray(r.planos)) window.OFERTAS = r; } catch (e) {}
+  }
   const C = window.OFERTAS;
   const doc = document, ROOT = doc.documentElement;
   const gate = doc.getElementById("gate"), app = doc.getElementById("app");
@@ -747,7 +758,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
       // Prévia grátis só aparece como grátis quando a foto existe; sem foto, fica bloqueada como as outras.
       // Bloqueadas: "leve" deixa ver a silhueta (só o cadeado); as outras ficam bem desfocadas,
       // com "Assine para ver" e o botão Desbloquear.
-      const cls = free ? "is-free" : leve ? "is-locked is-leve" : "is-locked";
+      const cls = (free ? "is-free" : leve ? "is-locked is-leve" : "is-locked") + (it.pre ? " pre" : "");
       const lock = leve ? `<span class="lock"><i>${I.lock}</i></span>`
         : `<span class="lock"><i>${I.lock}</i><b>${esc(L.locked)}</b><span class="unlock">${esc(L.unlock)}</span></span>`;
       return `<button type="button" class="tile g${i % 6 + 1} ${cls}" data-i="${i}" data-kind="${video ? "video" : "foto"}" aria-label="${esc(L.lockedAria)}">
@@ -1123,6 +1134,7 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   let pixelOn = false, gaOn = false, viewed = false, vo = null;
 
   function loadTags() {
+    if (RASCUNHO) return;
     if (!pixelOn && /^\d{8,20}$/.test(PIXEL)) {
       pixelOn = true;
       // Código base oficial da Meta.
@@ -1246,8 +1258,8 @@ if(th==="dark"||(th!=="light"&&window.matchMedia&&matchMedia("(prefers-color-sch
   }
 
   function renderApp() {
-    prepAntifraude();
-    app.innerHTML = appHTML();
+    if (!RASCUNHO) prepAntifraude();
+    app.innerHTML = appHTML() + (RASCUNHO ? '<div class="rascunho">Pré-visualização · não salvo</div>' : "");
     wireImages(app);
     select(sel);
     filter(tab, true);

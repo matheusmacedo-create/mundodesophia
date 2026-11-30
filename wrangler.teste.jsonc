@@ -1,0 +1,15 @@
+{
+  // Versão de TESTE do Worker, em mundodesophia-teste.6mb-app.workers.dev: mesmo código de
+  // wrangler.inline.jsonc, sem domínio próprio. Usa o MESMO KV da produção, então o que se salva
+  // no painel de teste é o conteúdo de verdade. Páginas: /exclusivo/ e /exclusivo/admin/.
+  // Publicar: veja PUBLICAR.md ("Versão de teste").
+  "name": "mundodesophia-teste",
+  "main": "dist/worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
+  "workers_dev": true,
+  "preview_urls": false,
+  "kv_namespaces": [
+    { "binding": "DADOS", "id": "58dffc23b8944aa19af1cf213845366e" }
+  ]
+}

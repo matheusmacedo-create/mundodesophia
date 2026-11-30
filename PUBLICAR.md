@@ -5,11 +5,40 @@
 | meuexclusivo.mundodesophya.com | Worker `mundodesophia` (domínio próprio do Worker) | `public/exclusivo/` |
 | bio.mundodesophya.com | Projeto Pages `sophya-bio` | `public/bio/` |
 | meularanjinha.mundodesophya.com | Projeto Pages `sophya-meularanjinha` ("Em breve" antigo, sem uso) | — |
+| mundodesophia-teste.6mb-app.workers.dev/exclusivo/ | Worker `mundodesophia-teste` (versão de teste, mesmo conteúdo da produção) | `public/` |
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
-Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
-Lá também ficam os stories, a conversa da aba Mensagens e o desfoque de cada prévia.
+Preços, planos, textos, fotos, stories, prévias e a conversa da aba Mensagens são editados no
+**painel** (`/admin`, abaixo). O `public/exclusivo/ofertas.js` é o conteúdo inicial: vale até a
+primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas.js?padrao=1`).
+
+## Painel (/admin)
+
+| Versão | Endereço do painel |
+| --- | --- |
+| Produção | https://meuexclusivo.mundodesophya.com/admin/ |
+| Teste | https://mundodesophia-teste.6mb-app.workers.dev/exclusivo/admin/ |
+
+- **Senha**: secret `ADMIN_SENHA` de cada Worker (Cloudflare → Workers & Pages → `mundodesophia`
+  ou `mundodesophia-teste` → Settings → Variables and Secrets). Para trocar, edite o secret: as
+  sessões abertas caem na hora. A sessão dura 7 dias; 8 senhas erradas seguidas bloqueiam aquele
+  IP por 15 minutos.
+- **Onde fica**: KV `mundodesophia-dados` (binding `DADOS`). A chave `config` tem o conteúdo
+  atual; `hist:*` as últimas 30 versões (aba Histórico, com Restaurar); `arq:*` as fotos e vídeos,
+  servidos em `/m/...`. Teste e produção usam o mesmo KV.
+- **Salvar**: a página atualiza na hora para quem salvou e em até 30 s para o resto (cópia em cada
+  local da Cloudflare). Se duas pessoas editam ao mesmo tempo, o painel avisa antes de salvar por
+  cima. "Pré-visualizar" mostra o que ainda não foi salvo (`/?rascunho=1`, sem Pixel nem GA4).
+- **Fotos**: o painel reduz as fotos e tira os dados do arquivo (como a localização) antes de
+  enviar. Prévias bloqueadas são desfocadas no próprio aparelho de quem envia: o original nunca
+  vai para a internet (a página marca essas prévias com `pre`). Vídeos vão como estão.
+- **Limites**: 25 MB por arquivo (limite do KV). O R2 da conta está desligado; se um dia precisar
+  de vídeos maiores, ligue o R2 no painel da Cloudflare e troque o armazenamento em
+  `src/dinamico.js`. Avançado → "Limpar arquivos sem uso" apaga o que nenhuma versão usa.
+- **O painel não muda**: a bio (`public/bio/`) nem o checkout (`checkout/`).
+- **Código**: `public/exclusivo/admin/index.html` (tela) e `src/dinamico.js` (API, `/m/...` e
+  `ofertas.js` salvo).
 
 ## Meu Exclusivo: tema, moeda e stories
 
@@ -91,6 +120,12 @@ para `public/exclusivo/fp.min.js`.
 npx wrangler deploy
 ```
 
+Depois da primeira publicação com o painel, crie o secret da senha (pede a senha no terminal):
+
+```bash
+npx wrangler secret put ADMIN_SENHA
+```
+
 ## Publicar de uma sessão do Claude na nuvem
 
 Nessas sessões o token da Cloudflare fica salvo no ambiente e o proxy o injeta nas chamadas
@@ -100,11 +135,19 @@ vão embutidos no script. Use `proxy-injected` no lugar do token.
 Worker (meuexclusivo):
 
 ```bash
-node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}'
+node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}' --dinamico
 ```
 
 ```bash
 CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 deploy -c wrangler.inline.jsonc
+```
+
+`--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
+com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
+(nunca na linha de comando):
+
+```bash
+CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 secret put ADMIN_SENHA -c wrangler.inline.jsonc < arquivo-com-a-senha
 ```
 
 Bio (Pages `sophya-bio`, ramo de produção `main`):

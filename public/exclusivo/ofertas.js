@@ -1,6 +1,10 @@
 /* =====================================================================
-   OFERTAS DA PÁGINA — edite só este arquivo para mudar preços, planos,
-   textos e links. O layout (index.html) se ajusta sozinho.
+   OFERTAS DA PÁGINA — CONTEÚDO INICIAL.
+   Depois que alguém salva no painel (meuexclusivo.mundodesophya.com/admin),
+   a página passa a usar o que foi salvo lá, e mudar este arquivo não muda
+   mais a página: ele fica como modelo (ofertas.js?padrao=1). Veja PUBLICAR.md.
+
+   Preços, planos, textos e links. O layout (index.html) se ajusta sozinho.
 
    • Textos podem ser uma frase só (vale para todos os idiomas)
      ou { pt: "...", en: "...", es: "..." }.
