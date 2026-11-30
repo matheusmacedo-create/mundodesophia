@@ -124,7 +124,7 @@
   <p class="hello">Bem-vindo ao meu mundo 💋</p>
 
   <nav class="links" aria-label="Links">
-    <a class="btn" href="https://worker-production-9662.up.railway.app/fb" rel="noopener" data-track="telegram" data-telegram>
+    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram" data-telegram>
       <span class="thumb t1" aria-hidden="true">
         <img src="img/link-telegram.jpg" alt="" onerror="this.remove()">
         <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg></span>
@@ -168,7 +168,7 @@
   var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|Bytedance|TikTok/i.test(navigator.userAgent);
 
   /* Uma bio por rede (reunião de 30/11): cada rede tem o seu endereço e o seu link do Telegram,
-     para o bot saber de onde veio cada pessoa. Os links são os que o bot usa para cada rede.
+     para o bot da Sophya (mundodesophya_bot) saber de onde veio cada pessoa pelo ?start=.
        Instagram: bio.mundodesophya.com/instagram
        TikTok:    bio.mundodesophya.com/tiktok
        Facebook:  bio.mundodesophya.com/fb
@@ -177,8 +177,8 @@
      único da bio até aqui. */
   var TELEGRAM = {
     instagram: "https://telegram.me/mundodesophya_bot?start=instagram",
-    tiktok: "https://worker-production-9662.up.railway.app/tiktok",
-    facebook: "https://worker-production-9662.up.railway.app/fb"
+    tiktok: "https://telegram.me/mundodesophya_bot?start=tiktok",
+    facebook: "https://telegram.me/mundodesophya_bot?start=fb"
   };
   var pela = function (v) {
     v = String(v || "").toLowerCase();

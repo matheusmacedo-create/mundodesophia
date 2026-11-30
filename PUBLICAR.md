@@ -67,8 +67,8 @@ daquela rede, para o bot separar de onde veio cada pessoa (`TELEGRAM` em `public
 | Rede | Endereço para pôr na bio da rede | Telegram |
 | --- | --- | --- |
 | Instagram | https://bio.mundodesophya.com/instagram | https://telegram.me/mundodesophya_bot?start=instagram |
-| TikTok | https://bio.mundodesophya.com/tiktok | https://worker-production-9662.up.railway.app/tiktok |
-| Facebook | https://bio.mundodesophya.com/fb | https://worker-production-9662.up.railway.app/fb |
+| TikTok | https://bio.mundodesophya.com/tiktok | https://telegram.me/mundodesophya_bot?start=tiktok |
+| Facebook | https://bio.mundodesophya.com/fb | https://telegram.me/mundodesophya_bot?start=fb |
 
 Um domínio com o nome da rede (ex.: `tiktok.mundodesophya.com` ligado ao projeto Pages
 `sophya-bio`) também escolhe a rede sozinho. Sem rede no endereço (ex.: só
