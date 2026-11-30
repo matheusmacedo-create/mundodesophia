@@ -59,13 +59,23 @@ primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas
   aviso "O chat é só para assinantes", cujo botão abre os planos. Uma mensagem com `img` vira um
   vídeo bloqueado (desfocado), com o texto como legenda.
 
-## Bio: Telegram por origem
+## Bio: uma por rede
 
-O botão "Meu conteúdo Exclusivo" muda o `?start=` do bot conforme a origem da visita, para o
-bot separar Facebook, Instagram, TikTok e direto (`START` em `public/bio/index.html`). A origem
-vem, nesta ordem, do `utm_source` do link, do navegador do app (Instagram, Facebook, TikTok),
-do site de onde a pessoa veio e da última origem guardada pelo `rastreio.js`. O jeito mais
-seguro é pôr `?utm_source=instagram`, `?utm_source=tiktok` etc. no link da bio de cada rede.
+Cada rede tem o seu endereço de bio, e o botão "Meu conteúdo Exclusivo" leva ao link do Telegram
+daquela rede, para o bot separar de onde veio cada pessoa (`TELEGRAM` em `public/bio/index.html`):
+
+| Rede | Endereço para pôr na bio da rede | Telegram |
+| --- | --- | --- |
+| Instagram | https://bio.mundodesophya.com/instagram | https://telegram.me/mundodesophya_bot?start=instagram |
+| TikTok | https://bio.mundodesophya.com/tiktok | https://worker-production-9662.up.railway.app/tiktok |
+| Facebook | https://bio.mundodesophya.com/fb | https://worker-production-9662.up.railway.app/fb |
+
+Um domínio com o nome da rede (ex.: `tiktok.mundodesophya.com` ligado ao projeto Pages
+`sophya-bio`) também escolhe a rede sozinho. Sem rede no endereço (ex.: só
+`bio.mundodesophya.com`), vale a origem da visita: `utm_source` do link, navegador do app
+(Instagram, Facebook, TikTok), site de onde a pessoa veio e a última origem guardada pelo
+`rastreio.js`; sem nenhuma, o link do Facebook, que era o único da bio até aqui. O botão do Meu
+Exclusivo leva `utm_source=<rede>&utm_medium=bio`, para a origem chegar até a compra.
 
 ## Rastreamento
 

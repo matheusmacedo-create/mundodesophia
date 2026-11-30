@@ -2,6 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+/* Bio de cada rede: /instagram, /tiktok e /fb servem esta mesma página. Com barra no fim
+   (/instagram/) as imagens buscariam /instagram/img/...: a base volta para a raiz. */
+(function(){if(/^\/(instagram|insta|ig|tiktok|tt|fb|facebook)\/./i.test(location.pathname+"x")){var b=document.createElement("base");b.href="/";document.head.appendChild(b)}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sophia Coutinho</title>
 <meta name="description" content="Links oficiais da Sophia Coutinho.">
@@ -119,7 +124,7 @@
   <p class="hello">Bem-vindo ao meu mundo 💋</p>
 
   <nav class="links" aria-label="Links">
-    <a class="btn" href="https://telegram.me/mundodesophya_bot" rel="noopener" data-track="telegram" data-telegram>
+    <a class="btn" href="https://worker-production-9662.up.railway.app/fb" rel="noopener" data-track="telegram" data-telegram>
       <span class="thumb t1" aria-hidden="true">
         <img src="img/link-telegram.jpg" alt="" onerror="this.remove()">
         <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg></span>
@@ -162,23 +167,41 @@
   var d = document, pixelOn = false, gaOn = false;
   var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|Bytedance|TikTok/i.test(navigator.userAgent);
 
-  /* Telegram conforme a origem da visita. O bot separa quem chega pelo Facebook, Instagram,
-     TikTok ou direto pelo ?start= do link, então cada origem leva o seu.
-     Vazio = link sem ?start= (o bot conta como direto). */
-  var TELEGRAM = "https://telegram.me/mundodesophya_bot";
-  var START = { facebook: "fb", instagram: "ig", tiktok: "tiktok", direto: "" }; // ig, tiktok e direto: confirmar com os links do bot
+  /* Uma bio por rede (reunião de 30/11): cada rede tem o seu endereço e o seu link do Telegram,
+     para o bot saber de onde veio cada pessoa. Os links são os que o bot usa para cada rede.
+       Instagram: bio.mundodesophya.com/instagram
+       TikTok:    bio.mundodesophya.com/tiktok
+       Facebook:  bio.mundodesophya.com/fb
+     Um domínio próprio com o nome da rede (ex.: tiktok.mundodesophya.com) também vale.
+     Sem rede no endereço, vale a origem da visita; sem origem, o link do Facebook, que era o
+     único da bio até aqui. */
+  var TELEGRAM = {
+    instagram: "https://telegram.me/mundodesophya_bot?start=instagram",
+    tiktok: "https://worker-production-9662.up.railway.app/tiktok",
+    facebook: "https://worker-production-9662.up.railway.app/fb"
+  };
+  var pela = function (v) {
+    v = String(v || "").toLowerCase();
+    if (/^(ig|insta)/.test(v)) return "instagram";
+    if (/^(fb|face|meta)/.test(v)) return "facebook";
+    if (/^(tt|tiktok|tik)/.test(v)) return "tiktok";
+    return "";
+  };
+  // Rede do endereço: o caminho (/instagram, /tiktok, /fb) ou o nome do domínio.
+  function redeDoEndereco() {
+    var r = pela(location.pathname.split("/")[1]);
+    if (r) return r;
+    var h = location.hostname.toLowerCase();
+    if (/(^|[.-])(insta|instagram|ig)([.-]|$)/.test(h)) return "instagram";
+    if (/(^|[.-])(tiktok|tt)([.-]|$)/.test(h)) return "tiktok";
+    if (/(^|[.-])(fb|facebook)([.-]|$)/.test(h)) return "facebook";
+    return "";
+  }
 
-  // Ordem: utm_source do link (o mais confiável: use ?utm_source=instagram no link da bio de cada
-  // rede), navegador do app, site de onde veio, e a última origem guardada pelo rastreio.js.
+  // Sem rede no endereço: utm_source do link, navegador do app, site de onde veio, e a última
+  // origem guardada pelo rastreio.js.
   function origem() {
     var q = new URLSearchParams(location.search);
-    var pela = function (v) {
-      v = String(v || "").toLowerCase();
-      if (/^(ig|insta)/.test(v)) return "instagram";
-      if (/^(fb|face|meta)/.test(v)) return "facebook";
-      if (/^(tt|tiktok|tik)/.test(v)) return "tiktok";
-      return "";
-    };
     var o = pela(q.get("utm_source"));
     if (o) return o;
     var ua = navigator.userAgent || "";
@@ -195,9 +218,15 @@
     try { o = window.Rastreio ? pela(window.Rastreio.dados().utm_source) : ""; } catch (e) {}
     return o || "direto";
   }
-  var ORIGEM = origem();
+  var REDE = redeDoEndereco();
+  var ORIGEM = REDE || origem();
   var tg = d.querySelector("[data-telegram]");
-  if (tg) tg.href = TELEGRAM + (START[ORIGEM] ? "?start=" + encodeURIComponent(START[ORIGEM]) : "");
+  if (tg) tg.href = TELEGRAM[ORIGEM] || TELEGRAM.facebook;
+  // O Meu Exclusivo leva a rede junto, para a origem da visita chegar até a compra.
+  var ex = d.querySelector('[data-track="meuexclusivo"]');
+  if (ex && ORIGEM !== "direto") {
+    try { var u = new URL(ex.href); u.searchParams.set("utm_source", ORIGEM); u.searchParams.set("utm_medium", "bio"); ex.href = u.toString(); } catch (e) {}
+  }
 
   if (/^\d{8,20}$/.test(PIXEL)) {
     pixelOn = true;
