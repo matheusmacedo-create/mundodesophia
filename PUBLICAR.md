@@ -160,6 +160,7 @@ CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 d
 Para voltar o Worker a uma versão anterior: Cloudflare → Workers & Pages → `mundodesophia` →
 Deployments → Rollback (a última versão sem o painel é `7a0840c8-6488-444b-8d9d-51b3ab262a38`).
 Voltar o código não apaga o que foi salvo no painel.
+A versão de antes do visual escuro da página antiga (30/11) é `d84bd9ad-9123-4fbe-b257-f50c6cdd0412`.
 
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
@@ -180,6 +181,7 @@ curl -sS -X POST "https://api.cloudflare.com/client/v4/accounts/085790afcfc10c94
 ```
 
 Para voltar a bio a uma versão anterior: Cloudflare → Pages → `sophya-bio` → Deployments → Rollback.
+A bio de antes de ter um endereço por rede (30/11) é o deployment `721b8e27-2f16-46af-b1d8-4b9fb78c2cac`.
 
 ## Checkout (Unico Pag)
 
