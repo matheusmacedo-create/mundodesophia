@@ -378,6 +378,9 @@
       close: "Fechar",
       bio: "Voltar para a bio",
       adults: "Conteúdo para maiores de 18 anos.",
+      privacy: "Política de Privacidade",
+      terms: "Termos de Uso",
+      deletion: "Exclusão de dados",
       heroCta: "Quero ver tudo",
       heroNote: v => `A partir de <b>${v}/dia</b> · acesso na hora`,
       stepsTitle: "Como funciona",
@@ -426,6 +429,9 @@
       close: "Close",
       bio: "Back to bio",
       adults: "Content for adults 18+ only.",
+      privacy: "Privacy Policy",
+      terms: "Terms of Use",
+      deletion: "Data deletion",
       heroCta: "I want to see it all",
       heroNote: v => `From <b>${v}/day</b> · instant access`,
       stepsTitle: "How it works",
@@ -474,6 +480,9 @@
       close: "Cerrar",
       bio: "Volver a la bio",
       adults: "Contenido solo para mayores de 18 años.",
+      privacy: "Política de Privacidad",
+      terms: "Términos de Uso",
+      deletion: "Eliminación de datos",
       heroCta: "Quiero verlo todo",
       heroNote: v => `Desde <b>${v}/día</b> · acceso inmediato`,
       stepsTitle: "Cómo funciona",
@@ -561,6 +570,14 @@
   };
   const avaHTML = cls => `<div class="ava ${cls || ""}"><span aria-hidden="true">${esc(String(P.nome || "?").trim().charAt(0).toUpperCase())}</span>${P.avatar ? `<img src="${esc(P.avatar)}" alt="">` : ""}</div>`;
   const langsHTML = () => `<div class="langs" role="group" aria-label="${esc(L.lang)}">${Object.keys(UI).map(k => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${k.toUpperCase()}</button>`).join("")}</div>`;
+  // Links obrigatórios do rodapé (OFERTAS.links: privacidade, termos, exclusao). Vazio esconde.
+  const legalHTML = () => {
+    const lk = C.links || {};
+    const itens = [["privacidade", L.privacy], ["termos", L.terms], ["exclusao", L.deletion]]
+      .filter(([k]) => lk[k])
+      .map(([k, rotulo]) => `<a href="${esc(lk[k])}" rel="noopener">${esc(rotulo)}</a>`);
+    return itens.length ? `<p class="legal">${itens.join(" · ")}</p>` : "";
+  };
   const trustHTML = () => `<ul class="trust"><li>${I.shield}${esc(L.trust[0])}</li><li>${I.bolt}${esc(L.trust[1])}</li><li>${I.calendar}${esc(L.trust[2])}</li></ul>`;
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
@@ -696,6 +713,7 @@
     <footer>
       <p>© ${year} ${esc(C.marca || P.nome)} · ${esc(L.adults)}</p>
       ${C.links && C.links.bio ? `<p><a href="${esc(C.links.bio)}">${esc(L.bio)}</a></p>` : ""}
+      ${legalHTML()}
     </footer>
 
     <div class="sticky" aria-hidden="true" inert>

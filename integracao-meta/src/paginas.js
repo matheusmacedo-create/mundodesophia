@@ -238,6 +238,8 @@ ${indexar ? "" : '<meta name="robots" content="noindex">\n'}<meta name="color-sc
 ${conteudo}
 </main>
 <footer class="rodape">
+  <p><a href="/privacidade">Política de Privacidade</a> · <a href="/termos">Termos de Uso</a> ·
+  <a href="/exclusao-de-dados">Exclusão de dados</a></p>
   <p>Mantido por ${escapeHtml(c.nome)}. Contato: ${contato(c)}.</p>
   <p>Instagram, Facebook e Messenger são marcas da Meta Platforms, Inc. Esta ferramenta é
   independente: não pertence à Meta e não é operada por ela.</p>
