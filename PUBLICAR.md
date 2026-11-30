@@ -108,10 +108,29 @@ O CSS e o script personalizados do checkout valem para a loja inteira, que tamb�
 produtos. Por isso o visual da página só entra nessas três ofertas:
 
 - `checkout/script.html` é o "Script personalizado": põe `ms-sophya` e `ms-<plano>` no `<html>`
-  quando o endereço é de uma das ofertas.
+  quando o endereço é de uma das ofertas, e monta o pagamento em janelas (abaixo).
 - `checkout/sophya.css` fica no fim do "CSS personalizado", depois do CSS que a loja já usa.
-  Toda regra começa com `html.ms-sophya`, então as outras ofertas não mudam.
+  Toda regra começa com `html.ms-sophya` (ou `.ms-…`, as janelas que só o script cria), então as
+  outras ofertas não mudam. A primeira linha do CSS da loja carrega as fontes:
+  `@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap");`
+
+Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
+
+1. A pessoa preenche WhatsApp, nome, e-mail e CPF e toca em "Continuar para o pagamento".
+   O formulário de pagamento da Unico Pag fica escondido.
+2. Abre a janela "Como você prefere pagar?": PIX ou cartão.
+3. PIX: o script marca PIX e aperta o "Finalizar" do checkout. Quando o código PIX aparece na
+   página (começa com `000201`), a janela mostra o QR, o botão "Copiar código e abrir o app do
+   banco" (copia e mostra atalhos para Nubank, Inter, PicPay e Mercado Pago) e o copia e cola.
+4. Cartão: o próprio formulário do checkout vira a janela, só com número, validade e CVV
+   (parcelas ficam em 1x e escondidas). Ao finalizar, a janela mostra "Validando com o seu
+   banco…" e sai da frente quando o banco abre o 3D Secure.
+5. Resultado: "Compra confirmada!" ou "Pagamento não aprovado" (com "Pagar com PIX" e "Usar outro
+   cartão"). O script lê o resultado do texto que o checkout mostra ("pagamento aprovado",
+   "recusado", "não autorizado"…) ou de um endereço de obrigado.
+
+O 3D Secure em si é da Unico Pag e da adquirente: o checkout personalizado não liga nem desliga.
 
 Plano novo: acrescente a oferta em `planos` no script e uma linha `.ms-<plano> … ::before` com o
-resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres e scripts com
-`function (`, `fetch` ou `innerHTML`.
+resumo do plano no CSS. O painel recusa CSS com mais de 50.000 caracteres (hoje o CSS da loja
+inteiro fica perto de 48.800) e scripts com `function (`, `fetch` ou `innerHTML`.

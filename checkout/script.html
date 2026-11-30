@@ -1,9 +1,298 @@
 <script>
 {
+  // Só nas ofertas da Assinatura Digital (Meu Exclusivo). Regras do painel: veja PUBLICAR.md.
   const planos = { "9vojh2ujyf": "mensal", "fwfaray9lc": "trimestral", "m4w6jm378v": "vitalicio" };
   const oferta = (location.pathname.split("/")[1] || "").toLowerCase();
-  if (planos[oferta]) {
-    document.documentElement.classList.add("ms-sophya", "ms-" + planos[oferta]);
+  let plano = planos[oferta];
+  try {
+    if (plano) sessionStorage.setItem("ms-sophya", plano);
+    else plano = sessionStorage.getItem("ms-sophya");
+  } catch (e) {}
+
+  if (plano) {
+    const H = document.documentElement;
+    H.classList.add("ms-sophya", "ms-" + plano);
+
+    const $ = s => document.querySelector(s);
+    const el = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt) e.textContent = txt;
+      return e;
+    };
+    const total = () => ((($(".uc-summary-total span:last-child") || {}).textContent) || "").trim();
+    const campos = ["#phone_number", "#name", "#email", "#cpf"];
+
+    // ── Janela (popup) ──────────────────────────────────────────────
+    const ov = el("div", "ms-ov");
+    const box = el("div", "ms-box");
+    ov.append(box);
+    ov.addEventListener("click", e => { if (e.target === ov && podeFechar) fechar(); });
+
+    let modo = "";
+    let podeFechar = true;
+    let vigia = 0;
+    let limite = 0;
+
+    const parar = () => { clearInterval(vigia); clearTimeout(limite); vigia = 0; };
+    const fechar = () => {
+      parar();
+      modo = "";
+      H.classList.remove("ms-aberto", "ms-v-cartao", "ms-3ds");
+      ov.remove();
+    };
+    const abrir = (nome, travar) => {
+      modo = nome;
+      podeFechar = !travar;
+      box.replaceChildren();
+      box.className = "ms-box ms-box--" + nome;
+      H.classList.remove("ms-v-cartao", "ms-3ds");
+      H.classList.add("ms-aberto");
+      if (!ov.isConnected) document.body.append(ov);
+      if (podeFechar) {
+        const x = el("button", "ms-x", "×");
+        x.type = "button";
+        x.setAttribute("aria-label", "Fechar");
+        x.addEventListener("click", fechar);
+        box.append(x);
+      }
+    };
+    const titulo = (t, sub) => {
+      box.append(el("h3", "ms-h", t));
+      if (sub) box.append(el("p", "ms-sub", sub));
+    };
+    const botao = (txt, cls, acao) => {
+      const b = el("button", "ms-b " + (cls || ""), txt);
+      b.type = "button";
+      b.addEventListener("click", acao);
+      box.append(b);
+      return b;
+    };
+    const carregando = (t, sub) => {
+      box.append(el("div", "ms-spin"));
+      titulo(t, sub);
+    };
+
+    // ── Resultado: lido do que o próprio checkout mostra ────────────
+    const textoPagina = () => {
+      const t = document.body.innerText || "";
+      return ov.isConnected ? t.split(ov.innerText || "\u0000").join(" ") : t;
+    };
+    const aprovado = () =>
+      /obrigad|thank|sucesso|success|upsell/i.test(location.pathname) ||
+      /(pagamento|compra|pedido)\s+(aprovad|confirmad|realizad)/i.test(textoPagina());
+    const recusado = () =>
+      /recusad|negad|n[aã]o autorizad|n[aã]o aprovad|falha no pagamento|transa[cç][aã]o n[aã]o/i.test(textoPagina());
+
+    const confirmado = () => {
+      parar();
+      abrir("ok", false);
+      box.append(el("div", "ms-ico ms-ico--ok", "✓"));
+      titulo("Compra confirmada!", "Seu acesso chega agora no WhatsApp que você informou. O comprovante vai para o seu e-mail.");
+      botao("Fechar", "ms-b--sec", fechar);
+    };
+    const negado = () => {
+      parar();
+      abrir("negado", false);
+      box.append(el("div", "ms-ico ms-ico--no", "!"));
+      titulo("Pagamento não aprovado", "O banco não autorizou esta compra. Nada foi cobrado. Tente outro cartão ou pague com PIX, que aprova na hora.");
+      botao("Pagar com PIX", "", pagarPix);
+      botao("Usar outro cartão", "ms-b--sec", () => {
+        const n = $("#card_number");
+        if (n) { n.value = ""; n.dispatchEvent(new Event("input", { bubbles: true })); }
+        pagarCartao();
+      });
+    };
+
+    // ── PIX: gera na hora e mostra QR, copia e cola e o botão do banco ──
+    const acharPix = () => {
+      for (const i of document.querySelectorAll("#uc-checkout input, #uc-checkout textarea")) {
+        if (/^000201/.test((i.value || "").trim())) return i.value.trim();
+      }
+      const m = (document.body.innerText || "").match(/000201[\x21-\x7e]{40,}/);
+      return m ? m[0] : "";
+    };
+    const acharQr = () => {
+      for (const i of document.querySelectorAll("#uc-checkout img")) {
+        const s = i.getAttribute("src") || "";
+        if (/^data:image|qr/i.test(s) && !/payment-methods/.test(s) && i.naturalWidth >= 80) return s;
+      }
+      return "";
+    };
+    const copiar = (txt, b) => {
+      const ok = () => { b.textContent = "Código copiado ✓"; b.classList.add("ms-b--feito"); };
+      const plano_b = () => {
+        const t = el("textarea");
+        t.value = txt;
+        t.setAttribute("readonly", "");
+        t.style.cssText = "position:fixed;opacity:0;top:0";
+        document.body.append(t);
+        t.select();
+        try { document.execCommand("copy"); ok(); } catch (e) {}
+        t.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, plano_b);
+      else plano_b();
+    };
+    const bancos = [
+      ["Nubank", "nubank://"],
+      ["Inter", "bancointer://"],
+      ["PicPay", "picpay://"],
+      ["Mercado Pago", "mercadopago://"]
+    ];
+    const mostrarPix = codigo => {
+      abrir("pix", false);
+      titulo("Pague com PIX", "Valor: " + total() + " · aprovação na hora");
+      const qr = acharQr();
+      if (qr) {
+        const img = el("img", "ms-qr");
+        img.src = qr;
+        img.alt = "QR Code PIX";
+        box.append(img);
+      }
+      const banco = botao("Copiar código e abrir o app do banco", "ms-b--banco", () => {
+        copiar(codigo, banco);
+        lista.classList.add("ms-bancos--on");
+      });
+      const lista = el("div", "ms-bancos");
+      lista.append(el("p", "ms-sub", "Código copiado. Escolha o seu banco, entre em Pix › Copia e Cola e cole o código:"));
+      const grade = el("div", "ms-grade");
+      for (const [nome, url] of bancos) {
+        const a = el("a", "ms-banco", nome);
+        a.href = url;
+        grade.append(a);
+      }
+      lista.append(grade);
+      lista.append(el("p", "ms-mini", "Outro banco? Abra o app dele e escolha Pix › Copia e Cola."));
+      box.append(lista);
+      const campo = el("input", "ms-cod");
+      campo.value = codigo;
+      campo.readOnly = true;
+      campo.addEventListener("focus", () => campo.select());
+      box.append(campo);
+      const cp = botao("Copiar código PIX", "ms-b--sec", () => copiar(codigo, cp));
+      const esp = el("div", "ms-esp");
+      esp.append(el("span", "ms-dot"));
+      esp.append(document.createTextNode(" Aguardando o pagamento… esta tela atualiza sozinha."));
+      box.append(esp);
+      vigia = setInterval(() => { if (aprovado()) confirmado(); }, 1500);
+    };
+    const pagarPix = () => {
+      parar();
+      const aba = $(".uc-payment-tab--pix .uc-payment-tab-head");
+      if (!aba) return;
+      abrir("gerando", true);
+      carregando("Gerando o seu PIX…", "Leva só alguns segundos.");
+      aba.click();
+      setTimeout(() => {
+        const pay = $("#uc-btn-pay");
+        if (pay) pay.click();
+        vigia = setInterval(() => {
+          const c = acharPix();
+          if (c) { parar(); mostrarPix(c); }
+          else if (recusado()) erro();
+        }, 400);
+        limite = setTimeout(erro, 25000);
+      }, 350);
+    };
+    const erro = () => {
+      parar();
+      abrir("erro", false);
+      titulo("Confira os seus dados", "Não deu para gerar o pagamento. Veja se o WhatsApp, o e-mail e o CPF estão certos e tente de novo.");
+      botao("Revisar meus dados", "", () => { fechar(); irParaCampo(); });
+    };
+
+    // ── Cartão: só número, validade e CVV; depois o 3D Secure ───────
+    const pagarCartao = () => {
+      parar();
+      const aba = $(".uc-payment-tab--credit .uc-payment-tab-head");
+      if (aba && !aba.parentNode.classList.contains("uc-payment-tab--active")) aba.click();
+      abrir("cartao", false);
+      box.append(el("div", "ms-cartao-topo"));
+      H.classList.add("ms-v-cartao");
+      const sel = $(".uc-ai-installments select");
+      if (sel && sel.value !== "1") { sel.value = "1"; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      setTimeout(() => { const n = $("#card_number"); if (n) n.focus(); }, 60);
+    };
+    const enviarCartao = () => {
+      const exp = (($("#card_expiration") || {}).value || "").replace(/\D/g, "");
+      const num = (($("#card_number") || {}).value || "").replace(/\D/g, "");
+      const cvv = (($("#card_cvv") || {}).value || "").replace(/\D/g, "");
+      if (num.length < 13) return $("#card_number").focus();
+      if (exp.length < 4) return $("#card_expiration").focus();
+      if (cvv.length < 3) return $("#card_cvv").focus();
+      $("#uc-btn-pay").click();
+      abrir("processando", true);
+      carregando("Validando com o seu banco…", "Se o banco pedir, confirme a compra no app ou com o código por SMS (3D Secure).");
+      const inicio = document.querySelectorAll("iframe").length;
+      vigia = setInterval(() => {
+        if (aprovado()) return confirmado();
+        if (recusado()) return negado();
+        // Desafio 3D Secure do banco: sai da frente para ele aparecer
+        const novo = document.querySelectorAll("iframe").length > inicio;
+        H.classList.toggle("ms-3ds", novo);
+      }, 500);
+      limite = setTimeout(() => { parar(); fechar(); }, 120000);
+    };
+
+    // ── Escolha da forma de pagamento ───────────────────────────────
+    const escolher = () => {
+      abrir("escolha", false);
+      titulo("Como você prefere pagar?", "Total: " + total());
+      const pix = botao("", "ms-op ms-op--pix", pagarPix);
+      pix.append(el("strong", "", "PIX"), el("span", "", "Aprovado na hora · QR Code ou copia e cola"));
+      const cc = botao("", "ms-op ms-op--cc", pagarCartao);
+      cc.append(el("strong", "", "Cartão de crédito"), el("span", "", "Só número, validade e CVV"));
+      box.append(el("p", "ms-mini", "🔒 Pagamento criptografado · compra discreta"));
+    };
+    const irParaCampo = () => {
+      const vazio = campos.map(s => $(s)).find(i => i && !(i.value || "").trim());
+      const alvo = vazio || $("#phone_number");
+      if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.focus(); }
+      return !vazio;
+    };
+
+    // ── Botão principal no lugar do passo 2 ─────────────────────────
+    const cta = el("button", "ms-cta", "Continuar para o pagamento");
+    cta.type = "button";
+    cta.addEventListener("click", () => { if (irParaCampo()) escolher(); });
+    const nota = el("p", "ms-cta-nota", "🔒 PIX ou cartão · acesso liberado na hora");
+
+    // O botão "Finalizar" do checkout vira o do popup do cartão
+    const montar = () => {
+      const sec = $("#uc-section-payment");
+      if (sec && !cta.isConnected) sec.parentNode.insertBefore(cta, sec);
+      if (sec && !nota.isConnected) sec.parentNode.insertBefore(nota, sec);
+      const pay = $("#uc-btn-pay");
+      if (pay && !pay.dataset.ms) {
+        pay.dataset.ms = "1";
+        pay.addEventListener("click", e => {
+          if (modo === "cartao" && e.isTrusted) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            enviarCartao();
+          }
+        }, true);
+      }
+      const mcta = $(".uc-cpx-mobile-cta button, .uc-cpx-mobile-cta a");
+      if (mcta && !mcta.dataset.ms) {
+        mcta.dataset.ms = "1";
+        mcta.addEventListener("click", e => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (irParaCampo()) escolher();
+        }, true);
+      }
+      if (sec && !$(".ms-cartao-voltar")) {
+        const v = el("button", "ms-cartao-voltar", "×");
+        v.type = "button";
+        v.setAttribute("aria-label", "Fechar");
+        v.addEventListener("click", fechar);
+        sec.append(v);
+      }
+    };
+    new MutationObserver(montar).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && podeFechar && modo) fechar(); });
   }
 }
 </script>
