@@ -23,7 +23,8 @@ PageView, Lead (clique para o Telegram) e InitiateCheckout (assinar), com `exter
 Antifraude: a Fingerprint Pro (chave em `ofertas.js` → `antifraude`) só identifica no clique em assinar.
 
 No checkout da Unico Pag, o mesmo pixel está cadastrado na loja (Integrações → Pixels, "Mundo de Sophya"),
-só para o produto Assinatura Digital (`t7n8otumch`): início do checkout, dados de pagamento e compra paga.
+em todos os produtos da loja (os produtos da Sophya são criados aos montes, então uma lista fixa ficaria
+desatualizada): início do checkout, dados de pagamento e compra paga. Vendas de outros produtos da loja também vão para ele.
 A Fingerprint Pro não pode rodar no checkout: a análise de segurança da Unico Pag recusa `fpjscdn.net`.
 
 Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`
