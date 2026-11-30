@@ -157,6 +157,10 @@ node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusiv
 CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 deploy -c wrangler.inline.jsonc
 ```
 
+Para voltar o Worker a uma versão anterior: Cloudflare → Workers & Pages → `mundodesophia` →
+Deployments → Rollback (a última versão sem o painel é `7a0840c8-6488-444b-8d9d-51b3ab262a38`).
+Voltar o código não apaga o que foi salvo no painel.
+
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
 (nunca na linha de comando):
