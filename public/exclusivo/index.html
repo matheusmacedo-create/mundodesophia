@@ -672,7 +672,7 @@
           <div>
             <h3>${esc(t(x.titulo))}</h3>
             <p>${esc(t(x.texto))}</p>
-            <a class="btn soft" href="${esc(x.link || "#")}" rel="noopener">${esc(t(x.botao))}</a>
+            <a class="btn soft" href="${esc(x.link || "#")}" rel="noopener" data-contact>${esc(t(x.botao))}</a>
           </div>
         </section>`).join("")}
 
@@ -776,8 +776,14 @@
   // A barra fixa aparece quando nenhum botão principal de assinatura está na tela.
   function observe() {
     if (io) io.disconnect();
+    if (vo) vo.disconnect();
     seen.clear();
     if (!("IntersectionObserver" in window)) { setSticky(true); return; }
+    const pl = $("#planos", app);
+    if (pl && !viewed) {
+      vo = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { vo.disconnect(); viewPlans(); } }, { threshold: 0.3 });
+      vo.observe(pl);
+    }
     io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); updateSticky(); });
     $$('[data-hero],[data-cta="main"],[data-cta="final"]', app).forEach(el => io.observe(el));
   }
@@ -814,6 +820,7 @@
       openOverlay(v);
     } else {
       openOverlay($(".sheet-bg", app));
+      viewPlans();
     }
   }
 
@@ -827,12 +834,49 @@
     $(".cd", el).textContent = `${L.endsIn} ${d ? d + "d " : ""}${pad(h)}:${pad(mi)}:${pad(s)}`;
   }
 
-  // Avisa Meta Pixel / Google Tag Manager, se estiverem instalados na página.
+  /* ---------- medição: Meta Pixel (e Google Tag Manager, se um dia for instalado) ---------- */
+  // O pixel só carrega depois que a pessoa confirma ter 18+ e só se houver um número em ofertas.js.
+  const PIXEL = String(C.pixelMeta || "").trim();
+  const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent);
+  let pixelOn = false, viewed = false, vo = null;
+
+  function loadPixel() {
+    if (pixelOn || !/^\d{8,20}$/.test(PIXEL)) return;
+    pixelOn = true;
+    // Código base oficial da Meta.
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,doc,"script","https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", PIXEL);
+    window.fbq("track", "PageView");
+  }
+
+  function emit(fb, gtm, data) {
+    try { if (window.fbq) window.fbq("track", fb, data); } catch (e) {}
+    try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: gtm }, data)); } catch (e) {}
+  }
+
+  // ViewContent: a pessoa viu os planos (uma vez por visita).
+  function viewPlans() {
+    if (viewed) return;
+    viewed = true;
+    emit("ViewContent", "view_item", { content_type: "product", content_ids: plans.map(p => p.id) });
+  }
+
+  // InitiateCheckout: clicou para assinar, com o valor do plano escolhido.
   function track(p) {
     if (!p) return;
-    const data = { value: p.preco, currency: "BRL" };
-    try { if (window.fbq) window.fbq("track", "InitiateCheckout", Object.assign({ content_name: p.id }, data)); } catch (e) {}
-    try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout", plano: p.id }, data)); } catch (e) {}
+    emit("InitiateCheckout", "begin_checkout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: p.preco, currency: "BRL" });
+  }
+
+  // Dentro do Instagram/Facebook e no computador, o Telegram abre nesta mesma aba e a página
+  // fecharia antes de o aviso chegar à Meta: espera um instante antes de seguir. No navegador do
+  // celular o link segue na hora, para o app do Telegram continuar abrindo direto.
+  function leave(e, a) {
+    if (!pixelOn || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== "_self") return;
+    if (!IN_APP && !matchMedia("(pointer: fine)").matches) return;
+    e.preventDefault();
+    const href = a.href;
+    setTimeout(() => { location.href = href; }, 300);
   }
 
   function meta() {
@@ -866,6 +910,7 @@
 
   function enter() {
     store.set("ms18", "1");
+    loadPixel();
     ROOT.classList.add("ok18");
     gate.hidden = true;
     gate.innerHTML = "";
@@ -903,7 +948,9 @@
       return;
     }
     const cta = tg.closest("[data-cta]");
-    if (cta) track(planById(cta.dataset.plan));
+    if (cta) { track(planById(cta.dataset.plan)); leave(e, cta); return; }
+    const ct = tg.closest("[data-contact]");
+    if (ct) { emit("Contact", "contact", { content_name: "personalizado" }); leave(e, ct); }
   });
   doc.addEventListener("change", e => {
     if (e.target.matches('input[name="plano"],input[name="plano-m"]')) select(e.target.value);
@@ -914,6 +961,7 @@
   if (ROOT.classList.contains("ok18")) {
     gate.hidden = true;
     app.hidden = false;
+    loadPixel();
     renderApp();
   } else {
     renderGate();

@@ -51,6 +51,13 @@ window.OFERTAS = {
   // Para usar um link de pagamento diferente por plano, preencha "link" dentro do plano.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
+  // Pixel da Meta (Facebook/Instagram): só o número do pixel, entre aspas. Vazio = sem pixel.
+  // Ele só começa a medir depois que a pessoa confirma ter 18 anos ou mais. Eventos enviados:
+  // PageView, ViewContent (viu os planos), InitiateCheckout (clicou para assinar, com o valor
+  // do plano) e Contact (clicou em pedir personalizado). A compra acontece no Telegram e não
+  // passa por esta página.
+  pixelMeta: "",
+
   // O que TODO plano inclui.
   inclui: [
     { pt: "Todo o feed liberado: fotos e vídeos inéditos", en: "The whole feed unlocked: never-seen photos and videos", es: "Todo el feed desbloqueado: fotos y videos inéditos" },
