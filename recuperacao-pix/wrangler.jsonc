@@ -8,7 +8,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "pix.mundodesophya.com", "custom_domain": true }],
-  // A cada minuto envia os PIX que passaram de ATRASO_MIN sem pagamento.
+  // A cada minuto manda a próxima mensagem de quem segue sem pagar.
   "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "sophya-pix", "database_id": "b6b89141-e605-4ac0-b9bc-87bf14ca9acf" }
@@ -20,10 +20,7 @@
     // IDs da Meta (não são segredo). Veja em GET /admin/<ADMIN_SECRET> depois de pôr o WHATSAPP_TOKEN.
     "PHONE_NUMBER_ID": "",
     "WABA_ID": "",
-    // Modelo de mensagem aprovado na Meta (o texto está em modeloPix, src/index.js).
-    "MODELO": "pix_aguardando",
-    // Minutos depois de gerar o PIX até a mensagem; validade do PIX no checkout (pix_expira_minutos).
-    "ATRASO_MIN": "10",
+    // Validade do PIX no checkout (pix_expira_minutos). Textos e horários das mensagens: ETAPAS em src/index.js.
     "VALIDADE_MIN": "360",
     "GRAPH_VERSION": "v23.0",
     "SITE": "https://pix.mundodesophya.com",
