@@ -104,16 +104,15 @@ Os planos usam o produto "Assinatura Digital" na Unico Pag, uma oferta por plano
 | Trimestral | https://pay.unicopag.com.br/fwfaray9lc |
 | Vitalício | https://pay.unicopag.com.br/m4w6jm378v |
 
-O CSS e o script personalizados do checkout valem para a loja inteira, que também atende outros
-produtos. Por isso o visual da página só entra nessas três ofertas:
+A loja da Unico Pag é só da Sophya (o Promptoteca Hot saiu em 30/11/2026), então o CSS e o script
+personalizados valem para todas as ofertas, inclusive as "Assinatura mensal - Mundo de Sophya".
 
-- `checkout/script.html` é o "Script personalizado": põe `ms-sophya` e `ms-<plano>` no `<html>`
-  quando o endereço é de uma das ofertas, e monta a janela de escolha do pagamento (abaixo).
-- `checkout/sophya.css` fica no fim do "CSS personalizado", depois do CSS que a loja já usa.
-  Toda regra começa com `html.ms-sophya` (ou `.ms-…`, as janelas que só o script cria), então as
-  outras ofertas não mudam. Vai para o painel sem comentários nem recuos, gerado com
-  `python3 scripts/min-css.py checkout/sophya.css`. A primeira linha do CSS da loja carrega as fontes:
-  `@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap");`
+- `checkout/script.html` é o "Script personalizado": põe `ms-sophya` no `<html>` em toda oferta,
+  `ms-<plano>` nas três da tabela acima, e monta a janela de escolha do pagamento (abaixo).
+- `checkout/sophya.css` é o "CSS personalizado" inteiro, depois da linha do `@import` das fontes:
+  `@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Caveat:wght@700&display=swap");`
+  Vai para o painel gerado com `python3 scripts/min-css.py checkout/sophya.css` (sem comentários nem
+  recuos). As regras do checkout usam `html.ms-sophya`; as da página do pedido usam só `html`.
 
 Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
 
@@ -134,11 +133,9 @@ aviso de confirmação 0 ms (com 5000, a Unico Pag segura 5 s o aviso "PIX emiti
 QR); "abrir app do banco" ligado. O botão "Abrir app do banco para pagar" é da Unico Pag e só aparece
 no Android, fora do navegador do Instagram/Facebook: no iPhone e no computador ela não mostra.
 
-A página do pedido (`/customer/...`: QR do PIX, pago, recusado) fica com o visual escuro da loja.
-Ela recebe o CSS da loja, mas não roda o "Script personalizado" nem o script da página de obrigado,
-e não mostra o produto: só com CSS não há como separar Sophya de Promptoteca Hot (ambos R$ 19,90).
-O visual dela está pronto em `checkout/sophya-pedido.css`, para quando a Sophya tiver uma loja só dela
-na Unico Pag. (O script ainda grava `window.name = "ms-sophya"`, que ficou sem uso.)
+A página do pedido (`/customer/...`: QR do PIX, pago, recusado) não roda script nenhum, só recebe o
+CSS da loja; por isso as regras dela valem para a loja inteira. A fonte Caveat do título não carrega
+ali (o `@import` não chega nessa página), então o "Mundo de Sophya" do topo sai na fonte reserva.
 
 O que a análise de segurança do painel recusa no script (testado): área de transferência,
 `sessionStorage`, `document.referrer`, ler o valor dos campos, interceptar cliques
