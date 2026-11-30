@@ -19,7 +19,7 @@ window.OFERTAS = {
   marca: "Mundo de Sophya",
 
   perfil: {
-    nome: "Sophya",
+    nome: "Sophia Coutinho", // mesmo nome da bio, para quem chega de lá reconhecer na hora
     usuario: "", // ex.: "@seuperfil" (vazio esconde a linha)
     bio: {
       pt: "Oi, amor 💋 Aqui eu mostro o que não posto em nenhum outro lugar: fotos e vídeos inéditos toda semana e um chat só nosso.",
@@ -36,6 +36,17 @@ window.OFERTAS = {
     frequencia: { pt: "Novidades toda semana", en: "New posts every week", es: "Novedades cada semana" }
   },
 
+  // Recadinho pessoal logo abaixo do perfil, com assinatura escrita à mão.
+  // Escreva do jeito que ela fala. Deixe null para esconder.
+  recado: {
+    texto: {
+      pt: "Criei esse cantinho pra ficar mais pertinho de quem gosta de mim de verdade. Aqui eu sou eu mesma, sem filtro e sem censura. Toda semana tem coisa nova, e eu respondo cada mensagem no chat 💕",
+      en: "I made this little corner to be closer to the people who really like me. Here I'm just me, no filters and no censorship. There's something new every week, and I answer every message in the chat 💕",
+      es: "Creé este rinconcito para estar más cerquita de quien me quiere de verdad. Aquí soy yo misma, sin filtros ni censura. Cada semana hay algo nuevo, y respondo cada mensaje en el chat 💕"
+    },
+    assinatura: "com carinho, Sophia"
+  },
+
   // Cada plano tem o seu "link" de checkout na Unico Pag (produto "Assinatura Digital").
   // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
@@ -48,6 +59,12 @@ window.OFERTAS = {
     fingerprintPro: "oEkCus7wfE0NxqVpf26Y", // chave pública (pode ficar no site)
     regiao: "us"                             // "us", "eu" ou "ap": a região do app no painel da Fingerprint
   },
+
+  // RASTREAMENTO. Os mesmos números ficam também na bio (public/bio/index.html).
+  // Aqui as tags só começam a medir depois que a pessoa confirma ter 18 anos ou mais.
+  // Vazio = desligado. A lista de eventos está em PUBLICAR.md.
+  pixelMeta: "1848243426381805", // Meta (Facebook/Instagram): pixel "Mundo de Sophya"
+  analytics: "",                 // Google Analytics 4: ID da métrica, começa com G-
 
   // O que TODO plano inclui.
   inclui: [

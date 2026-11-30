@@ -10,6 +10,39 @@ Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
 Preços, planos, textos e links de pagamento da página ficam em `public/exclusivo/ofertas.js`.
 
+## Rastreamento
+
+| Ferramenta | Onde está | Número | Onde fica no código |
+| --- | --- | --- | --- |
+| Meta Pixel | "Mundo de Sophya", no Business Unegocios, ligado à conta de anúncios UNICO6 | `1848243426381805` | `public/exclusivo/ofertas.js` (`pixelMeta`) e `public/bio/index.html` (`PIXEL`) |
+| Google Analytics 4 | conta "Mundo de Sophya" | ainda não criado | `public/exclusivo/ofertas.js` (`analytics`) e `public/bio/index.html` (`GA`) |
+
+Número vazio desliga a ferramenta. Na Meu Exclusivo as tags só carregam depois que a pessoa
+confirma ter 18 anos ou mais (quem já confirmou antes entra direto). O Pixel fica só nesses dois
+lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `external_id`.
+
+| Momento | Meta | GA4 |
+| --- | --- | --- |
+| Abriu a bio ou entrou na Meu Exclusivo | `PageView` | `page_view` (sai sozinho) |
+| Bio: clicou no Telegram | `Lead` | `select_content` (link `telegram`) e `generate_lead` |
+| Bio: clicou no Meu Exclusivo ou no Instagram | — | `select_content` (link `meuexclusivo` / `instagram`) |
+| Viu os planos ou tocou numa prévia bloqueada | `ViewContent` | `view_item_list` |
+| Tocou numa prévia | — | `select_content` (`previa_gratis` / `previa_bloqueada`) |
+| Trocou de plano | — | `select_item` |
+| Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
+| Clicou em pedir personalizado | `Contact` | `generate_lead` |
+
+No GA4, `begin_checkout` e `generate_lead` são eventos principais (conversões). O GA4 também
+mede sozinho a rolagem e os cliques para outros sites.
+
+Dentro do Instagram/Facebook e no computador, o Telegram abre na mesma aba: por isso os links
+que mandam evento para a Meta esperam 0,3 s antes de sair. No navegador do celular eles seguem
+na hora, para o app do Telegram abrir direto.
+
+A compra acontece no checkout da Unico Pag. Lá o mesmo pixel está cadastrado na loja
+(Integrações → Pixels, "Mundo de Sophya"): início do checkout, dados de pagamento e compra paga.
+Hoje ele vale para todos os produtos da loja, não só para a Assinatura Digital.
+
 ## Rastreio (FingerprintJS)
 
 `public/exclusivo/rastreio.js` identifica o visitante (FingerprintJS, `fp.min.js`, v5 MIT) e guarda
@@ -17,13 +50,11 @@ a origem da visita (utm_*, fbclid, gclid, ttclid). Os eventos vão para `window.
 `visitor_id`: `visitante`, `clique_link` e `begin_checkout`. A bio carrega o mesmo arquivo de
 `https://meuexclusivo.mundodesophya.com/rastreio.js`, então publique o Worker antes da bio.
 
-O mesmo arquivo instala o Meta Pixel `1848243426381805` (conjunto "Mundo de Sophya", Unegocios):
-PageView, Lead (clique para o Telegram) e InitiateCheckout (assinar), com `external_id` = `visitor_id`.
+O Meta Pixel não fica neste arquivo: a página e a bio leem o `visitor_id` com `Rastreio.dados()` e
+mandam como `external_id`. Por isso a bio carrega o `rastreio.js` antes do Pixel, sem `defer`.
 
 Antifraude: a Fingerprint Pro (chave em `ofertas.js` → `antifraude`) só identifica no clique em assinar.
 
-No checkout da Unico Pag, o mesmo pixel está cadastrado na loja (Integrações → Pixels, "Mundo de Sophya"),
-só para o produto Assinatura Digital (`t7n8otumch`): início do checkout, dados de pagamento e compra paga.
 A Fingerprint Pro não pode rodar no checkout: a análise de segurança da Unico Pag recusa `fpjscdn.net`.
 
 Para atualizar a biblioteca: `npm pack @fingerprintjs/fingerprintjs` e copie `dist/fp.umd.min.js`

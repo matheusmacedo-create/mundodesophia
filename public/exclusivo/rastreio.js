@@ -11,10 +11,9 @@
    • Repassa utm_* e fbclid nos links para outros subdomínios
      de mundodesophya.com, para a origem não se perder entre páginas.
    • Envia tudo para window.dataLayer (Google Tag Manager, se instalado).
-   • Instala o Meta Pixel (PIXEL_META) com o visitor_id como external_id:
-     PageView em toda página, Lead no clique para o Telegram e
-     CliqueLink nos outros links externos. O InitiateCheckout sai da
-     página exclusiva, no clique em assinar.
+   • Não instala o Meta Pixel: ele fica na página exclusiva (só depois
+     do 18+) e na bio, que leem o visitor_id daqui (Rastreio.dados())
+     para mandar como external_id.
 
    Uso na página: Rastreio.evento("nome", { ... }) e Rastreio.dados().
    ===================================================================== */
@@ -23,7 +22,6 @@
   if (window.Rastreio) return;
 
   var DOMINIO = "mundodesophya.com";
-  var PIXEL_META = "1848243426381805"; // Meta: conjunto de dados "Mundo de Sophya" (Unegocios). Vazio desliga.
   var CAMPOS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "ttclid"];
   var me = document.currentScript;
   var base = me && me.src ? me.src : location.href;
@@ -86,24 +84,7 @@
         store.set("ms_visitante", { id: visitante.visitor_id, confianca: null });
       }
     })
-    .then(function () { pixel(); evento("visitante"); return dados(); });
-
-  // Meta Pixel: inicia depois de ter o visitor_id, para mandar o external_id junto.
-  function pixel() {
-    if (!PIXEL_META || window.__msPixel) return;
-    window.__msPixel = true;
-    if (!window.fbq) {
-      var n = (window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
-      if (!window._fbq) window._fbq = n;
-      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
-      var t = document.createElement("script");
-      t.async = true;
-      t.src = "https://connect.facebook.net/en_US/fbevents.js";
-      document.head.appendChild(t);
-    }
-    window.fbq("init", PIXEL_META, { external_id: visitante.visitor_id });
-    window.fbq("track", "PageView");
-  }
+    .then(function () { evento("visitante"); return dados(); });
 
   function dados() {
     var d = { visitor_id: visitante.visitor_id, fingerprint: visitante.fingerprint || null, confianca: visitante.confianca };
@@ -138,11 +119,6 @@
     if (u.hostname === location.hostname) return;
     var link = u.hostname + u.pathname;
     evento("clique_link", { link: link, link_texto: (a.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80) });
-    if (a.hasAttribute("data-cta") || !window.fbq) return; // botão de assinar já manda InitiateCheckout
-    try {
-      if (/(^|\.)(t\.me|telegram\.me)$/.test(u.hostname)) window.fbq("track", "Lead", { content_name: link });
-      else window.fbq("trackCustom", "CliqueLink", { link: link });
-    } catch (err) {}
   }, true);
 
   window.Rastreio = { pronto: pronto, dados: dados, evento: evento };
