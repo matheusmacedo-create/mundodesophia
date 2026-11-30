@@ -491,6 +491,26 @@ async function admin(acao, request, env) {
       modelos: Object.entries(MODELOS).map(([nome, m]) => ({ nome, ...m })),
     });
   }
+  // Leitura livre na API da Meta com o token do Worker (só GET), para diagnóstico: ?caminho=me/businesses
+  if (request.method === "GET" && acao === "graph") {
+    const caminho = new URL(request.url).searchParams.get("caminho") || "";
+    if (!/^[A-Za-z0-9_\/?=&,.{}()-]{1,300}$/.test(caminho) || caminho.includes("..")) return json({ erro: "caminho inválido" }, 400);
+    return json(await graph(env, caminho));
+  }
+  if (request.method === "GET" && acao === "token") {
+    const r = await graph(env, `debug_token?input_token=${encodeURIComponent(env.WHATSAPP_TOKEN || "")}`);
+    const d = r.dados?.data || {};
+    return json({
+      valido: d.is_valid,
+      tipo: d.type,
+      app_id: d.app_id,
+      app: d.application,
+      expira: d.expires_at ? (d.expires_at === 0 ? "nunca" : new Date(d.expires_at * 1000).toISOString()) : "nunca",
+      escopos: d.granular_scopes,
+      erro: r.dados?.error?.message,
+    });
+  }
+
   // Unico Pag (com UNICO_API_TOKEN): loja do token e assinaturas de webhook criadas pela API.
   if (request.method === "GET" && acao === "unico") {
     const [me, assinaturas] = await Promise.all([unico(env, "/me"), unico(env, "/webhooks/subscriptions")]);

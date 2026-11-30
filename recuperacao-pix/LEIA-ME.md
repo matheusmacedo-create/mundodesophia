@@ -89,6 +89,9 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 - os 25 PIX mais recentes (telefone mascarado) e a situação do número (inclusive a nota de qualidade).
 
 `POST /admin/<ADMIN_SECRET>/sincronizar` busca na hora a situação dos modelos na Meta.
+`GET /admin/<ADMIN_SECRET>/token` mostra de que app e usuário do sistema é o `WHATSAPP_TOKEN` e as
+permissões dele (precisa de `whatsapp_business_messaging` e `whatsapp_business_management`);
+`GET /admin/<ADMIN_SECRET>/graph?caminho=...` faz uma leitura (GET) qualquer na API da Meta com ele.
 `GET /admin/<ADMIN_SECRET>/unico-amostra?evento=transaction.waiting_payment` mostra como o Worker lê um
 aviso real da conta (só os nomes dos campos e o que foi reconhecido, sem dados do comprador).
 Logs: Cloudflare → `sophya-pix` → Logs.
