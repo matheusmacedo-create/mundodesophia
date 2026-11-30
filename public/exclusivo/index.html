@@ -796,7 +796,7 @@
   // MOEDA: português paga em reais; inglês e espanhol veem dólar; quem está na Europa (pelo fuso
   // horário do aparelho) vê euro. Uma moeda só entra quando todos os planos têm preço e link de
   // checkout nela (precos/links em ofertas.js); senão a página fica em reais.
-  // Para conferir antes de ter os links: ?moeda=usd ou ?moeda=eur no endereço (o botão segue o link em reais).
+  // ?moeda=usd, ?moeda=eur ou ?moeda=brl no endereço força a moeda (sem link nela, o botão segue o link em reais).
   const MOEDAS = ["BRL", "USD", "EUR"];
   const LOCALE = { pt: "pt-BR", en: "en-US", es: "es-ES" };
   const inEurope = (() => {
@@ -823,7 +823,17 @@
   const money = n => new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency: cur }).format(n);
   const num = n => new Intl.NumberFormat(HTML_LANG[lang]).format(n);
   const planById = id => plans.find(p => p.id === id) || plans[0];
-  const checkoutURL = (p, fp) => String(linkOf(p)).split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "");
+  // No link do checkout: {plano}, {fp} (antifraude), {idioma} (pt-BR, en ou es: o idioma da página, para o
+  // Stripe abrir no mesmo) e {visitante} (visitor_id do rastreio.js, vai no client_reference_id do Stripe).
+  const visitante = () => { try { return String((window.Rastreio && window.Rastreio.dados().visitor_id) || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 200); } catch (e) { return ""; } };
+  const checkoutURL = (p, fp) => String(linkOf(p)).split("{plano}").join(encodeURIComponent(p.id)).split("{fp}").join(fp || "")
+    .split("{idioma}").join(HTML_LANG[lang]).split("{visitante}").join(visitante())
+    .replace(/([?&])client_reference_id=(&|$)/, (m, a, b) => b ? a : "").replace(/\?$/, "");
+  // Em dólar ou euro o pagamento é no cartão (Stripe): "incluiFora" e o "rFora" de cada pergunta
+  // substituem os textos que falam do PIX. Sem eles, valem os de sempre.
+  const fora = () => cur !== "BRL";
+  const incluiLista = () => fora() && Array.isArray(C.incluiFora) && C.incluiFora.length ? C.incluiFora : (C.inclui || []);
+  const resposta = q => t(fora() && q.rFora && t(q.rFora) ? q.rFora : q.r);
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
   // Economia e preço por período, sempre comparando com o primeiro plano que tem "dias".
@@ -957,8 +967,8 @@
           <h2 id="planos-t">${esc(L.plansTitle)}</h2>
           ${L.plansSub ? `<p class="sub">${esc(L.plansSub)}</p>` : ""}
           ${promoHTML()}
-          ${(C.inclui || []).length ? `${L.included ? `<p class="incl-t">${esc(L.included)}</p>` : ""}
-          <ul class="incl">${C.inclui.map(x => `<li>${I.heart}<span>${esc(t(x))}</span></li>`).join("")}</ul>` : ""}
+          ${incluiLista().length ? `${L.included ? `<p class="incl-t">${esc(L.included)}</p>` : ""}
+          <ul class="incl">${incluiLista().map(x => `<li>${I.heart}<span>${esc(t(x))}</span></li>`).join("")}</ul>` : ""}
           <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
           ${ctaHTML("main")}
           ${trustHTML()}
@@ -999,7 +1009,7 @@
 
         ${(C.perguntas || []).length ? `<section class="sec" aria-labelledby="faq-t">
           <h2 id="faq-t">${esc(L.faqTitle)}</h2>
-          <div class="faq">${C.perguntas.map(q => `<details><summary>${esc(t(q.p))}${I.plus}</summary><p>${esc(t(q.r))}</p></details>`).join("")}</div>
+          <div class="faq">${C.perguntas.map(q => `<details><summary>${esc(t(q.p))}${I.plus}</summary><p>${esc(resposta(q))}</p></details>`).join("")}</div>
         </section>` : ""}
 
         <section class="final">
@@ -1587,6 +1597,7 @@
     // tempo de enviar; sem ela, vale a espera curta do leave().
     if (cta) {
       const p = planById(cta.dataset.plan);
+      cta.href = checkoutURL(p);
       track(p);
       if (pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); pixComecar(p); return; }
       antifraude(e, cta, p); leave(e, cta); return;
@@ -1594,7 +1605,7 @@
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
     if (tg.closest("[data-pix-novo]")) { pixGuardar(null); const p = planById(sel); closeOverlay(); return pixComecar(p); }
     const cartao = tg.closest("[data-cartao]");
-    if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p); leave(e, cartao); return; }
+    if (cartao) { const p = planById(cartao.dataset.plan); cartao.href = checkoutURL(p); track(p); antifraude(e, cartao, p); leave(e, cartao); return; }
     const ct = tg.closest("[data-contact]");
     if (ct) { contact(); leave(e, ct); }
   });

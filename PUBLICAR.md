@@ -50,14 +50,47 @@ primeira vez que alguém salva no painel e continua servindo de modelo (`ofertas
   (`checkout/sophya.css`). As regras do visual novo ficam no fim do `<style>`, por cima das antigas.
 - **Moeda**: em português a página fica em reais; em inglês ou espanhol, dólar; quem está na
   Europa (pelo fuso horário do aparelho) vê euro. A moeda só entra quando todos os planos têm
-  `precos` e `links` nela em `ofertas.js`; até lá a página fica em reais. Para conferir antes:
-  `?moeda=usd` ou `?moeda=eur` no endereço (nesse modo o botão ainda leva ao checkout em reais).
-  Fora do real, os textos de pagamento falam em cartão em vez de PIX, e os eventos da Meta e do
-  GA4 saem com a moeda e o valor mostrados.
+  `precos` e `links` nela em `ofertas.js`; dólar e euro são cobrados no Stripe (seção abaixo).
+  Para forçar uma moeda: `?moeda=usd`, `?moeda=eur` ou `?moeda=brl` no endereço.
+  Fora do real, os textos de pagamento falam em cartão em vez de PIX (`incluiFora` e o `rFora` de
+  cada pergunta), e os eventos da Meta e do GA4 saem com a moeda e o valor mostrados.
 - **Stories**: tocar na foto de perfil abre os stories, para qualquer visitante.
 - **Aba Chat privado**: quarta aba do feed, com uma conversa de exemplo que aparece aos poucos e o
   aviso "O chat é só para assinantes", cujo botão abre os planos. Uma mensagem com `img` vira um
   vídeo bloqueado (desfocado), com o texto como legenda.
+
+## Pagamento em dólar e euro (Stripe)
+
+Quem vê a página em inglês ou espanhol paga em dólar, e quem está na Europa paga em euro, pelos
+Payment Links do Stripe (conta `acct_1TjMcXPf2pdHCTAv`, produtos "Assinatura Digital – …"). São
+pagamentos únicos, como no Brasil: nada renova sozinho. Criados em 30/11:
+
+| Plano | Dólar | Euro |
+| --- | --- | --- |
+| Mensal | US$ 9,99 · https://buy.stripe.com/dRm6oJgh5cfYc0sgFke3e06 | € 9,99 · https://buy.stripe.com/3cI8wR9SHbbU5C49cSe3e07 |
+| Trimestral | US$ 19,99 · https://buy.stripe.com/fZu00l7Kzeo64y0gFke3e08 | € 19,99 · https://buy.stripe.com/4gM8wR7Kz7ZId4wagWe3e09 |
+| Vitalício | US$ 39,99 · https://buy.stripe.com/00w14pc0Pfsad4w74Ke3e0a | € 39,99 · https://buy.stripe.com/eVqdRbfd1fsae8A88Oe3e0b |
+
+- **Na página**: cada link fica em `links.USD` / `links.EUR` do plano, com
+  `?locale={idioma}&client_reference_id={visitante}` no fim. O Stripe abre no idioma da página e
+  guarda o `visitor_id` do `rastreio.js` no pagamento (Client reference ID).
+- **Depois de pagar**: o Stripe manda para `/obrigado/?plano=<id>&moeda=<USD|EUR>&pedido={CHECKOUT_SESSION_ID}`
+  (`public/exclusivo/obrigado/index.html`). A página mostra "Pagamento confirmado" e um botão para
+  o Telegram (`obrigado.acesso` em `ofertas.js`: `start=stripe_<plano>`). Lá a pessoa manda o
+  e-mail que usou no pagamento: confira no Stripe (Payments) e libere o acesso. O bot precisa
+  responder a `stripe_mensal`, `stripe_trimestral` e `stripe_vitalicio`.
+- **Medição**: a página de obrigado manda `Purchase` / `purchase` com o valor e a moeda do plano,
+  uma vez por pedido (eventID e transaction_id = número do pedido), só para pedidos reais
+  (`cs_live_…`) e só para quem passou pelo aviso de 18+.
+- **Mudar o preço**: o preço de um Payment Link não muda. Crie no Stripe um preço novo (pagamento
+  único) no produto do plano e um link novo com o mesmo retorno de `/obrigado/` (troque `plano` e
+  `moeda`), ponha o link e o preço em `ofertas.js` (ou no painel) e desative o link antigo.
+- **Links antigos**: os de US$ 4,99 por mês, US$ 9,99 a cada 3 meses e US$ 19,99 (de uma versão
+  que não foi publicada) continuam ativos no Stripe e voltam para `/obrigado/` sem `moeda`: a
+  página aparece, mas sem `Purchase`, porque o valor deles não é o de `ofertas.js`.
+- **Atenção**: conteúdo adulto está na lista de negócios proibidos do Stripe
+  (https://stripe.com/legal/restricted-businesses); a conta pode ser bloqueada, com o saldo retido.
+  Na fatura do cartão aparece `SOPHI` (descritor da conta, em Stripe → Settings → Public details).
 
 ## Bio: uma por rede
 
@@ -195,6 +228,7 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Abriu a aba Chat privado | — | `select_content` (`aba`, `chat_privado`) |
 | Trocou de plano | — | `select_item` |
 | Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
+| Pagou em dólar ou euro e chegou em `/obrigado/` | `Purchase` com o valor e a moeda do plano | `purchase` com o valor e a moeda do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |
 
 No GA4, `begin_checkout` e `generate_lead` são eventos principais (conversões). O GA4 também

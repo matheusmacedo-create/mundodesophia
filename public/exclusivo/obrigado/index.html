@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pagamento confirmado · Mundo de Sophya</title>
+<meta name="theme-color" content="#0f0a10">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7b6c8'/%3E%3Cstop offset='1' stop-color='%23c8285a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Mesma paleta escura da Meu Exclusivo e do checkout (checkout/sophya.css). */
+  :root{
+    --bg:#0f0a10; --panel:#1a1119; --line:#3a2433; --ink:#f6eef3; --soft:#dccbd4; --mut:#b9a3b1; --mut2:#8f7a87;
+    --rose:#ff4f8b; --rose2:#ff7aa8; --rose3:#e0336f; --sky3:#9cc3ef; --green:#2fbf75;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;color:var(--ink);
+    font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(900px 520px at 50% -160px,rgba(122,23,71,.42),transparent 70%) no-repeat,var(--bg);
+  }
+  :focus-visible{outline:3px solid var(--sky3);outline-offset:3px}
+  .card{
+    width:100%;max-width:420px;padding:30px 22px 22px;text-align:center;
+    background:linear-gradient(160deg,#3d0d27,var(--panel));border:1px solid var(--rose);border-radius:22px;
+    box-shadow:0 30px 70px -34px rgba(255,79,139,.45);
+  }
+  .ava{
+    position:relative;display:grid;place-items:center;width:100px;height:100px;margin:0 auto;border-radius:50%;overflow:hidden;
+    background:linear-gradient(135deg,#3a1a2b,#24151f);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--rose);
+    font-weight:800;font-size:40px;color:var(--rose2);
+  }
+  .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ok{display:inline-flex;align-items:center;gap:6px;margin:18px 0 0;padding:4px 12px;border-radius:99px;background:rgba(47,191,117,.14);color:var(--green);font-weight:800;font-size:13px}
+  .ok svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-family:"Playfair Display",Georgia,serif;font-size:27px;line-height:1.2;margin:12px 0 8px}
+  p{margin:0;color:var(--soft)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:22px;padding:14px 18px;
+    border-radius:99px;background:linear-gradient(135deg,var(--rose),var(--rose3));color:#fff;
+    font-weight:800;font-size:16.5px;line-height:1.2;text-decoration:none;
+    box-shadow:0 14px 28px -12px rgba(255,79,139,.6),inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  small{display:block;margin-top:14px;color:var(--mut);font-size:12.5px}
+  .back{display:inline-block;margin-top:12px;color:var(--mut);font-size:13.5px}
+</style>
+</head>
+<body>
+<main class="card" id="card" aria-live="polite">
+  <noscript><h1>Pagamento confirmado</h1><p>Me chama no Telegram para receber o seu acesso: <a href="https://telegram.me/mundodesophya_bot" style="color:#ff7aa8">telegram.me/mundodesophya_bot</a></p></noscript>
+</main>
+<!-- Identificação do visitante e origem da visita (veja rastreio.js) -->
+<script src="../rastreio.js"></script>
+<!-- Planos, preços, pixel e o link do acesso ficam em ofertas.js -->
+<script src="../ofertas.js"></script>
+<script>
+/* Página de obrigado do pagamento em dólar ou euro (Stripe). Cada Payment Link manda a pessoa
+   para cá depois de pagar:
+     /obrigado/?plano=<id do plano>&moeda=<USD ou EUR>&pedido={CHECKOUT_SESSION_ID}
+   Veja PUBLICAR.md. */
+(function () {
+  "use strict";
+  const C = window.OFERTAS || {}, P = C.perfil || {}, OB = C.obrigado || {};
+  const doc = document, card = doc.getElementById("card");
+  const q = new URLSearchParams(location.search);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const HTML_LANG = { pt: "pt-BR", en: "en", es: "es" };
+  const UI = {
+    pt: {
+      ok: "Pagamento confirmado",
+      title: "Obrigada, amor 💕",
+      text: n => `${n ? `Seu plano ${n} está pago.` : "Seu pagamento está confirmado."} Toque no botão, me chama no Telegram e me manda o e-mail que você usou no pagamento: eu libero o seu acesso por lá.`,
+      btn: "Receber meu acesso no Telegram",
+      note: "Pagamento único: nada é cobrado de novo.",
+      back: "Voltar para a página"
+    },
+    en: {
+      ok: "Payment confirmed",
+      title: "Thank you, love 💕",
+      text: n => `${n ? `Your ${n} plan is paid.` : "Your payment is confirmed."} Tap the button, message me on Telegram and send me the email you used to pay: I'll unlock your access there.`,
+      btn: "Get my access on Telegram",
+      note: "One-time payment: nothing is charged again.",
+      back: "Back to the page"
+    },
+    es: {
+      ok: "Pago confirmado",
+      title: "Gracias, amor 💕",
+      text: n => `${n ? `Tu plan ${n} está pagado.` : "Tu pago está confirmado."} Toca el botón, escríbeme en Telegram y mándame el e-mail que usaste en el pago: ahí libero tu acceso.`,
+      btn: "Recibir mi acceso en Telegram",
+      note: "Pago único: no se cobra nada de nuevo.",
+      back: "Volver a la página"
+    }
+  };
+  const pickLang = () => {
+    const l = q.get("lang");
+    if (UI[l]) return l;
+    const s = store.get("mslang");
+    if (UI[s]) return s;
+    for (const x of navigator.languages || [navigator.language || ""]) {
+      const k = String(x).slice(0, 2).toLowerCase();
+      if (UI[k]) return k;
+    }
+    return "pt";
+  };
+  const lang = pickLang(), L = UI[lang];
+  const t = v => v == null ? "" : typeof v === "object" ? (v[lang] != null ? v[lang] : v.pt != null ? v.pt : "") : String(v);
+
+  const plano = (C.planos || []).find(p => p && p.id === q.get("plano")) || null;
+  // Os links antigos (US$ 4,99 / 9,99 / 19,99, sem "moeda" no retorno) também caem aqui: eles mostram a
+  // página, mas não mandam compra para a Meta e o GA4, porque o valor deles não é o de ofertas.js.
+  const moeda = String(q.get("moeda") || "").toUpperCase();
+  const pedido = String(q.get("pedido") || "").slice(0, 255);
+  const acesso = String(OB.acesso || "https://telegram.me/mundodesophya_bot").split("{plano}").join(plano ? encodeURIComponent(plano.id) : "");
+  // A foto do perfil fica em ofertas.js com caminho relativo à Meu Exclusivo, um nível acima.
+  const avatar = P.avatar ? (/^(https?:)?\/\//.test(P.avatar) || P.avatar.charAt(0) === "/" ? P.avatar : "../" + P.avatar) : "";
+
+  doc.documentElement.lang = HTML_LANG[lang];
+  doc.title = `${L.ok} · ${C.marca || P.nome || ""}`;
+  card.innerHTML = `
+    <div class="ava"><span aria-hidden="true">${esc(String(P.nome || "S").trim().charAt(0).toUpperCase())}</span>${avatar ? `<img src="${esc(avatar)}" alt="">` : ""}</div>
+    <span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>${esc(L.ok)}</span>
+    <h1>${esc(L.title)}</h1>
+    <p>${esc(L.text(plano ? t(plano.nome) : ""))}</p>
+    <a class="btn" href="${esc(acesso)}" rel="noopener">${esc(L.btn)}</a>
+    <small>${esc(L.note)}</small>
+    <a class="back" href="../?lang=${lang}">${esc(L.back)}</a>`;
+  const img = card.querySelector(".ava img");
+  if (img) img.addEventListener("error", () => img.remove(), { once: true });
+
+  /* ---------- compra: Purchase (Meta) e purchase (GA4) ---------- */
+  // Só para pedidos reais (os de teste do Stripe, cs_test_…, não contam), só para quem já confirmou
+  // ter 18+ na página, e uma vez por pedido: o número do pedido vai como eventID / transaction_id.
+  const PIXEL = String(C.pixelMeta || "").trim();
+  const GA = String(C.analytics || "").trim().toUpperCase();
+  const preco = plano && plano.precos ? +plano.precos[moeda] || 0 : 0;
+  let feitos = [];
+  try { feitos = JSON.parse(store.get("ms_compras") || "[]"); } catch (e) {}
+  if (!Array.isArray(feitos)) feitos = [];
+  const real = /^cs_live_[A-Za-z0-9]{8,}$/.test(pedido);
+  if (!plano || !preco || !real || store.get("ms18") !== "1" || feitos.includes(pedido)) return;
+  store.set("ms_compras", JSON.stringify(feitos.concat(pedido).slice(-20)));
+
+  const item = { item_id: plano.id, item_name: (plano.nome && plano.nome.pt) || plano.id, price: preco, quantity: 1 };
+  let ext = null;
+  try { ext = window.Rastreio ? window.Rastreio.dados().visitor_id : null; } catch (e) {}
+  if (/^\d{8,20}$/.test(PIXEL)) {
+    // Código base oficial da Meta.
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,doc,"script","https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", PIXEL, ext ? { external_id: ext } : {});
+    window.fbq("track", "PageView");
+    window.fbq("track", "Purchase", { content_type: "product", content_ids: [plano.id], content_name: plano.id, num_items: 1, value: preco, currency: moeda }, { eventID: pedido });
+  }
+  if (/^G-[A-Z0-9]{4,}$/.test(GA)) {
+    // Código base oficial do Google (gtag.js).
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", GA);
+    window.gtag("event", "purchase", { transaction_id: pedido, value: preco, currency: moeda, items: [item] });
+    const s = doc.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+    doc.head.appendChild(s);
+  }
+  try {
+    const d = { plano: plano.id, value: preco, currency: moeda, transaction_id: pedido, pagamento: "stripe" };
+    if (window.Rastreio) window.Rastreio.evento("purchase", d);
+    else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "purchase" }, d));
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

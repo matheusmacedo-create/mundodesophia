@@ -61,8 +61,17 @@ window.OFERTAS = {
   // Em inglês ou espanhol a página mostra dólar, e quem está na Europa vê euro: o valor vem de
   // "precos" e o checkout de "links" de cada plano. A moeda só aparece quando TODOS os planos
   // têm preço E link nela; enquanto faltar um link, a página continua em reais.
-  // Para ver como fica antes de ter os links: abra a página com ?moeda=usd ou ?moeda=eur.
-  // Os valores em dólar e euro abaixo são PROVISÓRIOS: confirme antes de pôr os links.
+  // Dólar e euro são cobrados no Stripe (Payment Links, pagamento único; veja PUBLICAR.md).
+  // O preço daqui tem de ser o mesmo do link: para mudar o preço, crie um link novo no Stripe.
+  // No link, {idioma} abre o Stripe no idioma da página e {visitante} vai no client_reference_id.
+  // Para conferir uma moeda: ?moeda=usd, ?moeda=eur ou ?moeda=brl no endereço.
+
+  // Página de obrigado (/obrigado/), para onde o Stripe manda quem pagou em dólar ou euro.
+  // "acesso" é o botão para pedir o acesso no Telegram ({plano} vira o id do plano): lá a pessoa
+  // manda o e-mail que usou no pagamento, e o acesso é liberado depois de conferir no Stripe.
+  obrigado: {
+    acesso: "https://telegram.me/mundodesophya_bot?start=stripe_{plano}"
+  },
 
   // Cada plano tem o seu "link" de checkout na Unico Pag (produto "Assinatura Digital").
   // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
@@ -97,6 +106,14 @@ window.OFERTAS = {
     { pt: "Acesso liberado na hora", en: "Instant access", es: "Acceso inmediato" },
     { pt: "Discreto: sem nome, sem e-mail, sem cadastro", en: "Discreet: no name, no email, no sign-up", es: "Discreto: sin nombre, sin e-mail, sin registro" }
   ],
+  // O mesmo, para quem paga em dólar ou euro (no cartão, pelo Stripe, que pede e-mail). Vazio = a lista de cima.
+  incluiFora: [
+    { pt: "Todos os vídeos e fotos, sem censura", en: "Every video and photo, uncensored", es: "Todos los videos y fotos, sin censura" },
+    { pt: "Conteúdo novo toda semana", en: "New content every week", es: "Contenido nuevo cada semana" },
+    { pt: "Chat privado comigo", en: "Private chat with me", es: "Chat privado conmigo" },
+    { pt: "Pagamento único no cartão, sem renovação", en: "One-time card payment, no renewal", es: "Pago único con tarjeta, sin renovación" },
+    { pt: "Discreto: sem cadastro, pagamento seguro pelo Stripe", en: "Discreet: no sign-up, secure checkout by Stripe", es: "Discreto: sin registro, pago seguro con Stripe" }
+  ],
 
   // Planos, do menor para o maior. "destaque: true" deixa o plano pré-selecionado e com selo.
   // dias: null = vitalício (pagamento único, acesso para sempre).
@@ -108,7 +125,10 @@ window.OFERTAS = {
       preco: 19.90,
       link: "https://pay.unicopag.com.br/9vojh2ujyf",
       precos: { USD: 9.99, EUR: 9.99 },
-      links: { USD: "", EUR: "" }
+      links: {
+        USD: "https://buy.stripe.com/dRm6oJgh5cfYc0sgFke3e06?locale={idioma}&client_reference_id={visitante}",
+        EUR: "https://buy.stripe.com/3cI8wR9SHbbU5C49cSe3e07?locale={idioma}&client_reference_id={visitante}"
+      }
     },
     {
       id: "trimestral",
@@ -117,7 +137,10 @@ window.OFERTAS = {
       preco: 39.90,
       link: "https://pay.unicopag.com.br/fwfaray9lc",
       precos: { USD: 19.99, EUR: 19.99 },
-      links: { USD: "", EUR: "" },
+      links: {
+        USD: "https://buy.stripe.com/fZu00l7Kzeo64y0gFke3e08?locale={idioma}&client_reference_id={visitante}",
+        EUR: "https://buy.stripe.com/4gM8wR7Kz7ZId4wagWe3e09?locale={idioma}&client_reference_id={visitante}"
+      },
       destaque: true,
       selo: { pt: "Mais escolhido", en: "Most popular", es: "El más elegido" },
       bonus: [
@@ -131,7 +154,10 @@ window.OFERTAS = {
       preco: 79.90,
       link: "https://pay.unicopag.com.br/m4w6jm378v",
       precos: { USD: 39.99, EUR: 39.99 },
-      links: { USD: "", EUR: "" },
+      links: {
+        USD: "https://buy.stripe.com/00w14pc0Pfsad4w74Ke3e0a?locale={idioma}&client_reference_id={visitante}",
+        EUR: "https://buy.stripe.com/eVqdRbfd1fsae8A88Oe3e0b?locale={idioma}&client_reference_id={visitante}"
+      },
       bonus: [
         { pt: "Pack de boas-vindas incluso", en: "Welcome pack included", es: "Pack de bienvenida incluido" },
         { pt: "Prioridade nas respostas do chat", en: "Priority replies in the chat", es: "Prioridad en las respuestas del chat" },
@@ -223,6 +249,12 @@ window.OFERTAS = {
         pt: "Aqui mesmo. Escolha o plano e pague o PIX que aparece na tela: assim que ele cai, esta página libera sozinha o botão para entrar no seu acesso no Telegram. O link fica salvo neste aparelho.",
         en: "Right here. Pick a plan and pay the PIX shown on screen: as soon as it clears, this page unlocks the button to your access on Telegram. The link stays saved on this device.",
         es: "Aquí mismo. Elige el plan y paga el PIX que aparece en pantalla: en cuanto se acredita, esta página libera sola el botón para entrar a tu acceso en Telegram. El enlace queda guardado en este dispositivo."
+      },
+      // rFora: a resposta para quem paga em dólar ou euro (no cartão, pelo Stripe). Sem ela, vale a de cima.
+      rFora: {
+        pt: "Escolha o plano e pague no cartão, na página segura do Stripe. Assim que o pagamento é aprovado, você volta para cá e um botão te leva ao meu Telegram: me manda lá o e-mail que você usou no pagamento e eu libero o seu acesso.",
+        en: "Pick a plan and pay by card on Stripe's secure page. As soon as the payment is approved, you come back here and a button takes you to my Telegram: send me the email you used to pay and I'll unlock your access.",
+        es: "Elige el plan y paga con tarjeta en la página segura de Stripe. En cuanto se aprueba el pago, vuelves aquí y un botón te lleva a mi Telegram: mándame el e-mail que usaste en el pago y libero tu acceso."
       }
     },
     {
@@ -231,6 +263,11 @@ window.OFERTAS = {
         pt: "Não. É um pagamento único, no PIX ou no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
         en: "No. It's a one-time payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
         es: "No. Es un pago único: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
+      },
+      rFora: {
+        pt: "Não. É um pagamento único no cartão: nada é cobrado de novo sem você querer. Quando o seu período acabar, é só renovar se quiser continuar.",
+        en: "No. It's a one-time card payment: nothing is charged again unless you want it. When your period ends, just renew if you'd like to stay.",
+        es: "No. Es un pago único con tarjeta: no se cobra nada de nuevo sin que tú quieras. Cuando termine tu período, renuevas solo si quieres seguir."
       }
     },
     {
@@ -255,6 +292,11 @@ window.OFERTAS = {
         pt: "Sim. No PIX você não preenche nome, e-mail nem CPF: é só pagar. A compra aparece só como “Assinatura Digital”.",
         en: "Yes. With PIX you don't fill in your name, email or ID: just pay. The purchase only shows as “Assinatura Digital”.",
         es: "Sí. Con PIX no llenas nombre, e-mail ni documento: solo pagas. La compra aparece solo como “Assinatura Digital”."
+      },
+      rFora: {
+        pt: "Sim. Não tem cadastro: o Stripe pede só o e-mail e o cartão, usados apenas para cobrar e liberar o seu acesso. A compra aparece como “Assinatura Digital”.",
+        en: "Yes. There's no sign-up: Stripe only asks for your email and card, used just to charge you and unlock your access. The purchase shows as “Assinatura Digital”.",
+        es: "Sí. No hay registro: Stripe solo pide tu e-mail y tu tarjeta, que se usan solo para cobrar y liberar tu acceso. La compra aparece como “Assinatura Digital”."
       }
     },
     {
@@ -271,6 +313,11 @@ window.OFERTAS = {
         pt: "Deixe a tela do PIX aberta por alguns segundos: ela confere o pagamento sozinha. Se fechou, é só voltar a esta página no mesmo aparelho. Não gere outro PIX se você já pagou.",
         en: "Keep the PIX screen open for a few seconds: it checks the payment by itself. If you closed it, just come back to this page on the same device. Don't create another PIX if you already paid.",
         es: "Deja la pantalla del PIX abierta unos segundos: revisa el pago sola. Si la cerraste, vuelve a esta página en el mismo dispositivo. No generes otro PIX si ya pagaste."
+      },
+      rFora: {
+        pt: "Me chama no Telegram com o e-mail que você usou no pagamento e eu libero o seu acesso. Não pague de novo: o pagamento aprovado fica registrado no Stripe.",
+        en: "Message me on Telegram with the email you used to pay and I'll unlock your access. Don't pay again: approved payments are on record at Stripe.",
+        es: "Escríbeme en Telegram con el e-mail que usaste en el pago y libero tu acceso. No pagues de nuevo: el pago aprobado queda registrado en Stripe."
       }
     },
     {
