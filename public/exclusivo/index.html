@@ -478,6 +478,23 @@
   .chat-lock b{display:block}
   .chat-lock p{margin:4px 0 12px;color:var(--mut);font-size:13px}
   .gate .gate-name{font-family:var(--serif);font-size:24px;color:var(--ink)}
+  /* PIX direto */
+  .linkbtn{display:block;width:100%;margin-top:10px;padding:8px;border:0;background:none;color:var(--mut);font-size:13px;text-align:center;text-decoration:underline}
+  .pix-in{text-align:center}
+  .pix-in h3{margin:6px 0 2px;font-size:21px;font-weight:800}
+  .pix-in > p{margin:6px 0 0;color:var(--mut);font-size:13.5px}
+  .pix-valor{margin:2px 0 0!important;color:var(--rose2)!important;font-size:28px!important;font-weight:800}
+  .pix-qr{width:220px;max-width:68vw;margin:12px auto 4px;padding:10px;border-radius:16px;background:#fff}
+  .pix-qr img{width:100%;height:auto}
+  .pix-codigo{display:block;width:100%;margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all}
+  .pix-espera{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px!important}
+  .pix-spin{width:42px;height:42px;margin:10px auto 6px;border:4px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:gira .8s linear infinite}
+  .pix-spin.sm{width:15px;height:15px;margin:0;border-width:2px;flex:none}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .pix-alerta{margin-top:12px!important;padding:10px 12px;border:1px solid #2f4a6b;border-radius:12px;background:#1b2738;color:#9cc3ef!important;font-size:12.5px!important;text-align:left}
+  .pix-ok{display:grid;place-items:center;width:58px;height:58px;margin:8px auto 4px;border-radius:50%;background:#123d22;color:#3ddc84;font-size:28px;font-weight:800}
+  .pix-in .btn{margin-top:14px}
+  .pix-mini{font-size:12.5px!important}
   .gate h1{font-family:var(--serif);font-weight:700}
 
   @media (prefers-reduced-motion:reduce){
@@ -579,7 +596,19 @@
       chatLockedSub: "Assine para falar comigo e receber vídeos só seus.",
       chatCta: n => `💬 Quero falar com a ${n}`,
       chatDemo: "Prévia · exemplo de conversa",
-      storiesAria: "Ver os stories", prev: "Anterior", next: "Próximo"
+      storiesAria: "Ver os stories", prev: "Anterior", next: "Próximo",
+      trustPix: "Pagamento por PIX",
+      stepPix: "<b>Pague com PIX</b> em segundos, sem cadastro",
+      pixCard: "Prefere pagar no cartão?",
+      pixMaking: "Gerando o seu PIX…", pixMakingSub: "Leva só alguns segundos.",
+      pixTitle: "Pague com PIX",
+      pixHow: "Abra o app do seu banco, escolha PIX e leia o QR Code ou cole o código.",
+      pixCopy: "Copiar código PIX", pixCopied: "Código copiado ✓",
+      pixWait: "Aguardando o pagamento. Esta página libera sozinha.",
+      pixAlert: "Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo. Confira se o valor é o mesmo desta tela e confirme.",
+      pixPaid: "Pagamento confirmado! 🎉", pixPaidSub: "Seu acesso está liberado. Toque abaixo para entrar.",
+      pixEnter: "Entrar no meu acesso", pixKeep: "O link também fica salvo neste aparelho: é só voltar a esta página.",
+      pixOver: "Este PIX expirou ou foi cancelado.", pixNew: "Gerar um novo PIX"
     },
     en: {
       lang: "Language",
@@ -638,7 +667,19 @@
       chatLockedSub: "Subscribe to talk to me and get videos made just for you.",
       chatCta: n => `💬 I want to talk to ${n}`,
       chatDemo: "Preview · sample conversation",
-      storiesAria: "Watch stories", prev: "Previous", next: "Next"
+      storiesAria: "Watch stories", prev: "Previous", next: "Next",
+      trustPix: "Payment by PIX",
+      stepPix: "<b>Pay with PIX</b> in seconds, no sign-up",
+      pixCard: "Rather pay by card?",
+      pixMaking: "Creating your PIX…", pixMakingSub: "It only takes a few seconds.",
+      pixTitle: "Pay with PIX",
+      pixHow: "Open your bank app, choose PIX and scan the QR code or paste the code.",
+      pixCopy: "Copy PIX code", pixCopied: "Code copied ✓",
+      pixWait: "Waiting for the payment. This page unlocks by itself.",
+      pixAlert: "Did your bank app show a security alert? It's common on a first payment to a new recipient. Check the amount matches this screen and confirm.",
+      pixPaid: "Payment confirmed! 🎉", pixPaidSub: "Your access is unlocked. Tap below to get in.",
+      pixEnter: "Go to my access", pixKeep: "The link is also saved on this device: just come back to this page.",
+      pixOver: "This PIX expired or was cancelled.", pixNew: "Create a new PIX"
     },
     es: {
       lang: "Idioma",
@@ -697,7 +738,19 @@
       chatLockedSub: "Suscríbete para hablar conmigo y recibir videos solo tuyos.",
       chatCta: n => `💬 Quiero hablar con ${n}`,
       chatDemo: "Adelanto · ejemplo de conversación",
-      storiesAria: "Ver las historias", prev: "Anterior", next: "Siguiente"
+      storiesAria: "Ver las historias", prev: "Anterior", next: "Siguiente",
+      trustPix: "Pago por PIX",
+      stepPix: "<b>Paga con PIX</b> en segundos, sin registro",
+      pixCard: "¿Prefieres pagar con tarjeta?",
+      pixMaking: "Generando tu PIX…", pixMakingSub: "Tarda solo unos segundos.",
+      pixTitle: "Paga con PIX",
+      pixHow: "Abre la app de tu banco, elige PIX y lee el código QR o pega el código.",
+      pixCopy: "Copiar código PIX", pixCopied: "Código copiado ✓",
+      pixWait: "Esperando el pago. Esta página se desbloquea sola.",
+      pixAlert: "¿Tu banco mostró una alerta de seguridad? Es común en el primer pago a un destinatario nuevo. Revisa que el monto sea el de esta pantalla y confirma.",
+      pixPaid: "¡Pago confirmado! 🎉", pixPaidSub: "Tu acceso está liberado. Toca abajo para entrar.",
+      pixEnter: "Entrar a mi acceso", pixKeep: "El enlace también queda guardado en este dispositivo: solo vuelve a esta página.",
+      pixOver: "Este PIX expiró o fue cancelado.", pixNew: "Generar un nuevo PIX"
     }
   };
 
@@ -812,8 +865,10 @@
     return itens.length ? `<p class="legal">${itens.join(" · ")}</p>` : "";
   };
   // Fora do real o pagamento é no cartão: sai o PIX dos textos.
-  const stepLines = () => cur === "BRL" ? L.steps : [L.steps[0], L.stepCard, L.steps[2]];
-  const trustHTML = () => `<ul class="trust"><li><span aria-hidden="true">🛡️</span>${esc(cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li><span aria-hidden="true">⚡</span>${esc(L.trust[1])}</li><li><span aria-hidden="true">📅</span>${esc(L.trust[2])}</li></ul>`;
+  // PIX direto (ofertas.js → pixDireto): só em reais e fora da pré-visualização do painel.
+  const pixOn = () => !!C.pixDireto && cur === "BRL" && !RASCUNHO;
+  const stepLines = () => pixOn() ? [L.steps[0], L.stepPix, L.steps[2]] : cur === "BRL" ? L.steps : [L.steps[0], L.stepCard, L.steps[2]];
+  const trustHTML = () => `<ul class="trust"><li><span aria-hidden="true">🛡️</span>${esc(pixOn() ? L.trustPix : cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li><span aria-hidden="true">⚡</span>${esc(L.trust[1])}</li><li><span aria-hidden="true">📅</span>${esc(L.trust[2])}</li></ul>`;
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
 
   function planHTML(p, mini) {
@@ -907,6 +962,7 @@
           <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
           ${ctaHTML("main")}
           ${trustHTML()}
+          ${pixOn() ? `<a class="linkbtn" data-cartao href="#" rel="noopener">${esc(L.pixCard)}</a>` : ""}
         </section>
 
         ${tiles.length ? `<section class="sec" aria-labelledby="feed-t">
@@ -981,6 +1037,13 @@
       </div>
     </div>
 
+    <div class="overlay sheet-bg pix-bg" hidden>
+      <div class="sheet pix" role="dialog" aria-modal="true" aria-labelledby="pix-t" aria-live="polite">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="pix-in"></div>
+      </div>
+    </div>
+
     <div class="overlay viewer" role="dialog" aria-modal="true" aria-label="${esc(L.freeAria)}" hidden>
       <button type="button" class="x" data-close data-autofocus aria-label="${esc(L.close)}">${I.x}</button>
       <div class="vbox"></div>
@@ -1033,6 +1096,7 @@
       a.dataset.plan = p.id;
       $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
     });
+    $$("[data-cartao]", app).forEach(a => { a.href = href; a.dataset.plan = p.id; });
     const s = $(".sticky .sel", app);
     if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${money(priceOf(p))}</small>`;
   }
@@ -1184,6 +1248,7 @@
     el.hidden = true;
     if (el.classList.contains("viewer")) $(".vbox", el).innerHTML = "";
     if (el.classList.contains("stories")) stopStory();
+    if (el.classList.contains("pix-bg")) pixParar();
     doc.body.classList.remove("noscroll");
     updateSticky();
     if (lastFocus && doc.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
@@ -1250,7 +1315,7 @@
     }
   }
 
-  const fbEvent = (name, data) => { try { if (pixelOn) window.fbq("track", name, data); } catch (e) {} };
+  const fbEvent = (name, data, id) => { try { if (pixelOn) window.fbq("track", name, data, id ? { eventID: id } : undefined); } catch (e) {} };
   const gaEvent = (name, data) => { try { if (gaOn) window.gtag("event", name, data); } catch (e) {} };
   // Nos relatórios o plano aparece sempre com o nome em português, qualquer que seja o idioma da visita.
   const ptName = v => v && typeof v === "object" ? String(v.pt || "") : String(v || "");
@@ -1310,22 +1375,130 @@
       .then(m => m.load({ region: AF.regiao || "us" }))
       .catch(() => null);
   }
+  // Identifica na Fingerprint Pro (no máximo 1,5 s) e devolve o requestId ("" sem resposta).
+  function identificar(p) {
+    if (!fpPro) return Promise.resolve("");
+    const base = window.Rastreio ? window.Rastreio.dados() : {};
+    const tag = { plano: p.id, valor: priceOf(p), moeda: cur, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
+    const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
+    const espera = new Promise(ok => setTimeout(ok, 1500, null));
+    return Promise.race([pede, espera]).catch(() => null).then(r => {
+      const d = { plano: p.id, fp_request_id: (r && r.requestId) || null, fp_visitor_id: (r && r.visitorId) || null, fp_confianca: r && r.confidence ? r.confidence.score : null };
+      try { if (window.Rastreio) window.Rastreio.evento("antifraude", d); else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "antifraude" }, d)); } catch (err) {}
+      return r && r.requestId ? String(r.requestId).replace(/[^A-Za-z0-9_-]/g, "-") : "";
+    });
+  }
   function antifraude(e, a, p) {
     if (!fpPro || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (a.dataset.busy) return;
     a.dataset.busy = "1";
-    const base = window.Rastreio ? window.Rastreio.dados() : {};
-    const tag = { plano: p.id, valor: priceOf(p), moeda: cur, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
-    const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
-    const espera = new Promise(ok => setTimeout(ok, 1500, null));
-    Promise.race([pede, espera]).catch(() => null).then(r => {
-      const reqId = r && r.requestId ? String(r.requestId).replace(/[^A-Za-z0-9_-]/g, "-") : "";
-      const d = { plano: p.id, fp_request_id: (r && r.requestId) || null, fp_visitor_id: (r && r.visitorId) || null, fp_confianca: r && r.confidence ? r.confidence.score : null };
-      try { if (window.Rastreio) window.Rastreio.evento("antifraude", d); else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "antifraude" }, d)); } catch (err) {}
+    identificar(p).then(reqId => {
       delete a.dataset.busy;
       location.href = checkoutURL(p, reqId);
     });
+  }
+
+  /* ---------- PIX direto: QR Code e copia e cola na própria página (src/pix.js) ---------- */
+  // O PIX em andamento fica neste aparelho (ms_pix): quem volta à página vê o mesmo PIX ou o acesso.
+  const PIX_KEY = "ms_pix", PIX_REUSO = 30 * 60e3, PIX_VALIDADE = 6 * 36e5;
+  let pixTimer = 0, pixAtual = null;
+  const pixEl = () => $(".pix-bg", app);
+  const pixLer = () => { try { const x = JSON.parse(store.get(PIX_KEY)); return x && x.hash && x.t ? x : null; } catch (e) { return null; } };
+  const pixGuardar = x => store.set(PIX_KEY, x ? JSON.stringify(x) : "");
+  const pixApi = (u, o) => fetch(u, Object.assign({ cache: "no-store", credentials: "same-origin" }, o)).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  function pixTela(html) { const el = pixEl(); if (el) $(".pix-in", el).innerHTML = html; }
+  function pixParar() { clearTimeout(pixTimer); pixTimer = 0; }
+
+  function pixGerando() {
+    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.pixMaking)}</h3><p>${esc(L.pixMakingSub)}</p>`);
+  }
+  function pixMostrar(x) {
+    pixAtual = x;
+    pixTela(`<h3 id="pix-t">${esc(L.pixTitle)}</h3>
+      <p class="pix-valor">${money(x.valor)}</p>
+      ${x.qr ? `<div class="pix-qr"><img src="data:image/png;base64,${esc(x.qr)}" alt="QR Code PIX"></div>` : ""}
+      <p>${esc(L.pixHow)}</p>
+      <textarea class="pix-codigo" readonly rows="3" aria-label="${esc(L.pixCopy)}">${esc(x.codigo)}</textarea>
+      <button type="button" class="btn" data-pix-copiar>${esc(L.pixCopy)}</button>
+      <p class="pix-espera"><span class="pix-spin sm" aria-hidden="true"></span>${esc(L.pixWait)}</p>
+      <p class="pix-alerta">${esc(L.pixAlert)}</p>
+      <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+  }
+  function pixPago(x, d) {
+    pixParar();
+    const acesso = String(d.acesso || "");
+    store.set("ms_acesso", acesso);
+    pixTela(`<div class="pix-ok" aria-hidden="true">✓</div><h3 id="pix-t">${esc(L.pixPaid)}</h3><p>${esc(L.pixPaidSub)}</p>
+      ${/^https:\/\//.test(acesso) ? `<a class="btn" href="${esc(acesso)}" rel="noopener">${esc(L.pixEnter)}${I.arrow}</a>` : ""}
+      <p class="pix-mini">${esc(L.pixKeep)}</p>`);
+    // Compra: uma vez por PIX (eventID = hash da venda, para a Meta não contar duas vezes).
+    if (store.get("ms_pix_pago") !== x.hash) {
+      store.set("ms_pix_pago", x.hash);
+      const p = planById(x.plano);
+      fbEvent("Purchase", { content_type: "product", content_ids: [x.plano], content_name: x.plano, num_items: 1, value: x.valor, currency: "BRL" }, x.hash);
+      gaEvent("purchase", { transaction_id: x.hash, currency: "BRL", value: x.valor, items: p ? [Object.assign(item(p), { price: x.valor })] : [] });
+      try { if (window.Rastreio) window.Rastreio.evento("purchase", { plano: x.plano, value: x.valor, currency: "BRL", transaction_id: x.hash }); } catch (e) {}
+    }
+  }
+  function pixAcabou() {
+    pixParar();
+    pixGuardar(null);
+    pixTela(`<h3 id="pix-t">${esc(L.pixOver)}</h3><button type="button" class="btn" data-pix-novo>${esc(L.pixNew)}</button>
+      <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+  }
+  // Confere a cada 4 s enquanto a janela está aberta.
+  function pixConferir(x, uma) {
+    pixParar();
+    pixApi(`api/pix/status?h=${encodeURIComponent(x.hash)}&t=${encodeURIComponent(x.t)}`).then(d => {
+      if (d.status === "pago") { if (!openEl || openEl !== pixEl()) openOverlay(pixEl()); return pixPago(x, d); }
+      if (d.status === "cancelado") return uma ? pixGuardar(null) : pixAcabou();
+      if (!uma && openEl === pixEl()) pixTimer = setTimeout(() => pixConferir(x), 4000);
+    }, () => { if (!uma && openEl === pixEl()) pixTimer = setTimeout(() => pixConferir(x), 8000); });
+  }
+  async function pixComecar(p) {
+    const el = pixEl();
+    if (!el) return (location.href = checkoutURL(p));
+    openOverlay(el);
+    const salvo = pixLer();
+    if (salvo && salvo.plano === p.id && Date.now() - salvo.criado < PIX_REUSO) { pixMostrar(salvo); return pixConferir(salvo); }
+    pixGerando();
+    const base = window.Rastreio ? window.Rastreio.dados() : {};
+    try {
+      const fp = await identificar(p);
+      const d = await pixApi("api/pix", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          plano: p.id, preco: priceOf(p),
+          tracking: { utm_source: base.utm_source, utm_campaign: base.utm_campaign, utm_content: base.utm_content, utm_term: base.utm_term, src: base.utm_medium },
+          metadata: { visitor_id: base.visitor_id, fp_request_id: fp }
+        })
+      });
+      const x = { hash: d.hash, t: d.t, valor: d.valor, codigo: d.codigo, qr: d.qr, plano: p.id, criado: Date.now() };
+      pixGuardar(x);
+      fbEvent("AddPaymentInfo", { content_ids: [p.id], content_type: "product", value: x.valor, currency: "BRL" });
+      gaEvent("add_payment_info", { currency: "BRL", value: x.valor, payment_type: "pix", items: [item(p)] });
+      if (openEl === el) { pixMostrar(x); pixConferir(x); }
+    } catch (e) {
+      // Sem PIX direto (não configurado ou falha): segue para o checkout da Unico Pag.
+      closeOverlay();
+      location.href = checkoutURL(p);
+    }
+  }
+  function pixCopiar(btn) {
+    const ta = $(".pix-codigo", app), code = pixAtual ? pixAtual.codigo : "";
+    const feito = () => { btn.textContent = L.pixCopied; setTimeout(() => { if (btn.isConnected) btn.textContent = L.pixCopy; }, 2200); };
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(code) : Promise.reject())
+      .then(feito, () => { if (ta) { ta.focus(); ta.select(); try { doc.execCommand("copy"); feito(); } catch (e) {} } });
+    gaEvent("select_content", { content_type: "pix", content_id: "copiar" });
+  }
+  // Quem volta à página com um PIX recente: se já foi pago, mostra o acesso.
+  function pixRetomar() {
+    const x = pixLer();
+    if (!x) return;
+    if (Date.now() - x.criado > PIX_VALIDADE) return pixGuardar(null);
+    pixConferir(x, true);
   }
 
   function meta() {
@@ -1348,6 +1521,7 @@
     wireImages(gate);
   }
 
+  let pixRetomado = false;
   function renderApp() {
     if (!RASCUNHO) prepAntifraude();
     app.innerHTML = appHTML() + (RASCUNHO ? '<div class="rascunho">Pré-visualização · não salvo</div>' : "");
@@ -1356,6 +1530,7 @@
     filter(tab, true);
     observe();
     tick();
+    if (pixOn() && !pixRetomado) { pixRetomado = true; pixRetomar(); }
   }
 
   function enter() {
@@ -1408,7 +1583,16 @@
     const cta = tg.closest("[data-cta]");
     // Com a Fingerprint Pro ligada, a antifraude segura a saída (no máximo 1,5 s) e o Pixel tem
     // tempo de enviar; sem ela, vale a espera curta do leave().
-    if (cta) { const p = planById(cta.dataset.plan); track(p); antifraude(e, cta, p); leave(e, cta); return; }
+    if (cta) {
+      const p = planById(cta.dataset.plan);
+      track(p);
+      if (pixOn() && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); pixComecar(p); return; }
+      antifraude(e, cta, p); leave(e, cta); return;
+    }
+    if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
+    if (tg.closest("[data-pix-novo]")) { pixGuardar(null); const p = planById(sel); closeOverlay(); return pixComecar(p); }
+    const cartao = tg.closest("[data-cartao]");
+    if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p); leave(e, cartao); return; }
     const ct = tg.closest("[data-contact]");
     if (ct) { contact(); leave(e, ct); }
   });

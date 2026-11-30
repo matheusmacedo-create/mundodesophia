@@ -77,6 +77,52 @@ Um domínio com o nome da rede (ex.: `tiktok.mundodesophya.com` ligado ao projet
 `rastreio.js`; sem nenhuma, o link do Facebook, que era o único da bio até aqui. O botão do Meu
 Exclusivo leva `utm_source=<rede>&utm_medium=bio`, para a origem chegar até a compra.
 
+## Links diretos por rede (mundodesophya.com)
+
+Worker `sophya-links` (pasta `links/`), no domínio principal. Leva direto ao bot da Sophya com a
+tag da rede, para pôr no perfil de cada rede no lugar de um link do Telegram:
+
+| Link | Abre |
+| --- | --- |
+| https://mundodesophya.com/instagram | https://telegram.me/mundodesophya_bot?start=instagram |
+| https://mundodesophya.com/tiktok | https://telegram.me/mundodesophya_bot?start=tiktok |
+| https://mundodesophya.com/fb | https://telegram.me/mundodesophya_bot?start=fb |
+
+Qualquer outro endereço do domínio vai para a bio. Rede nova: uma linha em `REDES`
+(`links/src/index.js`). Publicar:
+
+```bash
+cd links && CLOUDFLARE_API_TOKEN=proxy-injected WRANGLER_SEND_METRICS=false npx wrangler@4 deploy
+```
+
+## PIX direto (sem dados do comprador)
+
+Com `pixDireto: true` em `public/exclusivo/ofertas.js`, o botão de assinar gera o PIX na própria
+página (QR Code e copia e cola), sem a pessoa preencher nada. O Worker cria a venda na API Pública
+da Unico Pag (`POST /payments`, oferta do plano) com dados fixos de comprador, confere o pagamento
+(aviso da Unico Pag e `GET /transactions/{hash}`) e, pago, a página mostra o link de acesso. O PIX
+e o link ficam guardados no aparelho: quem volta à página vê o mesmo PIX ou o acesso. Código:
+`src/pix.js` (API) e a parte "PIX direto" de `public/exclusivo/index.html`.
+
+- Em reais só. Embaixo do botão fica "Prefere pagar no cartão?", que leva ao checkout da Unico Pag.
+- Sem os secrets abaixo, ou se a Unico Pag falhar, a página segue para o checkout da Unico Pag.
+- A página só gera o PIX se o preço que ela mostra for o mesmo do plano no Worker (painel salvo
+  ou `PLANOS_PADRAO` em `src/pix.js`; mudou o preço em `ofertas.js`, mude lá também).
+- Eventos: `AddPaymentInfo` / `add_payment_info` ao gerar o PIX e `Purchase` / `purchase` quando é
+  pago (eventID e transaction_id = hash da venda).
+- No máximo 6 PIX por IP a cada 10 minutos. Um PIX do mesmo plano é reaproveitado por 30 minutos.
+
+Secrets do Worker `mundodesophia` (Cloudflare → Workers & Pages → `mundodesophia` → Settings →
+Variables and Secrets → Add, tipo Secret):
+
+| Secret | O que é |
+| --- | --- |
+| `UNICO_API_TOKEN` | Token da API (Unico Pag → Configurações → API). Nunca no código nem em conversa. |
+| `UNICO_CLIENTE_NOME`, `UNICO_CLIENTE_EMAIL`, `UNICO_CLIENTE_FONE`, `UNICO_CLIENTE_DOC` | Comprador enviado em toda venda (a API exige). |
+| `ACESSO_LINK` | Link de acesso mostrado depois do pagamento. `ACESSO_LINK_MENSAL`, `_TRIMESTRAL` e `_VITALICIO` valem só para aquele plano. |
+
+Depois de criar os secrets, ligue `pixDireto: true` e publique o Worker.
+
 ## Rastreamento
 
 | Ferramenta | Onde está | Número | Onde fica no código |

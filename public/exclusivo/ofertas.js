@@ -68,6 +68,12 @@ window.OFERTAS = {
   // Este endereço só vale para um plano novo que ainda não tenha link: {plano} vira o id dele.
   checkout: "https://t.me/mundodesophya_bot?start={plano}",
 
+  // PIX DIRETO: o botão de assinar gera o PIX na própria página (QR Code e copia e cola), sem a
+  // pessoa preencher nada, e o link de acesso aparece quando o pagamento é confirmado.
+  // Precisa dos secrets do Worker (src/pix.js e PUBLICAR.md); sem eles, ou se o PIX falhar, a
+  // página segue para o checkout da Unico Pag. false = sempre o checkout da Unico Pag.
+  pixDireto: false,
+
   // Antifraude (Fingerprint Pro): roda só quando a pessoa clica em assinar.
   // Cada clique gera uma identificação (requestId) que fica no dataLayer como "antifraude".
   // Para mandar o requestId junto para o checkout, use {fp} no link, ex.: "...?start={plano}_{fp}"

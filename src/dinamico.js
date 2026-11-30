@@ -5,9 +5,12 @@
 //                      /ofertas.js?padrao=1 sempre devolve o arquivo do repositório.
 //   /m/<arquivo>       fotos e vídeos enviados pelo painel (guardados no KV, até 25 MB cada).
 //   /api/admin/...     API do painel (/admin), protegida pela senha ADMIN_SENHA (secret do Worker).
+//   /api/pix...        PIX direto, sem dados do comprador (src/pix.js).
 //
 // Bindings: DADOS (KV). Secret: ADMIN_SENHA.
 // Os caminhos chegam já com o prefixo do site (ex.: /exclusivo/ofertas.js), como em src/index.js.
+
+import { pix } from "./pix.js";
 
 const PRE = "/exclusivo";
 const CONFIG = "config";
@@ -28,6 +31,7 @@ export async function dinamico(request, env, ctx, path) {
   if (sub === "/ofertas.js") return ofertas(request, env, ctx);
   if (sub.startsWith("/m/")) return midia(request, env, ctx, sub.slice(3));
   if (sub.startsWith("/api/admin/")) return api(request, env, ctx, sub.slice("/api/admin/".length));
+  if (sub === "/api/pix" || sub.startsWith("/api/pix/")) return pix(request, env, ctx, sub.slice("/api/pix".length));
   return null;
 }
 
