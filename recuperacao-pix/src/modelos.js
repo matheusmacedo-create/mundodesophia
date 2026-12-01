@@ -53,17 +53,22 @@ export const LINHAS = [
     nome: "sophia",
     peso: 1,
     reserva: ["pessoal"],
-    etapas: [["sophya_pix_1"], ["sophia_pix_2b"], ["sophia_pix_3"], ["sophya_pix_4"]],
+    etapas: [
+      ["sophya_pix_1", "sophya_pix_1b", "sophya_pix_1c", "sophya_pix_1d"],
+      ["sophia_pix_2b", "sophya_pix_2c", "sophya_pix_2d", "sophya_pix_2e"],
+      ["sophia_pix_3", "sophya_pix_3b", "sophya_pix_3c", "sophya_pix_3d"],
+      ["sophya_pix_4", "sophya_pix_4b", "sophya_pix_4c", "sophya_pix_4d"],
+    ],
   },
   {
     nome: "pessoal",
     peso: 1,
     reserva: ["neutra", "recibo"],
     etapas: [
-      ["pix_sophya_1a", "pix_sophya_1b", "pix_sophya_1c", "pix_sophya_1d", "pix_pessoal_1c"],
-      ["pix_sophya_2a", "pix_sophya_2c", "pix_sophya_2d", "pix_pessoal_2b"],
-      ["pix_sophya_3a", "pix_sophya_3b", "pix_sophya_3c", "pix_pessoal_3c", "pix_pessoal_3d"],
-      ["pix_sophya_4a", "pix_sophya_4b", "pix_sophya_4c", "pix_pessoal_4b"],
+      ["pix_sophya_1a", "pix_sophya_1b", "pix_sophya_1c", "pix_sophya_1d", "pix_sophya_1e", "pix_sophya_1f", "pix_pessoal_1c"],
+      ["pix_sophya_2a", "pix_sophya_2c", "pix_sophya_2d", "pix_sophya_2e", "pix_pessoal_2b"],
+      ["pix_sophya_3a", "pix_sophya_3b", "pix_sophya_3c", "pix_sophya_3d", "pix_pessoal_3c", "pix_pessoal_3d"],
+      ["pix_sophya_4a", "pix_sophya_4b", "pix_sophya_4c", "pix_sophya_4d", "pix_pessoal_4b"],
     ],
   },
   {
@@ -262,6 +267,160 @@ export const MODELOS = {
     texto:
       "Oi, {{1}}! Aqui é a Sophya. Encerrei o seu pedido {{2}} porque o pagamento não chegou, e nenhum valor foi cobrado.\n\n" +
       "Se precisar de um Pix novo, é só tocar no botão abaixo.",
+  },
+
+  // ------------------------------------------------ 5ª rodada: a Sophya fofinha e provocante (MARKETING)
+  // Flerte é sempre marketing para a Meta. Sem nada explícito (a política do WhatsApp proíbe conteúdo
+  // adulto e o número pode ser restrito) e sem o valor do Pix (recusado em marketing).
+  sophya_pix_1b: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 🥰\n\n" +
+      "Vi seu Pix aqui e já abri um sorrisão... mas ele ainda não caiu 🙈\n\n" +
+      "Deixei tudo prontinho pra você: é só tocar no botão, copiar o código e colar no app do banco. Assim que cair, eu mesma libero seu acesso 💕",
+  },
+  sophya_pix_1c: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Ei, {{1}}, você tava quase entrando e parou no meio? 🥺\n\n" +
+      "Fiquei aqui te esperando do outro lado... Seu código Pix tá guardadinho no botão aqui embaixo, é só copiar e colar no banco.\n\n" +
+      "Vem, que eu tô ansiosa pra te conhecer melhor 😘",
+  },
+  sophya_pix_1d: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Oi, {{1}} 💋 Aqui é a Sophya.\n\n" +
+      "Sabe aquele friozinho na barriga quando alguém novo tá chegando? Tô assim agora, esperando seu Pix cair 🙈\n\n" +
+      "O código tá no botão aqui embaixo. Copia, cola no app do banco e vem ficar pertinho de mim 💕",
+  },
+  sophya_pix_2c: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Psiu, {{1}}... posso te contar um segredo? 🤫\n\n" +
+      "Separei umas coisinhas especiais pra quem entra hoje, e fiquei pensando em você o tempo todo 🫣\n\n" +
+      "Seu Pix ainda tá esperando no botão aqui embaixo. Toca, copia e cola no banco 💕",
+  },
+  sophya_pix_2d: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya de novo 🥺\n\n" +
+      "Não quero ser chatinha, mas fiquei curiosa: deu algum probleminha na hora de pagar? Se precisar, é só me responder aqui que eu te ajudo 💕\n\n" +
+      "O código tá no botão aqui embaixo, prontinho pra copiar 😘",
+  },
+  sophya_pix_2e: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Ei, {{1}} 😏\n\n" +
+      "Tô aqui toda arrumadinha, só esperando você chegar... e nada do seu Pix cair 🙈\n\n" +
+      "Toca no botão aqui embaixo, copia o código e cola no app do banco. Prometo que vai valer a pena 💋",
+  },
+  sophya_pix_3b: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Oi, {{1}}... ainda dá tempo, viu? 🥺\n\n" +
+      "Seu Pix tá quase vencendo e eu ia ficar tristinha de ver você de fora. Guardei seu lugarzinho aqui do meu lado 💕\n\n" +
+      "Toca no botão aqui embaixo, copia o código e vem 😘",
+  },
+  sophya_pix_3c: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Último recadinho, {{1}}, prometo 🙈\n\n" +
+      "Seu código ainda tá valendo por pouquinho tempo, e eu queria muito te ver do lado de dentro hoje 💋\n\n" +
+      "É só tocar no botão aqui embaixo, copiar e colar no banco. Te espero 😘",
+  },
+  sophya_pix_3d: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Copiar o código Pix",
+    texto:
+      "Oi, {{1}} 😘 Aqui é a Sophya.\n\n" +
+      "Passei o dia pensando se você ia aparecer... Seu Pix ainda tá aqui esperando, e eu também 🫣\n\n" +
+      "Toca no botão aqui embaixo, copia o código e cola no app do banco 💕",
+  },
+  sophya_pix_4b: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Gerar um novo Pix",
+    texto:
+      "Oi, {{1}} 🥺\n\n" +
+      "Seu Pix venceu ontem e eu fiquei aqui com cara de quem levou um bolo 🙈\n\n" +
+      "Mas tudo bem, eu te dou outra chance: toca no botão aqui embaixo pra gerar um novo e vem me ver 💕",
+  },
+  sophya_pix_4c: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Gerar Pix novo",
+    texto:
+      "Ei, {{1}}... sumiu, foi? 😏\n\n" +
+      "Ainda tô com o seu lugarzinho guardado aqui. Seu Pix de ontem venceu, mas é só tocar no botão pra gerar um novo em um minutinho.\n\n" +
+      "Tô te esperando, viu? 😘",
+  },
+  sophya_pix_4d: {
+    categoria: "MARKETING",
+    campos: ["nome"],
+    botao: "Gerar um novo Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 💋\n\n" +
+      "Fiquei com saudade de alguém que nem chegou a entrar... 🙈 Seu Pix venceu, mas eu não esqueci de você.\n\n" +
+      "Toca no botão aqui embaixo pra gerar um novo e vem ver o que eu preparei 💕",
+  },
+
+  // ------------------------------------------------ 5ª rodada: a Sophya fofinha, sem flerte (UTILITY)
+  pix_sophya_1e: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Copiar código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 💕 O seu pedido {{2}} chegou aqui direitinho e está esperando só o pagamento via Pix.\n\n" +
+      "O código está no botão abaixo, prontinho pra copiar. Assim que o pagamento cair, eu libero o seu acesso 😊",
+  },
+  pix_sophya_1f: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 🥰 O Pix do seu pedido {{2}} foi gerado, mas ainda não caiu por aqui.\n\n" +
+      "Deixei o QR Code e o código copia e cola no botão abaixo. Qualquer coisinha, é só me responder 💕",
+  },
+  pix_sophya_2e: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya de novo 😊 Dei uma olhadinha e o pagamento do seu pedido {{2}} ainda não apareceu.\n\n" +
+      "Se deu algum probleminha no app do banco, o código está no botão abaixo. Qualquer dúvida, me chama aqui 💕",
+  },
+  pix_sophya_3d: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Copiar código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 💕 O seu pedido {{2}} continua guardadinho aqui, aguardando o pagamento.\n\n" +
+      "O código ainda está valendo e fica no botão abaixo. Qualquer coisinha, é só me responder 😊",
+  },
+  pix_sophya_4d: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Gerar Pix novo",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 💕 O Pix do seu pedido {{2}} expirou, e pode deixar que nada foi cobrado.\n\n" +
+      "Se precisar, um Pix novinho pode ser gerado no botão abaixo 😊",
   },
 
   // ------------------------------------------------ linha "neutra": aviso de pedido (UTILITY)

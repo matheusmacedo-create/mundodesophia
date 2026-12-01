@@ -17,7 +17,7 @@ Unico Pag ──(PIX gerado)──► /unico/<WEBHOOK_SECRET> ──► D1 "soph
 
 ## As mensagens
 
-Ficam em `src/modelos.js`: são **59 modelos**, em 5 **linhas de teste**. Cada PIX sorteia uma linha
+Ficam em `src/modelos.js`: são **76 modelos**, em 5 **linhas de teste**. Cada PIX sorteia uma linha
 (com peso) e recebe só as mensagens dela, nos 4 horários: 10 min, 1 h, 5 h (com o código) e 24 h
 (PIX vencido, o botão leva ao checkout da mesma oferta). Quando a linha tem mais de uma variação num
 horário, cada PIX fica com uma delas. Só entram modelos **aprovados** pela Meta: os pendentes ou
@@ -25,8 +25,8 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 
 | Linha | Tom | Categoria | 10 min | 1 h | 5 h | 24 h |
 | --- | --- | --- | --- | --- | --- | --- |
-| `sophia` | a Sophya íntima, flertando | marketing | `sophya_pix_1` | `sophia_pix_2b` | `sophia_pix_3` | `sophya_pix_4` |
-| `pessoal` | a Sophya avisando ("Aqui é a Sophya"), sem flerte | utility | `pix_sophya_1a`–`_1d`, `pix_pessoal_1c` | `pix_sophya_2a`, `_2c`, `_2d`, `pix_pessoal_2b` | `pix_sophya_3a`–`_3c`, `pix_pessoal_3c`, `_3d` | `pix_sophya_4a`–`_4c`, `pix_pessoal_4b` |
+| `sophia` | a Sophya fofinha e provocante, sem nada explícito | marketing | `sophya_pix_1`–`_1d` | `sophia_pix_2b`, `sophya_pix_2c`–`_2e` | `sophia_pix_3`, `sophya_pix_3b`–`_3d` | `sophya_pix_4`–`_4d` |
+| `pessoal` | a Sophya avisando ("Aqui é a Sophya"), fofinha, sem flerte | utility | `pix_sophya_1a`–`_1f`, `pix_pessoal_1c` | `pix_sophya_2a`, `_2c`–`_2e`, `pix_pessoal_2b` | `pix_sophya_3a`–`_3d`, `pix_pessoal_3c`, `_3d` | `pix_sophya_4a`–`_4d`, `pix_pessoal_4b` |
 | `neutra` | aviso de pedido, acesso reservado | utility | `pix_pendente_1`–`_4`, `pix_reserva_1` | `pix_lembrete_1`, `_2`, `pix_naoconcluido_2` | `pix_vence_1b`, `_2`, `pix_reserva_3` | `pix_expirado_1`, `_2` |
 | `recibo` | comprovante/status do pedido, alguns com o Pix Copia e Cola na mensagem | utility | `recibo_pedido_1`, `recibo_codigo_1`, `_1b`, `recibo_status_1` | `recibo_ajuda_2`, `recibo_codigo_2` | `recibo_vence_3`, `recibo_status_3`, `_3b` | `recibo_cancelado_4`, `recibo_status_4` |
 | `pedido` | confirmação do pedido e instrução de pagamento, sem urgência | utility | `pedido_criado_1`, `pedido_instrucoes_1`, `pedido_copiaecola_1`, `pedido_registro_1` | `pedido_status_2`, `pedido_suporte_2`, `pedido_banco_2` | `pedido_prazo_3`, `pedido_status_3`, `pedido_copiaecola_3` | `pedido_encerrado_4`, `pedido_cancelado_4`, `pedido_status_4` |
