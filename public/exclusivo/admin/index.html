@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Painel · Mundo de Sophya</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e0336f'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<!--
+  PAINEL DA MEU EXCLUSIVO — meuexclusivo.mundodesophya.com/admin
+  Edita o mesmo conteúdo de ofertas.js, mas salvo na Cloudflare (KV), sem mexer no código.
+  Fotos e vídeos vão para /m/... (até 25 MB cada). A API fica em src/dinamico.js.
+  Prévias bloqueadas são desfocadas aqui no navegador antes do envio: o original não sai do aparelho.
+-->
+<style>
+  :root{
+    --bg:#f6f1f3; --card:#fff; --ink:#21151b; --mut:#7a6670; --line:#eadde2; --line2:#dcc7cf;
+    --rose:#e0336f; --rose2:#c8285a; --soft:#fde3ea; --ok:#1d9255; --okbg:#e4f5ec; --warn:#8a4a0f; --warnbg:#fff1dc; --err:#c8143c; --errbg:#fde5ea;
+    --focus:#3f6fa8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f0a10; --card:#1a1119; --ink:#f6eef3; --mut:#b9a3b1; --line:#3a2433; --line2:#553548;
+      --rose:#ff4f8b; --rose2:#e0336f; --soft:#3a1a2b; --ok:#2fbf75; --okbg:#12301f; --warn:#f3b678; --warnbg:#3a2614; --err:#ff5a7a; --errbg:#3a1420;
+      --focus:#9cc3ef;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  a{color:var(--rose2)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line2);border-radius:99px;background:var(--card);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+  .btn:hover{border-color:var(--rose)}
+  .btn.pri{border-color:transparent;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff}
+  .btn.pri:disabled{opacity:.45;cursor:default}
+  .btn.sm{min-height:34px;padding:6px 13px;font-size:13px}
+  .btn.ghost{border-color:transparent;background:none;color:var(--mut)}
+  .btn.add{width:100%;border-style:dashed;color:var(--rose2)}
+  .btn:disabled{cursor:default}
+  .ico{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--mut)}
+  .ico:hover:not(:disabled){border-color:var(--rose);color:var(--rose2)}
+  .ico:disabled{opacity:.35;cursor:default}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+  /* entrada */
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+  .login form{width:100%;max-width:360px;padding:28px 22px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 30px 60px -40px rgba(200,40,90,.5)}
+  .login h1{margin:0 0 4px;font-size:22px}
+  .login p{margin:0 0 18px;color:var(--mut);font-size:14px}
+  .login input{width:100%;min-height:46px;margin-bottom:12px}
+  .login .btn{width:100%;min-height:46px}
+  .login .msg{min-height:20px;margin:12px 0 0;color:var(--err);font-size:13.5px;font-weight:700}
+
+  /* topo */
+  .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar-in{max-width:760px;margin:0 auto;padding:10px 16px 0}
+  .bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bar h1{margin:0;font-size:18px;line-height:1.2}
+  .bar h1 small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
+  .bar h1 small.sujo{color:var(--warn);font-weight:700}
+  .secs{display:flex;gap:2px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  .secs::-webkit-scrollbar{display:none}
+  .secs button{flex:none;padding:9px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font-weight:700;font-size:14px}
+  .secs button[aria-current="page"]{color:var(--ink);border-color:var(--rose)}
+
+  main{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+  .ajuda{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:14px}
+
+  /* campos */
+  .f{margin:0 0 16px}
+  .fl{display:block;margin:0 0 5px;font-weight:700;font-size:14px}
+  .fd{margin:-2px 0 7px;color:var(--mut);font-size:12.5px}
+  input[type=text],input[type=url],input[type=number],input[type=password],input[type=datetime-local],select,textarea{
+    width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);font-size:15px}
+  textarea{resize:vertical;min-height:68px;line-height:1.4}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-offset:0;border-color:transparent}
+  .chk{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}
+  .chk input{width:20px;height:20px;accent-color:var(--rose)}
+  .i18n{display:grid;gap:6px}
+  .lang{display:grid;grid-template-columns:30px 1fr;align-items:start;gap:6px}
+  .lang > span{padding-top:11px;color:var(--mut);font-size:11.5px;font-weight:800;letter-spacing:.4px}
+
+  /* listas */
+  .lista{display:grid;gap:10px}
+  .item{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  .item > summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 14px;cursor:pointer;list-style:none}
+  .item > summary::-webkit-details-marker{display:none}
+  .item > summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+  .item > summary b::before{content:"▸";display:inline-block;width:16px;color:var(--mut);transition:transform .15s}
+  .item[open] > summary b::before{transform:rotate(90deg)}
+  .item-in{padding:4px 14px 2px;border-top:1px dashed var(--line)}
+  .item-in .f:first-child{margin-top:12px}
+  .slist{display:grid;gap:8px}
+  .srow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .srow .row{flex-direction:column}
+  .hist{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+
+  /* arquivos */
+  .media{display:flex;gap:12px;align-items:flex-start}
+  .thumb{position:relative;flex:none;width:88px;height:88px;border-radius:14px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mut);font-size:11.5px;text-align:center;padding:4px}
+  .thumb.v{width:66px;height:118px}
+  .thumb.w{width:156px;height:88px}
+  .thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .media-ctl{flex:1;min-width:0}
+  .prog{height:6px;margin-top:8px;border-radius:9px;background:var(--line);overflow:hidden}
+  .prog i{display:block;width:0;height:100%;background:var(--rose);transition:width .2s}
+  .alerta{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:12.5px;font-weight:700}
+
+  /* avisos */
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;max-width:min(92vw,520px);padding:12px 16px;border-radius:14px;transform:translateX(-50%);font-size:14px;font-weight:700;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+  .toast.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+  .toast.err{background:var(--errbg);color:var(--err);border:1px solid var(--err)}
+  .vazio{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="login-f" autocomplete="on">
+    <h1>Painel da Meu Exclusivo</h1>
+    <p>Entre com a senha do painel.</p>
+    <label class="fl" for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn pri" type="submit">Entrar</button>
+    <p class="msg" id="login-msg" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="bar"><div class="bar-in">
+    <div class="bar-top">
+      <h1>Meu Exclusivo<small id="estado" aria-live="polite"></small></h1>
+      <div class="row">
+        <a class="btn sm ghost" href="../" target="_blank" rel="noopener">Ver página</a>
+        <a class="btn sm ghost" href="raspadinha/">Raspadinha</a>
+        <button class="btn sm" type="button" id="previa">Pré-visualizar</button>
+        <button class="btn sm pri" type="button" id="salvar" disabled>Salvar</button>
+      </div>
+    </div>
+    <nav class="secs" id="secs" aria-label="Seções"></nav>
+  </div></header>
+  <main id="form"></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px">Ative o JavaScript para usar o painel.</p></noscript>
+
+<script>
+(() => {
+  "use strict";
+  const API = "../api/admin/";
+  const MAX_ARQ = 25 * 1024 * 1024 - 1024;
+  const LANGS = [["pt", "PT"], ["en", "EN"], ["es", "ES"]];
+  const $ = (s, r) => (r || document).querySelector(s);
+
+  // Monta elementos sem innerHTML (nada digitado vira código na tela).
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+    return el;
+  }
+
+  let cfg = null, versao = null, sujo = false, sec = "perfil", doRepo = false, seq = 0;
+  const abertos = new WeakSet();
+
+  const pega = (o, k) => k.split(".").reduce((a, p) => (a == null ? undefined : a[p]), o);
+  const poe = (o, k, v) => {
+    const ps = k.split(".");
+    let a = o;
+    ps.slice(0, -1).forEach(p => { if (a[p] == null || typeof a[p] !== "object") a[p] = {}; a = a[p]; });
+    a[ps[ps.length - 1]] = v;
+  };
+  const tx = v => (v && typeof v === "object" ? v.pt || v.en || v.es || "" : String(v == null ? "" : v));
+  const curto = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const dataHora = ms => new Date(ms).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+  const ehVideo = u => /\.(mp4|webm|mov)$/i.test(String(u || ""));
+
+  /* ---------- avisos ---------- */
+  let tt = 0;
+  function toast(msg, tipo) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "toast " + (tipo || "ok");
+    t.hidden = false;
+    clearTimeout(tt);
+    tt = setTimeout(() => { t.hidden = true; }, tipo === "err" ? 7000 : 3500);
+  }
+  const erro = msg => toast(msg, "err");
+
+  function mostrarEstado(txt) {
+    const e = $("#estado");
+    e.className = sujo ? "sujo" : "";
+    e.textContent = txt || (sujo ? "Mudanças não salvas" : doRepo ? "Ainda não salvo pelo painel" : versao ? "Salvo em " + dataHora(versao) : "");
+  }
+  function mudou() {
+    if (!sujo) { sujo = true; mostrarEstado(); }
+    $("#salvar").disabled = false;
+  }
+  window.addEventListener("beforeunload", e => { if (sujo) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ---------- API ---------- */
+  async function api(rota, opts) {
+    opts = opts || {};
+    const r = await fetch(API + rota, {
+      method: opts.method || "GET",
+      credentials: "same-origin",
+      headers: Object.assign({ "x-admin": "1" }, opts.body ? { "content-type": "application/json" } : {}),
+      body: opts.body,
+    });
+    let d = null;
+    try { d = await r.json(); } catch (e) {}
+    if (r.status === 401 && rota !== "login") { pedirLogin(); throw Object.assign(new Error("Entre de novo."), { status: 401 }); }
+    if (!r.ok) throw Object.assign(new Error((d && d.erro) || "Erro " + r.status), { status: r.status, dados: d });
+    return d;
+  }
+
+  // Conteúdo do repositório (ofertas.js), usado até a primeira vez que alguém salva no painel.
+  function padrao() {
+    return new Promise((ok, no) => {
+      delete window.OFERTAS;
+      const s = h("script", { src: "../ofertas.js?padrao=1&t=" + Date.now() });
+      s.onload = () => (window.OFERTAS ? ok(JSON.parse(JSON.stringify(window.OFERTAS))) : no(new Error("Não deu para ler o ofertas.js.")));
+      s.onerror = () => no(new Error("Não deu para ler o ofertas.js."));
+      document.head.append(s);
+    });
+  }
+
+  /* ---------- conteúdo: abrir e preparar para salvar ---------- */
+  function ajustar(c) {
+    c.perfil = c.perfil || {};
+    c.recado = c.recado || {};
+    c.promocao = c.promocao || {};
+    c.links = c.links || {};
+    c.antifraude = c.antifraude || {};
+    c.obrigado = c.obrigado || {};
+    ["stories", "chat", "previa", "extras", "perguntas", "inclui", "incluiFora", "planos"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+    c.stories.forEach(s => { s.tipo = s.video ? "video" : s.texto ? "texto" : "foto"; });
+    c.previa.forEach(p => { p.estado = p.gratis ? "gratis" : p.desfoque === "leve" ? "leve" : "total"; });
+    c.planos.forEach(p => { p.precos = p.precos || {}; p.links = p.links || {}; });
+    return c;
+  }
+
+  function limpar(orig) {
+    const c = JSON.parse(JSON.stringify(orig));
+    // Tira textos vazios; num texto com idiomas, o que ficar vazio passa a usar o português.
+    const tira = v => {
+      if (Array.isArray(v)) return v.map(tira).filter(x => x !== undefined);
+      if (v && typeof v === "object") {
+        const ks = Object.keys(v);
+        if (ks.length && ks.every(k => k === "pt" || k === "en" || k === "es")) {
+          const o = {};
+          ks.forEach(k => { const s = String(v[k] == null ? "" : v[k]).trim(); if (s) o[k] = s; });
+          return Object.keys(o).length ? o : undefined;
+        }
+        for (const k of ks) { const x = tira(v[k]); if (x === undefined) delete v[k]; else v[k] = x; }
+        return v;
+      }
+      if (typeof v === "string") { const s = v.trim(); return s || undefined; }
+      return v;
+    };
+    tira(c);
+    if (!c.recado || !c.recado.texto) c.recado = null;
+    if (!c.promocao || !c.promocao.texto || !c.promocao.ate) c.promocao = null;
+    c.stories = (c.stories || []).map(s => {
+      const t = s.tipo;
+      delete s.tipo;
+      if (t === "foto") { delete s.video; delete s.texto; delete s.fundo; }
+      else if (t === "video") { delete s.texto; delete s.fundo; delete s.segundos; }
+      else { delete s.video; delete s.img; }
+      return s;
+    });
+    c.previa = (c.previa || []).map(p => {
+      const e = p.estado;
+      delete p.estado; delete p.gratis; delete p.desfoque;
+      if (e === "gratis") p.gratis = true; else if (e === "leve") p.desfoque = "leve";
+      if (!(p.tipo === "video" && e === "gratis")) delete p.video;
+      if (p.tipo !== "video") delete p.duracao;
+      return p;
+    });
+    (c.planos || []).forEach(p => { if (!(p.dias > 0)) p.dias = null; if (!p.destaque) delete p.destaque; });
+    return c;
+  }
+
+  function problemas(c) {
+    if (!c.planos.length) return { sec: "planos", msg: "Precisa ter pelo menos um plano." };
+    const ids = new Set();
+    for (const [i, p] of c.planos.entries()) {
+      const n = `Plano ${i + 1}`;
+      if (!p.id || !/^[a-z0-9_-]+$/i.test(p.id)) return { sec: "planos", msg: `${n}: o código precisa ter só letras, números, - ou _.` };
+      if (ids.has(p.id)) return { sec: "planos", msg: `Dois planos com o código "${p.id}".` };
+      ids.add(p.id);
+      if (!(p.preco > 0)) return { sec: "planos", msg: `${n}: falta o preço em reais.` };
+      if (!tx(p.nome).trim()) return { sec: "planos", msg: `${n}: falta o nome.` };
+    }
+    for (const [i, s] of c.stories.entries()) {
+      const falta = s.tipo === "foto" ? !s.img : s.tipo === "video" ? !s.video : !tx(s.texto).trim();
+      if (falta) return { sec: "stories", msg: `Story ${i + 1}: falta ${s.tipo === "texto" ? "o texto" : s.tipo === "video" ? "o vídeo" : "a foto"}.` };
+    }
+    for (const [i, m] of c.chat.entries()) if (!tx(m.texto).trim()) return { sec: "mensagens", msg: `Mensagem ${i + 1} está vazia.` };
+    return null;
+  }
+
+  /* ---------- fotos: reduzir, tirar dados do arquivo (como a localização) e desfocar ---------- */
+  const tela = (w, hh) => Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(hh)) });
+  const paraBlob = (c, q) => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error("Não deu para preparar a imagem."))), "image/jpeg", q));
+  const abrirImagem = file => new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => { URL.revokeObjectURL(u); ok(i); };
+    i.onerror = () => { URL.revokeObjectURL(u); no(new Error("Não deu para abrir esta imagem. Mande em JPG ou PNG.")); };
+    i.src = u;
+  });
+  function desenhar2d(src, w, hh) {
+    const c = tela(w, hh), g = c.getContext("2d");
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  async function prepararImagem(file, modo, max) {
+    const img = await abrirImagem(file);
+    const W = img.naturalWidth, H = img.naturalHeight, L = Math.max(W, H);
+    if (modo === "bloqueada") {
+      // Desfoque que funciona em qualquer navegador (inclusive iPhone): reduz a foto até ~24 px
+      // e amplia de novo em etapas. Não sobra detalhe nenhum para recuperar.
+      const s = 600 / L, w = W * s, hh = H * s;
+      let c = desenhar2d(img, w, hh);
+      while (Math.max(c.width, c.height) > 48) c = desenhar2d(c, c.width / 2, c.height / 2);
+      c = desenhar2d(c, (c.width * 24) / Math.max(c.width, c.height), (c.height * 24) / Math.max(c.width, c.height));
+      while (c.width * 2 < w) c = desenhar2d(c, c.width * 2, c.height * 2);
+      return paraBlob(desenhar2d(c, w, hh), 0.8);
+    }
+    const alvo = Math.min(L, max || 1600);
+    let c = img, w = W, hh = H;
+    // Reduz pela metade enquanto puder antes do tamanho final, para a foto não ficar serrilhada.
+    while (Math.max(w, hh) / 2 >= alvo) { w /= 2; hh /= 2; c = desenhar2d(c, w, hh); }
+    return paraBlob(desenhar2d(c, (W * alvo) / L, (H * alvo) / L), 0.86);
+  }
+
+  async function enviar(file, modo, max, prog) {
+    let corpo = file, tipo = String(file.type || "").toLowerCase();
+    const imagem = /^image\//.test(tipo) || /\.(heic|heif|jpe?g|png|webp)$/i.test(file.name || "");
+    if (modo === "bloqueada" && !imagem) throw new Error("Prévia bloqueada usa foto. Para vídeo bloqueado, mande uma imagem do vídeo.");
+    if (imagem && tipo !== "image/gif") { corpo = await prepararImagem(file, modo, max); tipo = "image/jpeg"; }
+    if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(tipo)) throw new Error("Tipo de arquivo não aceito (" + (tipo || file.name) + "). Use foto JPG/PNG ou vídeo MP4/MOV.");
+    if (corpo.size > MAX_ARQ) throw new Error("Arquivo grande demais: o limite é 25 MB. Para vídeo, mande um trecho mais curto ou em resolução menor.");
+    return new Promise((ok, no) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", API + "upload");
+      x.setRequestHeader("x-admin", "1");
+      x.setRequestHeader("content-type", tipo);
+      x.upload.onprogress = e => { if (e.lengthComputable && prog) prog(e.loaded / e.total); };
+      x.onload = () => {
+        let d = {};
+        try { d = JSON.parse(x.responseText); } catch (e) {}
+        if (x.status === 401) { pedirLogin(); return no(new Error("Entre de novo e envie outra vez.")); }
+        if (x.status === 200 && d.url) ok(d.url); else no(new Error(d.erro || "Falha no envio (" + x.status + ")."));
+      };
+      x.onerror = () => no(new Error("Sem conexão. Tente de novo."));
+      x.send(corpo);
+    });
+  }
+
+  /* ---------- campos ---------- */
+  function campo(f, o) {
+    if (f.show && !f.show(o)) return null;
+    const id = "c" + ++seq;
+    const ctrl = CTRL[f.t](f, o, id);
+    return h("div", { class: "f" },
+      f.l ? h("label", { class: "fl", for: ["text", "url", "int", "money", "select", "datetime", "area"].includes(f.t) ? id : null }, f.l) : null,
+      f.d ? h("p", { class: "fd" }, f.d) : null,
+      ctrl);
+  }
+
+  function entrada(f, o, id, tipo) {
+    const v = pega(o, f.k);
+    const i = h("input", { id, type: tipo, placeholder: f.ph || null, autocomplete: "off", spellcheck: tipo === "url" ? "false" : null, inputmode: tipo === "url" ? "url" : null });
+    i.value = v == null ? "" : String(v);
+    i.addEventListener("input", () => { poe(o, f.k, i.value); mudou(); });
+    return i;
+  }
+  function numero(f, o, id, passo) {
+    const v = pega(o, f.k);
+    const i = h("input", { id, type: "number", step: String(passo), min: "0", inputmode: passo < 1 ? "decimal" : "numeric", placeholder: f.ph || null });
+    i.value = v == null ? "" : String(v);
+    i.addEventListener("input", () => { poe(o, f.k, i.value === "" ? null : +i.value); mudou(); });
+    return i;
+  }
+  function textoIdiomas(o, k, area, ph) {
+    let v = pega(o, k);
+    if (!v || typeof v !== "object") { v = { pt: v == null ? "" : String(v) }; poe(o, k, v); }
+    return h("div", { class: "i18n" }, LANGS.map(([lg, nome]) => {
+      const i = area ? h("textarea", { rows: "3" }) : h("input", { type: "text", autocomplete: "off" });
+      i.value = v[lg] || "";
+      i.placeholder = lg === "pt" ? ph || "" : "vazio = usa o português";
+      i.setAttribute("aria-label", nome);
+      i.addEventListener("input", () => { v[lg] = i.value; mudou(); });
+      return h("label", { class: "lang" }, h("span", {}, nome), i);
+    }));
+  }
+  function botoesOrdem(arr, i, nome) {
+    const parar = e => { e.preventDefault(); e.stopPropagation(); };
+    return h("span", { class: "row" },
+      h("button", { type: "button", class: "ico", title: "Subir", "aria-label": "Subir " + nome, disabled: i === 0, onclick: e => { parar(e); [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; mudou(); desenhar(); } }, "↑"),
+      h("button", { type: "button", class: "ico", title: "Descer", "aria-label": "Descer " + nome, disabled: i === arr.length - 1, onclick: e => { parar(e); [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; mudou(); desenhar(); } }, "↓"),
+      h("button", { type: "button", class: "ico", title: "Apagar", "aria-label": "Apagar " + nome, onclick: e => { parar(e); if (confirm(`Apagar ${nome}?`)) { arr.splice(i, 1); mudou(); desenhar(); } } }, "✕"));
+  }
+  const lista = (o, k) => { let a = pega(o, k); if (!Array.isArray(a)) { a = []; poe(o, k, a); } return a; };
+
+  const CTRL = {
+    text: (f, o, id) => entrada(f, o, id, "text"),
+    url: (f, o, id) => entrada(f, o, id, "url"),
+    int: (f, o, id) => numero(f, o, id, 1),
+    money: (f, o, id) => numero(f, o, id, 0.01),
+    area: (f, o, id) => {
+      const i = h("textarea", { id, rows: "3" });
+      i.value = pega(o, f.k) || "";
+      i.addEventListener("input", () => { poe(o, f.k, i.value); mudou(); });
+      return i;
+    },
+    check: (f, o) => {
+      const i = h("input", { type: "checkbox" });
+      i.checked = !!pega(o, f.k);
+      i.addEventListener("change", () => { poe(o, f.k, i.checked); mudou(); });
+      return h("label", { class: "chk" }, i, f.cl || "Sim");
+    },
+    select: (f, o, id) => {
+      const s = h("select", { id }, f.opts.map(([v, l]) => h("option", { value: v }, l)));
+      const v = pega(o, f.k);
+      s.value = v == null || !f.opts.some(x => x[0] === v) ? f.opts[0][0] : v;
+      poe(o, f.k, s.value);
+      s.addEventListener("change", () => { poe(o, f.k, s.value); mudou(); if (f.redesenha) desenhar(); });
+      return s;
+    },
+    datetime: (f, o, id) => {
+      const v = pega(o, f.k), i = h("input", { id, type: "datetime-local" });
+      const d = v ? new Date(v) : null;
+      if (d && !isNaN(d)) i.value = new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 16); // horário de Brasília
+      i.addEventListener("change", () => { poe(o, f.k, i.value ? i.value + ":00-03:00" : ""); mudou(); });
+      return i;
+    },
+    i18n: (f, o) => textoIdiomas(o, f.k, f.area, f.ph),
+    media: (f, o) => {
+      const url = pega(o, f.k);
+      const modo = typeof f.modo === "function" ? f.modo(o) : f.modo || "publica";
+      const thumb = h("div", { class: "thumb" + (f.forma ? " " + f.forma : "") });
+      if (url) {
+        const m = ehVideo(url)
+          ? h("video", { src: "../" + url + "#t=0.1", muted: true, playsinline: true, preload: "metadata" })
+          : h("img", { src: "../" + url, alt: "" });
+        m.addEventListener("error", () => { m.remove(); thumb.append("arquivo não encontrado"); });
+        thumb.append(m);
+      } else thumb.append("sem arquivo");
+      const inp = h("input", { type: "file", accept: f.aceita || "image/*", hidden: true });
+      const barra = h("div", { class: "prog", hidden: true }, h("i"));
+      const btn = h("button", { type: "button", class: "btn sm", onclick: () => inp.click() }, url ? "Trocar" : "Enviar");
+      const rm = url ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { poe(o, f.k, ""); if (f.marcaPre) delete o.pre; mudou(); desenhar(); } }, "Remover") : null;
+      inp.addEventListener("change", async () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        btn.disabled = true;
+        barra.hidden = false;
+        try {
+          const u = await enviar(file, modo, f.max, p => { barra.firstChild.style.width = Math.round(p * 100) + "%"; });
+          poe(o, f.k, u);
+          if (f.marcaPre) { if (modo === "bloqueada") o.pre = true; else delete o.pre; }
+          mudou();
+          desenhar();
+          toast("Arquivo enviado. Lembre de salvar.");
+        } catch (e) {
+          if (e.status !== 401) erro(e.message);
+          btn.disabled = false;
+          barra.hidden = true;
+        }
+        inp.value = "";
+      });
+      const alerta = f.alerta ? f.alerta(o) : null;
+      return h("div", {},
+        h("div", { class: "media" }, thumb, h("div", { class: "media-ctl" },
+          h("div", { class: "row" }, btn, rm),
+          modo === "bloqueada" ? h("p", { class: "fd", style: "margin:8px 0 0" }, "Vai desfocada já daqui: a foto original não sai do seu aparelho.") : null,
+          barra)),
+        inp,
+        alerta ? h("p", { class: "alerta" }, alerta) : null);
+    },
+    list: (f, o) => {
+      const arr = lista(o, f.k);
+      return h("div", { class: "lista" },
+        arr.length ? null : h("p", { class: "vazio" }, f.vazio || "Nada aqui ainda."),
+        arr.map((it, i) => {
+          const nome = f.titulo ? f.titulo(it, i) : `${f.item || "Item"} ${i + 1}`;
+          const d = h("details", { class: "item", open: abertos.has(it) },
+            h("summary", {}, h("b", {}, nome), botoesOrdem(arr, i, nome)),
+            h("div", { class: "item-in" }, f.campos.map(c => campo(c, it))));
+          d.addEventListener("toggle", () => { if (d.open) abertos.add(it); else abertos.delete(it); });
+          return d;
+        }),
+        h("button", { type: "button", class: "btn add", onclick: () => { const n = f.novo ? f.novo() : {}; abertos.add(n); arr.push(n); mudou(); desenhar(); } }, "+ " + (f.add || "Adicionar")));
+    },
+    strlist: (f, o) => {
+      const arr = lista(o, f.k);
+      return h("div", { class: "slist" },
+        arr.map((_, i) => h("div", { class: "srow" }, textoIdiomas(arr, String(i), false), botoesOrdem(arr, i, `linha ${i + 1}`))),
+        h("button", { type: "button", class: "btn add", onclick: () => { arr.push({ pt: "" }); mudou(); desenhar(); } }, "+ " + (f.add || "Adicionar linha")));
+    },
+  };
+
+  /* ---------- seções ---------- */
+  const ESTADOS = { gratis: "grátis", leve: "desfoque leve", total: "desfoque total" };
+  const SECOES = [
+    { id: "perfil", nome: "Perfil", campos: [
+      { k: "perfil.avatar", t: "media", l: "Foto de perfil", d: "Quadrada. Tocar nela abre os stories.", aceita: "image/*", max: 800 },
+      { k: "perfil.capa", t: "media", l: "Capa", d: "Horizontal, fica atrás da foto de perfil.", aceita: "image/*", max: 1600, forma: "w" },
+      { k: "perfil.nome", t: "text", l: "Nome" },
+      { k: "perfil.usuario", t: "text", l: "Usuário", d: "Ex.: @sophia. Vazio esconde a linha.", ph: "@" },
+      { k: "perfil.bio", t: "i18n", area: true, l: "Apresentação", d: "Em inglês e espanhol, vale dizer que ela é brasileira." },
+      { k: "perfil.frequencia", t: "i18n", l: "Selo de frequência", ph: "Novidades toda semana" },
+      { k: "perfil.fotos", t: "int", l: "Quantas fotos tem no conteúdo pago", d: "Com 0 aparece só “Fotos inéditas”." },
+      { k: "perfil.videos", t: "int", l: "Quantos vídeos tem no conteúdo pago" },
+      { k: "recado.texto", t: "i18n", area: true, l: "Recadinho", d: "Escrito do jeito que ela fala. Vazio esconde o recadinho." },
+      { k: "recado.assinatura", t: "i18n", l: "Assinatura do recadinho", ph: "com carinho, Sophia" },
+      { k: "marca", t: "text", l: "Nome no topo da página" },
+    ] },
+    { id: "stories", nome: "Stories",
+      ajuda: "Abrem ao tocar na foto de perfil, para qualquer visitante (assinante ou não). Bons para promoções e novidades. A ordem aqui é a ordem em que aparecem.",
+      campos: [{ k: "stories", t: "list", add: "Novo story", vazio: "Sem stories: a foto de perfil fica sem o anel.",
+        titulo: (s, i) => `Story ${i + 1} · ${s.tipo === "video" ? "vídeo" : s.tipo === "texto" ? "texto: " + curto(tx(s.texto), 28) : "foto"}`,
+        novo: () => ({ tipo: "foto" }),
+        campos: [
+          { k: "tipo", t: "select", l: "Tipo", opts: [["foto", "Foto"], ["video", "Vídeo"], ["texto", "Texto"]], redesenha: true },
+          { k: "img", t: "media", l: "Foto", d: "Em pé (9:16), como no Instagram.", aceita: "image/*", max: 1440, forma: "v", show: s => s.tipo === "foto" },
+          { k: "video", t: "media", l: "Vídeo", d: "Em pé, até 25 MB. O story dura o tempo do vídeo.", aceita: "video/mp4,video/webm,video/quicktime,video/*", forma: "v", show: s => s.tipo === "video" },
+          { k: "texto", t: "i18n", area: true, l: "Texto", show: s => s.tipo === "texto" },
+          { k: "fundo", t: "media", l: "Imagem de fundo (opcional)", d: "Sem imagem, o fundo é rosa.", aceita: "image/*", max: 1440, forma: "v", show: s => s.tipo === "texto" },
+          { k: "botao", t: "i18n", l: "Botão (opcional)", d: "Vazio = sem botão.", ph: "Quero ver tudo" },
+          { k: "link", t: "text", l: "Para onde o botão leva", d: "#planos leva aos planos; ou cole um endereço https://…", ph: "#planos", show: s => tx(s.botao).trim() },
+          { k: "segundos", t: "int", l: "Segundos na tela", ph: "5", show: s => s.tipo !== "video" },
+        ] }] },
+    { id: "previas", nome: "Prévias",
+      ajuda: "A grade de prévias do feed. Grátis: aparece nítida e abre ao tocar. Bloqueada: a foto é desfocada aqui antes do envio, então o original não fica na internet. Desfoque leve deixa ver a silhueta; total mostra “Assine para ver” e o botão Desbloquear.",
+      campos: [{ k: "previa", t: "list", add: "Nova prévia",
+        titulo: (p, i) => `${i + 1}. ${p.tipo === "video" ? "Vídeo" : "Foto"} · ${ESTADOS[p.estado] || ""}`,
+        novo: () => ({ tipo: "foto", estado: "total" }),
+        campos: [
+          { k: "tipo", t: "select", l: "Tipo", opts: [["foto", "Foto"], ["video", "Vídeo"]], redesenha: true },
+          { k: "estado", t: "select", l: "Como aparece", opts: [["total", "Bloqueada, desfoque total + botão Desbloquear"], ["leve", "Bloqueada, desfoque leve"], ["gratis", "Grátis (nítida, abre ao tocar)"]], redesenha: true },
+          { k: "img", t: "media", l: "Imagem", d: "Em vídeo, uma imagem do vídeo.", aceita: "image/*", max: 1080, marcaPre: true,
+            modo: p => (p.estado === "gratis" ? "publica" : "bloqueada"),
+            alerta: p => {
+              if (!/^m\//.test(p.img || "")) return null;
+              if (p.estado !== "gratis" && !p.pre) return "Esta imagem foi enviada sem desfoque, então o original fica acessível. Envie de novo para ela ir desfocada.";
+              if (p.estado === "gratis" && p.pre) return "Esta imagem está desfocada. Para deixar grátis, envie a foto original.";
+              return null;
+            } },
+          { k: "video", t: "media", l: "Vídeo", d: "Só nas prévias grátis (abre ao tocar). Até 25 MB.", aceita: "video/mp4,video/webm,video/quicktime,video/*", show: p => p.tipo === "video" && p.estado === "gratis" },
+          { k: "duracao", t: "text", l: "Duração do vídeo", ph: "04:12", show: p => p.tipo === "video" },
+        ] }] },
+    { id: "planos", nome: "Planos e preços",
+      ajuda: "Dólar e euro só aparecem para o visitante quando todos os planos têm preço e link de checkout na moeda. Sem isso, a página fica em reais. Dólar e euro são cobrados no Stripe: o preço daqui tem de ser o mesmo do link, e para mudar o preço é preciso criar um link novo lá.",
+      campos: [
+        { k: "planos", t: "list", add: "Novo plano",
+          titulo: p => `${tx(p.nome) || p.id || "Plano"} · R$ ${p.preco || "?"}`,
+          novo: () => ({ id: "", nome: { pt: "" }, dias: 30, preco: null, link: "", precos: {}, links: {} }),
+          campos: [
+            { k: "nome", t: "i18n", l: "Nome", ph: "Mensal" },
+            { k: "preco", t: "money", l: "Preço em reais", ph: "19.90" },
+            { k: "dias", t: "int", l: "Dias de acesso", d: "Vazio = vitalício (pagamento único, acesso para sempre)." },
+            { k: "link", t: "url", l: "Link do checkout (reais)", ph: "https://pay.unicopag.com.br/…" },
+            { k: "destaque", t: "check", l: "Destaque", cl: "Plano em destaque (já vem marcado)" },
+            { k: "selo", t: "i18n", l: "Selo", ph: "Mais escolhido" },
+            { k: "bonus", t: "strlist", l: "Bônus deste plano", add: "Adicionar bônus" },
+            { k: "precos.USD", t: "money", l: "Preço em dólar" },
+            { k: "links.USD", t: "url", l: "Link do checkout em dólar", d: "Payment Link do Stripe, com ?locale={idioma}&client_reference_id={visitante} no fim." },
+            { k: "precos.EUR", t: "money", l: "Preço em euro" },
+            { k: "links.EUR", t: "url", l: "Link do checkout em euro" },
+            { k: "id", t: "text", l: "Código do plano", d: "Sem espaços. Aparece nos relatórios e no script do checkout (checkout/script.html): só mude se souber o que está fazendo." },
+          ] },
+        { k: "inclui", t: "strlist", l: "O que todo plano inclui", add: "Adicionar linha" },
+        { k: "incluiFora", t: "strlist", l: "O que todo plano inclui, para quem paga em dólar ou euro", add: "Adicionar linha", d: "No cartão, pelo Stripe (que pede e-mail). Vazio = a lista de cima." },
+        { k: "obrigado.acesso", t: "url", l: "Botão da página de obrigado (dólar e euro)", d: "Para onde vai quem pagou no Stripe, para pedir o acesso. {plano} vira o código do plano.", ph: "https://telegram.me/mundodesophya_bot?start=stripe_{plano}" },
+        { k: "promocao.texto", t: "i18n", l: "Promoção com contagem regressiva", d: "Aparece acima dos planos e some sozinha quando a data passa. Vazio = sem promoção." },
+        { k: "promocao.ate", t: "datetime", l: "Promoção termina em (horário de Brasília)" },
+      ] },
+    { id: "textos", nome: "Textos", campos: [
+      { k: "extras", t: "list", l: "Ofertas extras (abaixo das prévias)", add: "Nova oferta extra",
+        titulo: (x, i) => curto(tx(x.titulo), 40) || `Oferta ${i + 1}`, novo: () => ({}),
+        campos: [
+          { k: "titulo", t: "i18n", l: "Título" },
+          { k: "texto", t: "i18n", area: true, l: "Texto" },
+          { k: "botao", t: "i18n", l: "Botão" },
+          { k: "link", t: "url", l: "Link do botão" },
+        ] },
+      { k: "perguntas", t: "list", l: "Perguntas frequentes", add: "Nova pergunta",
+        titulo: (q, i) => curto(tx(q.p), 48) || `Pergunta ${i + 1}`, novo: () => ({}),
+        campos: [
+          { k: "p", t: "i18n", l: "Pergunta" },
+          { k: "r", t: "i18n", area: true, l: "Resposta" },
+          { k: "rFora", t: "i18n", area: true, l: "Resposta para quem paga em dólar ou euro", d: "No cartão, pelo Stripe. Vazio = a mesma resposta de cima." },
+        ] },
+      { k: "links.bio", t: "url", l: "Link “Voltar para a bio”" },
+      { k: "links.sair", t: "url", l: "Para onde vai quem clica em Sair no aviso 18+" },
+    ] },
+    { id: "mensagens", nome: "Chat privado",
+      ajuda: "A conversa de exemplo da aba Chat privado: aparece aos poucos, como se um fã escrevesse e a Sophya respondesse. Sem mensagens, a aba some.",
+      campos: [{ k: "chat", t: "list", add: "Nova mensagem",
+        titulo: (m, i) => `${i + 1}. ${m.de === "ela" ? "Sophia" : "Fã"}: ${curto(tx(m.texto), 34)}`,
+        novo: () => ({ de: "fa", texto: { pt: "" } }),
+        campos: [
+          { k: "de", t: "select", l: "Quem fala", opts: [["fa", "Fã (balão da direita)"], ["ela", "Sophia (com “digitando…” antes)"]] },
+          { k: "texto", t: "i18n", area: true, l: "Mensagem" },
+        ] }] },
+    { id: "avancado", nome: "Avançado",
+      ajuda: "Medição e antifraude. O Pixel e o GA4 também ficam na bio (public/bio/index.html): mudar aqui não muda lá.",
+      campos: [
+        { k: "pixelMeta", t: "text", l: "Meta Pixel (número)", d: "Vazio desliga." },
+        { k: "analytics", t: "text", l: "Google Analytics 4", d: "Começa com G-. Vazio desliga.", ph: "G-" },
+        { k: "checkout", t: "url", l: "Link de checkout para plano sem link", d: "{plano} vira o código do plano." },
+        { k: "antifraude.fingerprintPro", t: "text", l: "Fingerprint Pro (chave pública)", d: "Vazio desliga." },
+        { k: "antifraude.regiao", t: "select", l: "Região da Fingerprint Pro", opts: [["us", "us"], ["eu", "eu"], ["ap", "ap"]] },
+      ],
+      extra: () => h("div", { class: "f" },
+        h("span", { class: "fl" }, "Arquivos sem uso"),
+        h("p", { class: "fd" }, "Apaga fotos e vídeos que nenhuma versão (atual ou do histórico) usa. Arquivos enviados nas últimas 24 horas ficam."),
+        h("button", { type: "button", class: "btn sm", onclick: async e => {
+          if (!confirm("Apagar os arquivos sem uso?")) return;
+          e.target.disabled = true;
+          try { const d = await api("limpar", { method: "POST" }); toast(d.apagados ? `${d.apagados} arquivo(s) apagado(s), ${(d.bytes / 1048576).toFixed(1)} MB.` : "Nenhum arquivo sem uso."); }
+          catch (er) { if (er.status !== 401) erro(er.message); }
+          e.target.disabled = false;
+        } }, "Limpar arquivos sem uso"),
+        h("p", { class: "fd", style: "margin-top:18px" }, "Sair deste aparelho:"),
+        h("button", { type: "button", class: "btn sm ghost", onclick: sair }, "Sair do painel")) },
+    { id: "historico", nome: "Histórico" },
+  ];
+
+  /* ---------- tela ---------- */
+  function desenharAbas() {
+    const nav = $("#secs");
+    nav.textContent = "";
+    SECOES.forEach(s => nav.append(h("button", { type: "button", "aria-current": s.id === sec ? "page" : null, onclick: () => { sec = s.id; desenharAbas(); desenhar(true); } }, s.nome)));
+  }
+
+  function desenhar(topo) {
+    const y = scrollY, main = $("#form"), s = SECOES.find(x => x.id === sec);
+    main.textContent = "";
+    if (s.id === "historico") desenharHistorico(main);
+    else {
+      if (s.ajuda) main.append(h("p", { class: "ajuda" }, s.ajuda));
+      s.campos.forEach(f => main.append(campo(f, cfg)));
+      if (s.extra) main.append(s.extra());
+    }
+    scrollTo(0, topo ? 0 : y);
+  }
+
+  async function desenharHistorico(main) {
+    main.append(h("p", { class: "ajuda" }, "Cada vez que alguém salva, a versão anterior fica guardada aqui (as últimas 30). Restaurar volta a página para aquela versão; a atual também fica guardada."));
+    const box = h("div", { class: "lista" }, h("p", { class: "vazio" }, "Carregando…"));
+    main.append(box);
+    try {
+      const d = await api("historico");
+      box.textContent = "";
+      if (!d.versoes.length) box.append(h("p", { class: "vazio" }, "Ainda não há versões anteriores."));
+      d.versoes.forEach(v => box.append(h("div", { class: "item hist" },
+        h("span", {}, dataHora(v.v)),
+        h("button", { type: "button", class: "btn sm", onclick: () => restaurar(v) }, "Restaurar"))));
+    } catch (e) {
+      box.textContent = "";
+      if (e.status !== 401) box.append(h("p", { class: "vazio" }, e.message));
+    }
+  }
+
+  async function restaurar(v) {
+    if (sujo && !confirm("Você tem mudanças não salvas, que vão se perder. Continuar?")) return;
+    if (!confirm(`Voltar a página para a versão de ${dataHora(v.v)}?`)) return;
+    try {
+      await api("restaurar", { method: "POST", body: JSON.stringify({ id: v.id }) });
+      sujo = false;
+      await carregar();
+      $("#salvar").disabled = true;
+      mostrarEstado();
+      desenhar(true);
+      toast("Versão restaurada. A página atualiza em até 1 minuto.");
+    } catch (e) { if (e.status !== 401) erro(e.message); }
+  }
+
+  /* ---------- salvar e pré-visualizar ---------- */
+  async function salvar(forcar) {
+    const p = problemas(cfg);
+    if (p) { erro(p.msg); if (p.sec !== sec) { sec = p.sec; desenharAbas(); desenhar(true); } return; }
+    const btn = $("#salvar");
+    btn.disabled = true;
+    mostrarEstado("Salvando…");
+    try {
+      const d = await api("config", { method: "PUT", body: JSON.stringify({ config: limpar(cfg), base: versao, forcar: !!forcar }) });
+      versao = d.versao;
+      sujo = false;
+      doRepo = false;
+      mostrarEstado();
+      toast("Salvo. A página atualiza em até 1 minuto.");
+    } catch (e) {
+      mostrarEstado();
+      btn.disabled = !sujo;
+      if (e.status === 409) {
+        if (confirm(e.message + "\n\nOK: salvar a sua versão por cima da dela (a dela fica no Histórico).\nCancelar: não salvar agora.")) return salvar(true);
+      } else if (e.status !== 401) erro(e.message);
+    }
+  }
+
+  function previsualizar() {
+    try { localStorage.setItem("ms_rascunho", JSON.stringify(limpar(cfg))); }
+    catch (e) { return erro("Este navegador não deixou guardar a pré-visualização."); }
+    window.open("../?rascunho=1", "_blank", "noopener");
+  }
+
+  /* ---------- entrar e sair ---------- */
+  function pedirLogin() {
+    $("#app").hidden = true;
+    $("#login").hidden = false;
+    setTimeout(() => $("#senha").focus(), 50);
+  }
+
+  async function carregar() {
+    const d = await api("config");
+    versao = d.versao;
+    doRepo = !d.config;
+    cfg = ajustar(d.config || (await padrao()));
+  }
+
+  async function abrir() {
+    try {
+      if (!cfg) await carregar(); // se a sessão caiu no meio, as mudanças não salvas continuam aqui
+    } catch (e) {
+      if (e.status === 401) return;
+      $("#login").hidden = false;
+      $("#login-msg").textContent = e.message;
+      return;
+    }
+    $("#login").hidden = true;
+    $("#app").hidden = false;
+    $("#salvar").disabled = !sujo;
+    mostrarEstado();
+    desenharAbas();
+    desenhar(true);
+  }
+
+  async function sair() {
+    if (sujo && !confirm("Sair sem salvar as mudanças?")) return;
+    try { await api("sair", { method: "POST" }); } catch (e) {}
+    sujo = false;
+    cfg = null;
+    pedirLogin();
+  }
+
+  $("#login-f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("#login-msg"), btn = $("#login-f button");
+    msg.textContent = "";
+    btn.disabled = true;
+    try {
+      await api("login", { method: "POST", body: JSON.stringify({ senha: $("#senha").value }) });
+      $("#senha").value = "";
+      await abrir();
+    } catch (er) { msg.textContent = er.message; }
+    btn.disabled = false;
+  });
+  $("#salvar").addEventListener("click", () => salvar(false));
+  $("#previa").addEventListener("click", previsualizar);
+  document.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && !$("#app").hidden) { e.preventDefault(); if (sujo) salvar(false); }
+  });
+
+  abrir();
+})();
+</script>
+</body>
+</html>

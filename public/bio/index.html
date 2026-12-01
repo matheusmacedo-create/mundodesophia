@@ -2,6 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+/* Bio de cada rede: /instagram, /tiktok e /fb servem esta mesma página. Com barra no fim
+   (/instagram/) as imagens buscariam /instagram/img/...: a base volta para a raiz. */
+(function(){if(/^\/(instagram|insta|ig|tiktok|tt|fb|facebook)\/./i.test(location.pathname+"x")){var b=document.createElement("base");b.href="/";document.head.appendChild(b)}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sophia Coutinho</title>
 <meta name="description" content="Links oficiais da Sophia Coutinho.">
@@ -75,6 +80,20 @@
   }
   .t1{background:linear-gradient(140deg,#f3d6c8,#e3b29c);color:#9a5237}
   .t2{background:linear-gradient(140deg,var(--wine),var(--rose))}
+  /* Com foto: o ícone vira um selo por cima dela (sem a foto, fica o degradê com o ícone, como antes). */
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .ico{position:relative;z-index:1;display:grid;place-items:center}
+  .t1:has(img) .ico{
+    position:absolute;right:3px;bottom:3px;width:22px;height:22px;border-radius:50%;
+    background:#2aabee;color:#fff;border:2px solid #fff;
+  }
+  .t1:has(img) .ico svg{width:12px;height:12px;margin-left:-1px}
+  .t2:has(img) .ico{
+    width:32px;height:32px;border-radius:50%;color:#fff;
+    background:rgba(122,23,71,.45);border:1px solid rgba(255,255,255,.6);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .t2:has(img) .ico svg{width:17px;height:17px}
   .label{flex:1;text-align:center;padding-right:58px;line-height:1.25}
   .label b{display:block;font-weight:700;font-size:16.5px}
   .label small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
@@ -84,6 +103,8 @@
   }
 
   footer{text-align:center;margin-top:40px;color:#b3a59d;font-size:12px}
+  footer p{margin:4px 0}
+  footer a{color:inherit}
 
   @media (prefers-reduced-motion:reduce){ .btn{transition:none} }
 </style>
@@ -103,24 +124,37 @@
   <p class="hello">Bem-vindo ao meu mundo 💋</p>
 
   <nav class="links" aria-label="Links">
-    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram">
+    <a class="btn" href="https://telegram.me/mundodesophya_bot?start=fb" rel="noopener" data-track="telegram" data-telegram>
       <span class="thumb t1" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg>
+        <img src="img/link-telegram.jpg" alt="" onerror="this.remove()">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5L3.5 11.3c-.8.3-.8 1.4 0 1.7l4.3 1.5 1.6 5c.2.7 1.1.9 1.6.3l2.4-2.6 4.3 3.2c.6.4 1.4.1 1.6-.6L22 5.6c.2-.8-.4-1.4-1-1.1z"/><path d="M7.8 14.5l9.7-6.3"/></svg></span>
       </span>
       <span class="label"><b>Meu conteúdo Exclusivo</b><small>Direto no Telegram</small></span>
     </a>
     <a class="btn" href="https://meuexclusivo.mundodesophya.com/" rel="noopener" data-track="meuexclusivo">
       <span class="age" aria-label="Somente maiores de 18 anos">18+</span>
       <span class="thumb t2" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2.600"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/><circle cx="12" cy="15.400" r="1.100" fill="currentColor"/></svg>
+        <img src="img/link-exclusivo.jpg" alt="" onerror="this.remove()">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2.600"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/><circle cx="12" cy="15.400" r="1.100" fill="currentColor"/></svg></span>
       </span>
       <span class="label"><b>Meu Exclusivo</b><small>Fotos e vídeos só para assinantes</small></span>
     </a>
   </nav>
 
-  <footer>© Sophia Coutinho</footer>
+  <footer>
+    <p>© Sophia Coutinho</p>
+    <p>
+      <a href="https://app.mundodesophya.com/privacidade" rel="noopener">Política de Privacidade</a> ·
+      <a href="https://app.mundodesophya.com/termos" rel="noopener">Termos de Uso</a> ·
+      <a href="https://app.mundodesophya.com/exclusao-de-dados" rel="noopener">Exclusão de dados</a>
+    </p>
+  </footer>
 </main>
-<!-- Imagens em public/bio/img/: capa.jpg (16:9) · avatar.jpg (quadrada) -->
+<!-- Imagens em public/bio/img/: capa.jpg (16:9) · avatar.jpg (quadrada)
+     · link-telegram.jpg e link-exclusivo.jpg (quadradas, miniaturas dos botões).
+     A bio não tem portão 18+ e o link sai do Instagram: aqui só fotos sem nada sensual
+     ou prévias já desfocadas no próprio arquivo. -->
+
 <!-- Identificação do visitante e origem da visita: vem de public/exclusivo/rastreio.js.
      Carrega antes do Pixel, para o visitor_id ir como external_id. -->
 <script src="https://meuexclusivo.mundodesophya.com/rastreio.js"></script>
@@ -131,7 +165,68 @@
   var PIXEL = "1848243426381805"; // Meta (Facebook/Instagram): pixel "Mundo de Sophya"
   var GA = "";                    // Google Analytics 4: ID da métrica, começa com G-
   var d = document, pixelOn = false, gaOn = false;
-  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(navigator.userAgent);
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|Bytedance|TikTok/i.test(navigator.userAgent);
+
+  /* Uma bio por rede (reunião de 30/11): cada rede tem o seu endereço e o seu link do Telegram,
+     para o bot da Sophya (mundodesophya_bot) saber de onde veio cada pessoa pelo ?start=.
+       Instagram: bio.mundodesophya.com/instagram
+       TikTok:    bio.mundodesophya.com/tiktok
+       Facebook:  bio.mundodesophya.com/fb
+     Um domínio próprio com o nome da rede (ex.: tiktok.mundodesophya.com) também vale.
+     Sem rede no endereço, vale a origem da visita; sem origem, o link do Facebook, que era o
+     único da bio até aqui. */
+  var TELEGRAM = {
+    instagram: "https://telegram.me/mundodesophya_bot?start=instagram",
+    tiktok: "https://telegram.me/mundodesophya_bot?start=tiktok",
+    facebook: "https://telegram.me/mundodesophya_bot?start=fb"
+  };
+  var pela = function (v) {
+    v = String(v || "").toLowerCase();
+    if (/^(ig|insta)/.test(v)) return "instagram";
+    if (/^(fb|face|meta)/.test(v)) return "facebook";
+    if (/^(tt|tiktok|tik)/.test(v)) return "tiktok";
+    return "";
+  };
+  // Rede do endereço: o caminho (/instagram, /tiktok, /fb) ou o nome do domínio.
+  function redeDoEndereco() {
+    var r = pela(location.pathname.split("/")[1]);
+    if (r) return r;
+    var h = location.hostname.toLowerCase();
+    if (/(^|[.-])(insta|instagram|ig)([.-]|$)/.test(h)) return "instagram";
+    if (/(^|[.-])(tiktok|tt)([.-]|$)/.test(h)) return "tiktok";
+    if (/(^|[.-])(fb|facebook)([.-]|$)/.test(h)) return "facebook";
+    return "";
+  }
+
+  // Sem rede no endereço: utm_source do link, navegador do app, site de onde veio, e a última
+  // origem guardada pelo rastreio.js.
+  function origem() {
+    var q = new URLSearchParams(location.search);
+    var o = pela(q.get("utm_source"));
+    if (o) return o;
+    var ua = navigator.userAgent || "";
+    if (/Instagram/i.test(ua)) return "instagram";
+    if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return "facebook";
+    if (/musical_ly|Bytedance|TikTok/i.test(ua)) return "tiktok";
+    var ref = "";
+    try { ref = new URL(d.referrer).hostname; } catch (e) {}
+    if (/(^|\.)instagram\.com$/.test(ref)) return "instagram";
+    if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(ref)) return "facebook";
+    if (/(^|\.)tiktok\.com$/.test(ref)) return "tiktok";
+    if (q.get("ttclid")) return "tiktok";
+    if (q.get("fbclid")) return "facebook";
+    try { o = window.Rastreio ? pela(window.Rastreio.dados().utm_source) : ""; } catch (e) {}
+    return o || "direto";
+  }
+  var REDE = redeDoEndereco();
+  var ORIGEM = REDE || origem();
+  var tg = d.querySelector("[data-telegram]");
+  if (tg) tg.href = TELEGRAM[ORIGEM] || TELEGRAM.facebook;
+  // O Meu Exclusivo leva a rede junto, para a origem da visita chegar até a compra.
+  var ex = d.querySelector('[data-track="meuexclusivo"]');
+  if (ex && ORIGEM !== "direto") {
+    try { var u = new URL(ex.href); u.searchParams.set("utm_source", ORIGEM); u.searchParams.set("utm_medium", "bio"); ex.href = u.toString(); } catch (e) {}
+  }
 
   if (/^\d{8,20}$/.test(PIXEL)) {
     pixelOn = true;
@@ -162,9 +257,9 @@
     var id = a.getAttribute("data-track");
     if (gaOn) gtag("event", "select_content", { content_type: "link", content_id: id });
     if (id !== "telegram") return;
-    if (gaOn) gtag("event", "generate_lead", { lead_source: "bio_telegram" });
+    if (gaOn) gtag("event", "generate_lead", { lead_source: "bio_telegram", origem: ORIGEM });
     if (!pixelOn) return;
-    fbq("track", "Lead", { content_name: "telegram" });
+    fbq("track", "Lead", { content_name: "telegram", content_category: ORIGEM });
     // Dentro do Instagram/Facebook e no computador o Telegram abre nesta mesma aba e a página
     // fecharia antes de o aviso chegar à Meta: espera um instante antes de seguir.
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

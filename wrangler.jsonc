@@ -15,6 +15,11 @@
   // Subdomínios servidos por este Worker. Para servir outro, acrescente uma linha aqui
   // e a pasta correspondente em SITES (src/index.js).
   // bio.mundodesophya.com fica no projeto Pages "sophya-bio" (publicado a partir de public/bio/).
+  // Painel /admin (src/dinamico.js): conteúdo salvo, histórico e fotos/vídeos enviados.
+  // A senha fica no secret ADMIN_SENHA (Cloudflare → Workers → mundodesophia → Settings → Variables and Secrets).
+  "kv_namespaces": [
+    { "binding": "DADOS", "id": "58dffc23b8944aa19af1cf213845366e" }
+  ],
   "routes": [
     { "pattern": "meuexclusivo.mundodesophya.com", "custom_domain": true }
   ]

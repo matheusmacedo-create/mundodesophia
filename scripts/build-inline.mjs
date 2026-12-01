@@ -2,13 +2,17 @@
 // Usado para publicar a partir das sessões do Claude na nuvem, onde o upload de assets
 // do wrangler é recusado (veja PUBLICAR.md). Fora delas, prefira `npx wrangler deploy`.
 //
-// Uso: node scripts/build-inline.mjs <pasta> <saída.js> [SITES em JSON] [página para caminhos sem arquivo]
-//   Worker:  node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}'
+// Uso: node scripts/build-inline.mjs <pasta> <saída.js> [SITES em JSON] [página para caminhos sem arquivo] [--dinamico]
+//   Worker:  node scripts/build-inline.mjs public dist/worker.mjs '{"bio":"/bio","meuexclusivo":"/exclusivo"}' --dinamico
 //   Bio:     node scripts/build-inline.mjs public/bio dist/bio/_worker.js '{}' /index.html
+// --dinamico liga o painel, os arquivos enviados e o ofertas.js salvo (src/dinamico.js); o wrangler
+// junta o src/dinamico.js no Worker ao publicar. A bio (Pages) não usa: o _worker.js sobe sem empacotar.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, relative } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const [, , dir, out, sitesArg = "{}", fallback = ""] = process.argv;
+const DINAMICO = process.argv.includes("--dinamico");
+const [, , dir, out, sitesArg = "{}", fallback = ""] = process.argv.filter(a => a !== "--dinamico");
 if (!dir || !out) {
   console.error("Uso: node scripts/build-inline.mjs <pasta> <saída.js> [SITES em JSON] [fallback]");
   process.exit(1);
@@ -36,8 +40,9 @@ const files = {};
   }
 })(dir);
 
+const src = relative(dirname(resolve(out)), resolve(dirname(fileURLToPath(import.meta.url)), "../src/dinamico.js")).split("\\").join("/");
 const worker = `// Gerado por scripts/build-inline.mjs a partir de ${dir}/. Não edite: gere de novo.
-const FILES = ${JSON.stringify(files)};
+${DINAMICO ? `import { dinamico } from ${JSON.stringify(src.startsWith(".") ? src : "./" + src)};\n` : ""}const FILES = ${JSON.stringify(files)};
 const SITES = ${JSON.stringify(JSON.parse(sitesArg))};
 const FALLBACK = ${JSON.stringify(fallback || null)};
 const HAS_EXTENSION = /\\.[a-z0-9]+$/i;
@@ -52,14 +57,15 @@ function find(path) {
 }
 
 export default {
-  async fetch(request) {
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD" } });
-    }
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const prefix = SITES[url.hostname.split(".")[0]];
-    let path = decodeURIComponent(url.pathname);
+    let path;
+    try { path = decodeURIComponent(url.pathname); } catch (e) { return new Response("Bad Request", { status: 400 }); }
     if (prefix && path !== prefix && !path.startsWith(prefix + "/")) path = prefix + path;
+${DINAMICO ? `    const d = await dinamico(request, env, ctx, path);\n    if (d) return d;\n` : ""}    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+    }
     const hit = find(path);
     if (!hit) return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     if (hit.redirect) {

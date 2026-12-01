@@ -1,0 +1,13 @@
+{
+  // Worker "sophya-links": mundodesophya.com/instagram, /tiktok e /fb levam direto ao bot da Sophya.
+  // Publicar: veja PUBLICAR.md ("Links diretos por rede").
+  "name": "sophya-links",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "mundodesophya.com", "custom_domain": true }
+  ]
+}
