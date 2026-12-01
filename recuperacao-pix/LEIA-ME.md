@@ -105,6 +105,8 @@ Sem a chave da Kapso, ele usa `WHATSAPP_TOKEN` direto em graph.facebook.com.
 - `por_modelo`: envios, cliques no botão e recuperações de cada modelo. A recuperação conta para a
   última mensagem que a pessoa recebeu antes de pagar.
 - `modelos`: situação de cada um na Meta (aprovado, pendente, recusado e o motivo, categoria final).
+- `cron`: última execução da fila, se ela está ligada (WhatsApp configurado e pelo menos um modelo
+  aprovado), quantos modelos aprovados e quantos PIX ela processou nessa rodada.
 - os 25 PIX mais recentes (telefone mascarado) e a situação do número (inclusive a nota de qualidade).
 
 `POST /admin/<ADMIN_SECRET>/sincronizar` busca na hora a situação dos modelos na Meta.
@@ -122,6 +124,7 @@ Logs: Cloudflare → `sophya-pix` → Logs.
 | `recuperado` | pagou depois de `enviadas` mensagens |
 | `pago` | pagou antes da primeira mensagem |
 | `cancelado` / `expirado` / `sem_telefone` | nada enviado |
+| `outro_produto` | PIX de produto que não é da Sophia (fora de `PRODUTO_FILTRO`): nada enviado |
 | `erro` | a Meta recusou: o motivo fica em `detalhe` |
 
 Fique de olho na nota de qualidade do número (`quality_rating`). Se cair para amarelo/vermelho,
@@ -134,5 +137,8 @@ Em `wrangler.jsonc` (`vars`), depois `npx wrangler deploy` (nesta pasta; na nuve
 
 - `VALIDADE_MIN`: validade do PIX no checkout (360).
 - `LOJA`: hash da loja na Unico Pag, para ignorar PIX de outras lojas da conta (vazio = todas).
+- `PRODUTO_FILTRO`: só entra na recuperação PIX cujo produto bate com essa expressão (padrão
+  `soph|assinatura digital`). O webhook da Unico Pag vale para todas as lojas da conta, que tem outras
+  marcas: o resto vira `outro_produto` e não recebe nada.
 
 Banco do zero: `npx wrangler d1 execute sophya-pix --remote --file schema.sql`.

@@ -72,9 +72,12 @@ async function receberUnico(request, env) {
   const agora = Date.now();
   if (evento === "transaction.waiting_payment" || (status === "waiting_payment" && evento !== "transaction.paid")) {
     const telefone = normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code);
+    // O webhook vale para todas as lojas da conta: só produto da Sophia entra na recuperação.
+    const produto = (ev.products || []).map((p) => p?.title || p?.variation?.title || "").filter(Boolean).join(" | ").slice(0, 300);
+    const daSophia = new RegExp(env.PRODUTO_FILTRO || "soph|assinatura digital", "i").test(produto);
     await env.DB.prepare(
-      `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, qr, loja, oferta, criado_em, enviar_em, estado, atualizado_em)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO NOTHING`,
+      `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, qr, loja, oferta, produto, criado_em, enviar_em, estado, atualizado_em)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO NOTHING`,
     )
       .bind(
         hash,
@@ -86,13 +89,14 @@ async function receberUnico(request, env) {
         qrBase64(ev.pix?.pix_base64),
         loja,
         ofertaDe(ev),
+        produto || null,
         agora,
         agora + HORARIOS[0].aposMin * MIN,
-        telefone ? "aguardando" : "sem_telefone",
+        !daSophia ? "outro_produto" : telefone ? "aguardando" : "sem_telefone",
         agora,
       )
       .run();
-    console.log(`unico: PIX ${hash} na fila${telefone ? "" : " (sem telefone)"}`);
+    console.log(`unico: PIX ${hash} ${daSophia ? (telefone ? "na fila" : "sem telefone") : "de outro produto (ignorado)"}`);
   } else if (evento === "transaction.paid" || status === "paid") {
     // Se o "pago" chegar antes do "aguardando", a linha já nasce paga e o aviso atrasado é ignorado.
     await env.DB.prepare(
@@ -199,6 +203,7 @@ async function processarFila(env) {
         .bind(agora, LOTE)
         .all();
 
+  let processados = 0;
   for (const pix of results) {
     // Pega a linha para si: se outro cron já pegou, pula.
     const pego = await env.DB.prepare(
@@ -206,7 +211,10 @@ async function processarFila(env) {
     )
       .bind(Date.now(), pix.hash)
       .run();
-    if (pego.meta?.changes) await avancar(env, pix, aprovados).catch((e) => console.error(`fila: PIX ${pix.hash}`, e));
+    if (pego.meta?.changes) {
+      processados++;
+      await avancar(env, pix, aprovados).catch((e) => console.error(`fila: PIX ${pix.hash}`, e));
+    }
   }
 
   // Dados do comprador não ficam guardados à toa: o código some depois de 2 dias e a linha depois de 90.
@@ -218,6 +226,11 @@ async function processarFila(env) {
     env.DB.prepare(`DELETE FROM envios WHERE enviado_em < ?`).bind(agora - 90 * 24 * 60 * MIN),
     // Linha presa em "enviando" (o cron caiu no meio): volta para a fila.
     env.DB.prepare(`UPDATE pix SET estado = 'aguardando' WHERE estado = 'enviando' AND atualizado_em < ?`).bind(agora - 10 * MIN),
+    // Batimento: prova no /admin de que o cron está rodando e se a fila está ligada.
+    env.DB.prepare(
+      `INSERT INTO sistema (chave, valor, atualizado_em) VALUES ('cron', ?, ?)
+       ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, atualizado_em = excluded.atualizado_em`,
+    ).bind(JSON.stringify({ fila_ligada: Boolean(pronto), modelos_aprovados: aprovados.size, processados }), agora),
   ]);
 }
 
@@ -726,6 +739,10 @@ async function situacao(env) {
       horarios_min: HORARIOS.map((h) => h.aposMin),
       linhas: Object.fromEntries(LINHAS.map((l) => [l.nome, l.peso])),
     },
+    cron: await env.DB.prepare(`SELECT valor, atualizado_em FROM sistema WHERE chave = 'cron'`)
+      .first()
+      .then((l) => (l ? { ...JSON.parse(l.valor), ultima_execucao: quando(l.atualizado_em) } : null))
+      .catch(() => null),
     ultimos_30_dias: Object.fromEntries(contagem.results.map((l) => [l.estado, l.n])),
     por_linha: porLinha.results,
     por_modelo: porModelo.results,

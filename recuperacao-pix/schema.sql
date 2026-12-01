@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS pix (
   qr TEXT,                         -- QR Code em base64 (PNG), quando vem no aviso
   loja TEXT,
   oferta TEXT,                     -- caminho do checkout (pay.unicopag.com.br/<oferta>), para gerar outro PIX
+  produto TEXT,                    -- nome do(s) produto(s); fora de PRODUTO_FILTRO o PIX vira "outro_produto"
   criado_em INTEGER NOT NULL,      -- ms, quando o aviso chegou
   enviar_em INTEGER NOT NULL,      -- ms, quando sai a próxima mensagem
   estado TEXT NOT NULL,
@@ -46,5 +47,12 @@ CREATE TABLE IF NOT EXISTS modelos (
   status TEXT,
   categoria TEXT,
   motivo TEXT,
+  atualizado_em INTEGER NOT NULL
+);
+
+-- Estado do sistema: 'cron' = última execução da fila (fila ligada?, modelos aprovados, PIX processados).
+CREATE TABLE IF NOT EXISTS sistema (
+  chave TEXT PRIMARY KEY,
+  valor TEXT,
   atualizado_em INTEGER NOT NULL
 );

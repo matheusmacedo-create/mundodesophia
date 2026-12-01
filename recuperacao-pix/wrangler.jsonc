@@ -25,6 +25,9 @@
     "GRAPH_VERSION": "v23.0",
     "SITE": "https://pix.mundodesophya.com",
     // Hash da loja na Unico Pag, para ignorar PIX de outras lojas da conta. Vazio = todas.
-    "LOJA": ""
+    "LOJA": "",
+    // Só entra na recuperação PIX cujo produto bate com isto (expressão regular, sem diferenciar maiúsculas).
+    // O webhook da Unico Pag vale para todas as lojas da conta, que tem outras marcas.
+    "PRODUTO_FILTRO": "soph|assinatura digital"
   }
 }
