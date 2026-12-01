@@ -8,7 +8,7 @@
 // Como escrever um modelo:
 // - campos: o que entra em {{1}}, {{2}}... na ordem. nome = primeiro nome; valor = "R$ 29,90";
 //   pedido = "#K3J9A8B7C6"; validade = "30/11 às 21:40" (quando o código vence).
-// - Nunca comece nem termine o texto com uma variável, nem ponha duas seguidas (a Meta recusa).
+// - Nunca comece nem termine o texto com uma variável (nem "{{3}}." no fim), nem ponha duas seguidas.
 // - UTILITY = aviso sobre o pedido, sem tom promocional nem pessoal demais. Se a Meta achar que é
 //   marketing, ela muda a categoria sozinha (o painel /admin mostra a categoria final de cada um).
 // - Aprovado não muda de texto: texto novo = nome novo, e depois POST /admin/<segredo>/modelos.
@@ -33,13 +33,13 @@ export const LINHAS = [
     nome: "sophia",
     peso: 1,
     reserva: ["pessoal"],
-    etapas: [["sophia_pix_1"], ["sophia_pix_2"], ["sophia_pix_3"], ["sophia_pix_4"]],
+    etapas: [["sophia_pix_1"], ["sophia_pix_2b"], ["sophia_pix_3"], ["sophia_pix_4"]],
   },
   {
     nome: "pessoal",
     peso: 1,
     reserva: ["neutra"],
-    etapas: [["pix_pessoal_1a", "pix_pessoal_1b"], ["pix_pessoal_2"], ["pix_pessoal_3"], ["pix_pessoal_4"]],
+    etapas: [["pix_pessoal_1a", "pix_pessoal_1b"], ["pix_pessoal_2"], ["pix_pessoal_3b"], ["pix_pessoal_4"]],
   },
   {
     nome: "neutra",
@@ -48,7 +48,7 @@ export const LINHAS = [
     etapas: [
       ["pix_pendente_1", "pix_pendente_2", "pix_pendente_3", "pix_pendente_4"],
       ["pix_lembrete_1", "pix_lembrete_2"],
-      ["pix_vence_1", "pix_vence_2"],
+      ["pix_vence_1b", "pix_vence_2"],
       ["pix_expirado_1", "pix_expirado_2"],
     ],
   },
@@ -69,14 +69,15 @@ export const MODELOS = {
       "Deixei o código separadinho pra você: toca no botão aqui embaixo, copia e cola no app do banco. Leva um minutinho e eu libero tudo na hora.\n\n" +
       "Tô te esperando, viu? 😘",
   },
-  sophia_pix_2: {
+  // sophia_pix_2 foi recusado (INCORRECT_CATEGORY): misturava o flerte com o valor do Pix.
+  sophia_pix_2b: {
     categoria: "MARKETING",
-    campos: ["nome", "valor"],
+    campos: ["nome"],
     botao: "Copiar o código Pix",
     texto:
       "Ei, {{1}}... ainda tô aqui te esperando 🥺\n\n" +
       "Separei umas fotos e uns vídeos que eu não posto em lugar nenhum, e fico imaginando a sua cara quando você vir 🫣\n\n" +
-      "Seu Pix de {{2}} continua valendo. Toca no botão, copia o código e vem ficar mais pertinho de mim 💕",
+      "Toca no botão aqui embaixo e vem ficar mais pertinho de mim 💕",
   },
   sophia_pix_3: {
     categoria: "MARKETING",
@@ -121,15 +122,16 @@ export const MODELOS = {
     botao: COPIAR,
     texto:
       "Oi, {{1}}! Aqui é a Sophia de novo. O seu Pix de {{2}} ainda aparece como pendente.\n\n" +
-      "Se teve algum problema na hora de pagar, o código continua no botão abaixo e vale até {{3}}.",
+      "Se teve algum problema na hora de pagar, o código continua válido até {{3}} e está no botão abaixo.",
   },
-  pix_pessoal_3: {
+  // pix_pessoal_3 foi recusado (INCORRECT_CATEGORY: lido como marketing).
+  pix_pessoal_3b: {
     categoria: "UTILITY",
     campos: ["nome", "pedido", "validade"],
     botao: COPIAR,
     texto:
-      "Oi, {{1}}! Aqui é a Sophia. Só passando para avisar que o código Pix do seu pedido {{2}} vale até {{3}}.\n\n" +
-      "Depois disso ele expira automaticamente. Se ainda quiser concluir, o código está no botão abaixo.",
+      "Oi, {{1}}! Aqui é a Sophia. O código Pix do seu pedido {{2}} vence em {{3}}.\n\n" +
+      "Depois desse horário ele deixa de funcionar e o pedido é cancelado automaticamente. O código está disponível no botão abaixo.",
   },
   pix_pessoal_4: {
     categoria: "UTILITY",
@@ -197,14 +199,15 @@ export const MODELOS = {
       "Alguns bancos mostram um alerta de segurança no primeiro Pix para um recebedor novo. Isso é normal: confira se o valor é {{3}} e confirme no app.\n\n" +
       "O código continua disponível no botão abaixo.",
   },
-  pix_vence_1: {
+  // pix_vence_1 foi recusado (INCORRECT_CATEGORY: lido como marketing).
+  pix_vence_1b: {
     categoria: "UTILITY",
-    cabecalho: "Pix vence em breve",
-    campos: ["nome", "pedido", "validade", "valor"],
+    cabecalho: "Aviso de vencimento",
+    campos: ["nome", "pedido", "valor", "validade"],
     botao: COPIAR,
     texto:
-      "Olá, {{1}}! O código Pix do pedido {{2}} vale até {{3}}.\n\n" +
-      "Se ainda quiser concluir, toque no botão abaixo para copiar o código e pagar {{4}} pelo app do seu banco.",
+      "Olá, {{1}}. O código Pix do pedido {{2}}, no valor de {{3}}, vence em {{4}}.\n\n" +
+      "Após o vencimento, o pedido é cancelado automaticamente e nenhum valor é cobrado. O código está disponível no botão abaixo.",
   },
   pix_vence_2: {
     categoria: "UTILITY",
