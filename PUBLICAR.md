@@ -86,8 +86,8 @@ pagamentos únicos, como no Brasil: nada renova sozinho. Criados em 30/11:
   único) no produto do plano e um link novo com o mesmo retorno de `/obrigado/` (troque `plano` e
   `moeda`), ponha o link e o preço em `ofertas.js` (ou no painel) e desative o link antigo.
 - **Links antigos**: os de US$ 4,99 por mês, US$ 9,99 a cada 3 meses e US$ 19,99 (de uma versão
-  que não foi publicada) continuam ativos no Stripe e voltam para `/obrigado/` sem `moeda`: a
-  página aparece, mas sem `Purchase`, porque o valor deles não é o de `ofertas.js`.
+  que não foi publicada) foram desativados no Stripe em 01/12. Se algum voltar a ser ativado, ele
+  volta para `/obrigado/` sem `moeda`: a página aparece, mas sem `Purchase`.
 - **Atenção**: conteúdo adulto está na lista de negócios proibidos do Stripe
   (https://stripe.com/legal/restricted-businesses); a conta pode ser bloqueada, com o saldo retido.
   Na fatura do cartão aparece `SOPHI` (descritor da conta, em Stripe → Settings → Public details).
