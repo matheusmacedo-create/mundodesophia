@@ -479,7 +479,13 @@
   .chat-lock p{margin:4px 0 12px;color:var(--mut);font-size:13px}
   .gate .gate-name{font-family:var(--serif);font-size:24px;color:var(--ink)}
   /* PIX direto */
-  .linkbtn{display:block;width:100%;margin-top:10px;padding:8px;border:0;background:none;color:var(--mut);font-size:13px;text-align:center;text-decoration:underline}
+  /* Assinar com cartão: segundo botão, contornado, logo abaixo do PIX */
+  .btn.alt{margin-top:10px;min-height:50px;background:transparent;border:1.5px solid var(--line2);color:var(--ink);font-size:15px;font-weight:700;box-shadow:none}
+  .btn.alt:hover{border-color:var(--rose2);filter:none;box-shadow:none}
+  .btn.alt::after{display:none}
+  .btn.alt .ic{font-size:19px;color:var(--rose2)}
+  .card-note{margin:6px 0 0;color:var(--mut);font-size:12px;text-align:center}
+  .final .btn.alt{max-width:460px;margin-left:auto;margin-right:auto}
   .pix-in{text-align:center}
   .pix-in h3{margin:6px 0 2px;font-size:21px;font-weight:800}
   .pix-in > p{margin:6px 0 0;color:var(--mut);font-size:13.5px}
@@ -599,7 +605,7 @@
       heroCta: "Quero ver tudo, sem censura",
       heroNote: v => `A partir de <b>${v}/dia</b> · acesso na hora`,
       stepsTitle: "Como funciona",
-      steps: ["<b>Escolha seu plano</b> aqui na página", "<b>Pague com PIX</b> em segundos, sem cartão", "<b>Receba seu acesso no Telegram</b> e aproveite"],
+      steps: ["<b>Escolha seu plano</b> aqui na página", "<b>Pague no PIX ou no cartão</b> em segundos", "<b>Receba seu acesso no Telegram</b> e aproveite"],
       noteAria: "Recadinho da Sophya",
       trustCard: "Pagamento no cartão, com segurança",
       stepCard: "<b>Pague no cartão</b> em segundos",
@@ -609,9 +615,10 @@
       chatCta: n => `💬 Quero falar com a ${n}`,
       chatDemo: "Prévia · exemplo de conversa",
       storiesAria: "Ver os stories", prev: "Anterior", next: "Próximo",
-      trustPix: "Pagamento por PIX",
-      stepPix: "<b>Pague com PIX</b> em segundos, sem cadastro",
-      pixCard: "Prefere pagar no cartão?",
+      trustPix: "PIX ou cartão",
+      stepPix: "<b>Pague no PIX ou no cartão</b>, sem criar conta",
+      cardCta: v => `Assinar com cartão · ${v}`,
+      cardNote: "Crédito · confirmação do seu banco (3D Secure)",
       pixMaking: "Gerando o seu PIX…", pixMakingSub: "Leva só alguns segundos.",
       pixTitle: "Pague com PIX",
       pixHow: "Abra o app do seu banco, escolha PIX e leia o QR Code ou cole o código.",
@@ -673,7 +680,7 @@
       heroCta: "I want to see it all, uncensored",
       heroNote: v => `From <b>${v}/day</b> · instant access`,
       stepsTitle: "How it works",
-      steps: ["<b>Pick your plan</b> right here", "<b>Pay with PIX</b> in seconds, no card needed", "<b>Get your access on Telegram</b> and enjoy"],
+      steps: ["<b>Pick your plan</b> right here", "<b>Pay with PIX or card</b> in seconds", "<b>Get your access on Telegram</b> and enjoy"],
       noteAria: "A note from Sophya",
       trustCard: "Card payment, securely",
       stepCard: "<b>Pay by card</b> in seconds",
@@ -683,9 +690,10 @@
       chatCta: n => `💬 I want to talk to ${n}`,
       chatDemo: "Preview · sample conversation",
       storiesAria: "Watch stories", prev: "Previous", next: "Next",
-      trustPix: "Payment by PIX",
-      stepPix: "<b>Pay with PIX</b> in seconds, no sign-up",
-      pixCard: "Rather pay by card?",
+      trustPix: "PIX or card",
+      stepPix: "<b>Pay with PIX or card</b>, no account needed",
+      cardCta: v => `Subscribe by card · ${v}`,
+      cardNote: "Credit · confirmed by your bank (3D Secure)",
       pixMaking: "Creating your PIX…", pixMakingSub: "It only takes a few seconds.",
       pixTitle: "Pay with PIX",
       pixHow: "Open your bank app, choose PIX and scan the QR code or paste the code.",
@@ -747,7 +755,7 @@
       heroCta: "Quiero verlo todo, sin censura",
       heroNote: v => `Desde <b>${v}/día</b> · acceso inmediato`,
       stepsTitle: "Cómo funciona",
-      steps: ["<b>Elige tu plan</b> aquí en la página", "<b>Paga con PIX</b> en segundos, sin tarjeta", "<b>Recibe tu acceso en Telegram</b> y disfruta"],
+      steps: ["<b>Elige tu plan</b> aquí en la página", "<b>Paga con PIX o tarjeta</b> en segundos", "<b>Recibe tu acceso en Telegram</b> y disfruta"],
       noteAria: "Una notita de Sophya",
       trustCard: "Pago con tarjeta, con seguridad",
       stepCard: "<b>Paga con tarjeta</b> en segundos",
@@ -757,9 +765,10 @@
       chatCta: n => `💬 Quiero hablar con ${n}`,
       chatDemo: "Adelanto · ejemplo de conversación",
       storiesAria: "Ver las historias", prev: "Anterior", next: "Siguiente",
-      trustPix: "Pago por PIX",
-      stepPix: "<b>Paga con PIX</b> en segundos, sin registro",
-      pixCard: "¿Prefieres pagar con tarjeta?",
+      trustPix: "PIX o tarjeta",
+      stepPix: "<b>Paga con PIX o tarjeta</b>, sin crear cuenta",
+      cardCta: v => `Suscribirme con tarjeta · ${v}`,
+      cardNote: "Crédito · confirmación de tu banco (3D Secure)",
       pixMaking: "Generando tu PIX…", pixMakingSub: "Tarda solo unos segundos.",
       pixTitle: "Paga con PIX",
       pixHow: "Abre la app de tu banco, elige PIX y lee el código QR o pega el código.",
@@ -787,7 +796,8 @@
     chat: svg('<path d="M5 19V7.6A2.6 2.6 0 0 1 7.6 5h8.8A2.6 2.6 0 0 1 19 7.6v6.3a2.6 2.6 0 0 1-2.6 2.6H9.2z"/><path d="M9 10.5h6M9 13.5h4"/>'),
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
     x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>')
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    card: svg('<rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="M3 10h18M7 15h4"/>')
   };
 
   /* ---------- dados ---------- */
@@ -855,7 +865,7 @@
   const fora = () => cur !== "BRL";
   const incluiLista = () => fora() && Array.isArray(C.incluiFora) && C.incluiFora.length ? C.incluiFora : (C.inclui || []);
   const resposta = q => t(fora() && q.rFora && t(q.rFora) ? q.rFora : q.r);
-  // "Prefere pagar no cartão?": o Worker (src/pix.js, /api/pix/cartao) cria o comprador desta visita e
+  // "Assinar com cartão" (botão embaixo do PIX): o Worker (src/pix.js, /api/pix/cartao) cria o comprador desta visita e
   // leva ao checkout da Unico Pag no modo cartão (checkout/script.html), que pede só o CPF do titular e
   // os dados do cartão e depois a confirmação do banco (3D Secure).
   const cartaoURL = p => "api/pix/cartao?plano=" + encodeURIComponent(p.id);
@@ -905,6 +915,9 @@
   const stepLines = () => pixOn() ? [L.steps[0], L.stepPix, L.steps[2]] : cur === "BRL" ? L.steps : [L.steps[0], L.stepCard, L.steps[2]];
   const trustHTML = () => `<ul class="trust"><li><span aria-hidden="true">🛡️</span>${esc(pixOn() ? L.trustPix : cur === "BRL" ? L.trust[0] : L.trustCard)}</li><li><span aria-hidden="true">⚡</span>${esc(L.trust[1])}</li><li><span aria-hidden="true">📅</span>${esc(L.trust[2])}</li></ul>`;
   const ctaHTML = kind => `<a class="btn${kind === "sticky" ? "" : " cta"}" data-cta="${kind}" href="#" rel="noopener"${kind === "sheet" ? " data-autofocus" : ""}><span class="lbl"></span>${I.arrow}</a>`;
+  // Com o PIX direto, o cartão ganha o próprio botão logo abaixo do PIX (planos, janela dos planos e
+  // final); sem ele, o botão principal já leva ao checkout da Unico Pag, que tem PIX e cartão.
+  const cardHTML = note => pixOn() ? `<a class="btn alt" data-cartao href="#" rel="noopener">${I.card}<span class="lbl"></span></a>${note ? `<p class="card-note">${esc(L.cardNote)}</p>` : ""}` : "";
 
   function planHTML(p, mini) {
     const m = math(p), on = p.id === sel;
@@ -996,8 +1009,8 @@
           <ul class="incl">${incluiLista().map(x => `<li>${I.heart}<span>${esc(t(x))}</span></li>`).join("")}</ul>` : ""}
           <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p)).join("")}</div>
           ${ctaHTML("main")}
+          ${cardHTML(true)}
           ${trustHTML()}
-          ${pixOn() ? `<a class="linkbtn" data-cartao href="#" rel="noopener">${esc(L.pixCard)}</a>` : ""}
         </section>
 
         ${tiles.length ? `<section class="sec" aria-labelledby="feed-t">
@@ -1042,6 +1055,7 @@
           <h2>${esc(L.finalTitle)}</h2>
           <p>${esc(L.finalSub)}</p>
           ${ctaHTML("final")}
+          ${cardHTML()}
           ${trustHTML()}
         </section>
       </div>
@@ -1068,6 +1082,7 @@
         <p>${esc(total > 1 ? L.sheetText(num(total - 1)) : L.sheetAll)}</p>
         <div class="plan-list" role="radiogroup" aria-label="${esc(L.plansAria)}">${plans.map(p => planHTML(p, true)).join("")}</div>
         ${ctaHTML("sheet")}
+        ${cardHTML()}
         <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>
       </div>
     </div>
@@ -1131,7 +1146,7 @@
       a.dataset.plan = p.id;
       $(".lbl", a).textContent = a.dataset.cta === "sticky" ? L.sticky : full;
     });
-    $$("[data-cartao]", app).forEach(a => { a.href = cartaoURL(p); a.dataset.plan = p.id; });
+    $$("[data-cartao]", app).forEach(a => { a.href = cartaoURL(p); a.dataset.plan = p.id; $(".lbl", a).textContent = L.cardCta(money(priceOf(p))); });
     const s = $(".sticky .sel", app);
     if (s) s.innerHTML = `<b>${esc(t(p.nome))}</b><small>${money(priceOf(p))}</small>`;
   }
@@ -1371,12 +1386,14 @@
 
   // Clicou para assinar, com o valor do plano escolhido: InitiateCheckout / begin_checkout.
   // O begin_checkout do dataLayer leva o visitor_id e a origem da visita (rastreio.js).
-  function track(p) {
+  // metodo: "pix" (PIX direto), "cartao" (botão Assinar com cartão) ou "checkout" (Unico Pag ou Stripe);
+  // vai no begin_checkout do GA4 como payment_type e no do dataLayer como metodo.
+  function track(p, metodo) {
     if (!p) return;
     fbEvent("InitiateCheckout", { content_type: "product", content_ids: [p.id], content_name: p.id, num_items: 1, value: priceOf(p), currency: cur });
-    gaEvent("begin_checkout", { currency: cur, value: priceOf(p), items: [item(p)] });
+    gaEvent("begin_checkout", { currency: cur, value: priceOf(p), payment_type: metodo, items: [item(p)] });
     try {
-      const e = { plano: p.id, value: priceOf(p), currency: cur };
+      const e = { plano: p.id, value: priceOf(p), currency: cur, metodo };
       if (window.Rastreio) window.Rastreio.evento("begin_checkout", e);
       else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "begin_checkout" }, e));
     } catch (e) {}
@@ -1679,14 +1696,15 @@
     if (cta) {
       const p = planById(cta.dataset.plan);
       cta.href = checkoutURL(p);
-      track(p);
-      if (pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); pixComecar(p); return; }
+      const pix = pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+      track(p, pix ? "pix" : "checkout");
+      if (pix) { e.preventDefault(); pixComecar(p); return; }
       antifraude(e, cta, p); leave(e, cta); return;
     }
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
     if (tg.closest("[data-pix-novo]")) { pixGuardar(null); const p = planById(sel); closeOverlay(); return pixComecar(p); }
     const cartao = tg.closest("[data-cartao]");
-    if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p, cartaoURL); leave(e, cartao); return; }
+    if (cartao) { const p = planById(cartao.dataset.plan); track(p, "cartao"); antifraude(e, cartao, p, cartaoURL); leave(e, cartao); return; }
     if (tg.closest("[data-venda-denovo]")) return vendaComecar(vendaHash);
     const ct = tg.closest("[data-contact]");
     if (ct) { contact(); leave(e, ct); }

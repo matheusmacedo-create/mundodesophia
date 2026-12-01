@@ -137,8 +137,10 @@ da Unico Pag (`POST /payments`, oferta do plano) com dados fixos de comprador, c
 e o link ficam guardados no aparelho: quem volta à página vê o mesmo PIX ou o acesso. Código:
 `src/pix.js` (API) e a parte "PIX direto" de `public/exclusivo/index.html`.
 
-- Em reais só. Embaixo do botão fica "Prefere pagar no cartão?", que leva ao checkout da Unico Pag
-  no modo cartão (`?cartao=1`, veja "Checkout (Unico Pag)").
+- Em reais só. Logo abaixo do botão do PIX fica o botão "Assinar com cartão · R$ …" (nos planos, na
+  janela dos planos e no quadro do fim da página), que leva ao checkout da Unico Pag no modo cartão
+  (`?cartao=1`, com 3D Secure; veja "Checkout (Unico Pag)"). Até 01/12 era só o link "Prefere pagar
+  no cartão?". Sem o PIX direto, o botão some: o botão principal já leva ao checkout, com PIX e cartão.
 - Sem os secrets abaixo, ou se a Unico Pag falhar, a página segue para o checkout da Unico Pag.
 - A página só gera o PIX se o preço que ela mostra for o mesmo do plano no Worker (painel salvo
   ou `PLANOS_PADRAO` em `src/pix.js`; mudou o preço em `ofertas.js`, mude lá também).
@@ -228,7 +230,7 @@ lugares; quando o `rastreio.js` já tem o `visitor_id`, ele vai junto como `exte
 | Viu um story | — | `select_content` (`stories`, número do story) |
 | Abriu a aba Chat privado | — | `select_content` (`aba`, `chat_privado`) |
 | Trocou de plano | — | `select_item` |
-| Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano |
+| Clicou para assinar | `InitiateCheckout` com o valor do plano | `begin_checkout` com o valor do plano e `payment_type` (`pix`, `cartao` ou `checkout`) |
 | Pagou em dólar ou euro e chegou em `/obrigado/` | `Purchase` com o valor e a moeda do plano | `purchase` com o valor e a moeda do plano |
 | Clicou em pedir personalizado | `Contact` | `generate_lead` |
 
@@ -296,6 +298,8 @@ A versão de antes da raspadinha (30/11) é `bbb81eee-6627-43cc-a6e8-3deb5970394
 A versão de antes do modo cartão com 3D Secure (30/11) é `ab435e67-0c02-489d-979d-92d6db9336d1`.
 A versão de antes do Stripe (30/11) é `93977f46-d8dc-4552-9690-f89bdecad805` (publicada a partir de um ramo
 anterior à raspadinha: nela a raspadinha não existe).
+A versão de antes do botão "Assinar com cartão" (01/12, só com o link "Prefere pagar no cartão?") é
+`39dbed06-8ae3-4f26-8fef-9a466d16aae2`.
 
 `--dinamico` liga o painel; sem ele o Worker sai sem `/admin`. Versão de teste: o mesmo build,
 com `-c wrangler.teste.jsonc` no deploy. A senha de cada Worker vai uma vez, lida de um arquivo
@@ -354,7 +358,7 @@ Como fica o pagamento (visual da página Meu Exclusivo: creme, rosa e Lato):
 
 ### Modo cartão (`?cartao=1`): só os dados do cartão e a confirmação do banco
 
-É para onde vai o "Prefere pagar no cartão?" da Meu Exclusivo. A página do checkout mostra só o CPF
+É para onde vai o botão "Assinar com cartão" da Meu Exclusivo. A página do checkout mostra só o CPF
 do titular e os dados do cartão (número, validade e CVV), sem janela; ao tocar em Finalizar vem a
 confirmação do banco (3D Secure) e, aprovado, a pessoa volta para a Meu Exclusivo com o acesso.
 
