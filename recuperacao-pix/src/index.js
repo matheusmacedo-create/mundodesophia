@@ -6,8 +6,10 @@
 //    (src/modelos.js), com um botão para /p/<link>: QR Code e botão de copiar (ou o checkout, se venceu).
 // 3. /admin/<ADMIN_SECRET> mostra a fila, os resultados por modelo e fala com a API da Meta.
 //
-// Segredos (Cloudflare → Worker → Settings → Variables and Secrets): WHATSAPP_TOKEN, WEBHOOK_SECRET,
-// ADMIN_SECRET e, opcional, UNICO_API_TOKEN (confere na Unico Pag se a venda ainda está aberta antes de enviar).
+// Segredos (Cloudflare → Worker → Settings → Variables and Secrets): KAPSO_API_KEY (ou WHATSAPP_TOKEN,
+// token da Meta), WEBHOOK_SECRET, ADMIN_SECRET e UNICO_API_TOKEN (confere a venda antes de enviar).
+// Com KAPSO_API_KEY, as chamadas à Meta passam pela Kapso (api.kapso.ai/meta/whatsapp), que repete a API
+// da Meta e já tem o número conectado; sem ela, vão direto para graph.facebook.com com WHATSAPP_TOKEN.
 // O resto fica em "vars" no wrangler.jsonc. Passo a passo em LEIA-ME.md.
 
 import { HORARIOS, LINHAS, MODELOS, semNome } from "./modelos.js";
@@ -131,6 +133,17 @@ function ofertaDe(ev) {
   return /^[A-Za-z0-9]{4,40}$/.test(v) ? v : null;
 }
 
+async function kapso(env, caminho) {
+  const r = await fetch(`https://api.kapso.ai/platform/v1${caminho}`, {
+    headers: { "x-api-key": env.KAPSO_API_KEY, accept: "application/json" },
+  });
+  let dados = null;
+  try {
+    dados = await r.json();
+  } catch {}
+  return { status: r.status, dados };
+}
+
 async function unico(env, caminho, metodo = "GET", corpo) {
   if (!env.UNICO_API_TOKEN) return { status: 0, dados: { erro: "Falta o segredo UNICO_API_TOKEN" } };
   const r = await fetch(`${UNICO_API}${caminho}`, {
@@ -173,13 +186,13 @@ async function processarFila(env) {
   const agora = Date.now();
   // Situação dos modelos na Meta, no máximo a cada 15 min.
   const ultima = await env.DB.prepare(`SELECT MAX(atualizado_em) AS t FROM modelos`).first();
-  if (env.WHATSAPP_TOKEN && env.WABA_ID && (!ultima?.t || ultima.t < agora - 15 * MIN)) {
+  if (temWhatsApp(env) && env.WABA_ID && (!ultima?.t || ultima.t < agora - 15 * MIN)) {
     await sincronizarModelos(env).catch((e) => console.error("modelos: falha ao sincronizar", e));
   }
   const aprovados = await modelosAprovados(env);
 
   // Sem WhatsApp ou sem nenhum modelo aprovado, a fila só espera (quem passar do ponto pula etapas depois).
-  const pronto = env.WHATSAPP_TOKEN && env.PHONE_NUMBER_ID && aprovados.size > 0;
+  const pronto = temWhatsApp(env) && env.PHONE_NUMBER_ID && aprovados.size > 0;
   const { results } = !pronto
     ? { results: [] }
     : await env.DB.prepare(`SELECT * FROM pix WHERE estado = 'aguardando' AND enviar_em <= ? ORDER BY enviar_em LIMIT ?`)
@@ -291,12 +304,19 @@ function atualizar(env, hash, campos) {
 
 // ---------------------------------------------------------------- WhatsApp (Cloud API)
 
+function temWhatsApp(env) {
+  return Boolean(env.KAPSO_API_KEY || env.WHATSAPP_TOKEN);
+}
+
+// API da Meta, pela Kapso (com KAPSO_API_KEY) ou direto (com WHATSAPP_TOKEN). Os caminhos são os mesmos.
 async function graph(env, caminho, metodo = "GET", corpo) {
-  const versao = env.GRAPH_VERSION || "v23.0";
-  const r = await fetch(`${env.GRAPH_BASE || "https://graph.facebook.com"}/${versao}/${caminho}`, {
+  const kapso = Boolean(env.KAPSO_API_KEY);
+  const base = env.GRAPH_BASE || (kapso ? "https://api.kapso.ai/meta/whatsapp" : "https://graph.facebook.com");
+  const versao = kapso ? env.KAPSO_GRAPH_VERSION || "v24.0" : env.GRAPH_VERSION || "v23.0";
+  const r = await fetch(`${base}/${versao}/${caminho}`, {
     method: metodo,
     headers: {
-      authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
+      ...(kapso ? { "x-api-key": env.KAPSO_API_KEY } : { authorization: `Bearer ${env.WHATSAPP_TOKEN}` }),
       ...(corpo ? { "content-type": "application/json" } : {}),
     },
     body: corpo ? JSON.stringify(corpo) : undefined,
@@ -311,7 +331,7 @@ async function graph(env, caminho, metodo = "GET", corpo) {
 async function enviarModelo(env, pix, nome, i) {
   const m = MODELOS[nome];
   if (!m) return { ok: false, erro: `modelo ${nome} não existe` };
-  if (!env.WHATSAPP_TOKEN || !env.PHONE_NUMBER_ID) return { ok: false, temporario: true, erro: "WhatsApp ainda não configurado" };
+  if (!temWhatsApp(env) || !env.PHONE_NUMBER_ID) return { ok: false, temporario: true, erro: "WhatsApp ainda não configurado" };
   const valores = {
     nome: primeiroNome(pix.nome) || semNome(nome),
     valor: reais(pix.valor),
@@ -497,6 +517,19 @@ async function admin(acao, request, env) {
     if (!/^[A-Za-z0-9_\/?=&,.{}()-]{1,300}$/.test(caminho) || caminho.includes("..")) return json({ erro: "caminho inválido" }, 400);
     return json(await graph(env, caminho));
   }
+  // Detalhe de um número na Kapso (como foi conectado), sem campos de token: ?id=<phone_number_id>
+  // (&saude=1: o teste de saúde da Kapso, que diz se ela ainda consegue falar com a Meta por esse número)
+  if (request.method === "GET" && acao === "kapso-numero") {
+    const id = new URL(request.url).searchParams.get("id") || env.PHONE_NUMBER_ID || "";
+    if (!/^\d{5,25}$/.test(id)) return json({ erro: "id inválido" }, 400);
+    const saude = new URL(request.url).searchParams.get("saude") === "1";
+    const r = await kapso(env, `/whatsapp/phone_numbers/${id}${saude ? "/health" : ""}`);
+    const limpar = (v) =>
+      Array.isArray(v) ? v.map(limpar) : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).filter(([k]) => !/token|secret|key/i.test(k)).map(([k, x]) => [k, limpar(x)]))
+        : v;
+    return json({ status: r.status, dados: limpar(r.dados) });
+  }
   if (request.method === "GET" && acao === "token") {
     const r = await graph(env, `debug_token?input_token=${encodeURIComponent(env.WHATSAPP_TOKEN || "")}`);
     const d = r.dados?.data || {};
@@ -676,7 +709,7 @@ async function situacao(env) {
       numero: env.NUMERO,
       phone_number_id: env.PHONE_NUMBER_ID || null,
       waba_id: env.WABA_ID || null,
-      whatsapp_token: Boolean(env.WHATSAPP_TOKEN),
+      whatsapp: env.KAPSO_API_KEY ? "kapso" : env.WHATSAPP_TOKEN ? "token da Meta" : null,
       unico_api_token: Boolean(env.UNICO_API_TOKEN),
       filtro_loja: env.LOJA || null,
       horarios_min: HORARIOS.map((h) => h.aposMin),
@@ -695,6 +728,12 @@ async function situacao(env) {
       abriu_em: quando(l.abriu_em),
     })),
   };
+  if (env.KAPSO_API_KEY) {
+    // Números conectados na Kapso: daqui saem WABA_ID (business_account_id) e PHONE_NUMBER_ID.
+    const r = await kapso(env, "/whatsapp/phone_numbers?per_page=50");
+    saida.kapso = { status: r.status, numeros: r.dados?.data ?? r.dados };
+    return saida;
+  }
   if (!env.WHATSAPP_TOKEN) return saida;
 
   // Contas de WhatsApp que o token enxerga e os números de cada uma: daqui saem WABA_ID e PHONE_NUMBER_ID.

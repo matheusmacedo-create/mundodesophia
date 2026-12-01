@@ -49,7 +49,18 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
   texto, troque o nome (ex.: `pix_pendente_1b`), ponha o nome novo na linha, publique e chame `/modelos`
   (ele só cria os que ainda não existem na Meta).
 
-## Ligar o número (uma vez)
+## WhatsApp pela Kapso
+
+O número está conectado na **Kapso** (conta "Sophya Coutinho", WABA `1621820282578742`, número
+`1448530691678259`). Com o segredo `KAPSO_API_KEY`, o Worker fala com a Meta pelo proxy da Kapso
+(`api.kapso.ai/meta/whatsapp/v24.0`, mesmos caminhos da API da Meta), sem precisar de token da Meta.
+Sem a chave da Kapso, ele usa `WHATSAPP_TOKEN` direto em graph.facebook.com.
+
+- `GET /admin/<ADMIN_SECRET>`: lista os números conectados na Kapso.
+- `GET /admin/<ADMIN_SECRET>/kapso-numero?id=<phone_number_id>&saude=1`: teste de saúde da Kapso. Se der
+  "unhealthy" com erro de permissão, reconecte o número na Kapso (Connected numbers → Reconnect).
+
+## Ligar o número (uma vez, se não usar a Kapso)
 
 1. **Número na BM** (WhatsApp Manager → Números de telefone → Adicionar): +55 21 92369-7855,
    verificação por SMS ou ligação. Se o número já estiver no app do WhatsApp, apague a conta no app

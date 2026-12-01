@@ -17,9 +17,9 @@
   "vars": {
     // Número que envia: (21) 92369-7855.
     "NUMERO": "5521923697855",
-    // IDs da Meta (não são segredo). Veja em GET /admin/<ADMIN_SECRET> depois de pôr o WHATSAPP_TOKEN.
-    "PHONE_NUMBER_ID": "",
-    "WABA_ID": "",
+    // IDs da Meta (não são segredo): o número e a conta "Sophya Coutinho", conectados na Kapso.
+    "PHONE_NUMBER_ID": "1448530691678259",
+    "WABA_ID": "1621820282578742",
     // Validade do PIX no checkout (pix_expira_minutos). Textos e horários das mensagens: ETAPAS em src/index.js.
     "VALIDADE_MIN": "360",
     "GRAPH_VERSION": "v23.0",
