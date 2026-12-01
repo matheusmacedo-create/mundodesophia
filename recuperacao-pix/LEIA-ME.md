@@ -32,7 +32,7 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 | `pedido` | confirmação do pedido e instrução de pagamento, sem urgência | utility | `pedido_criado_1`, `pedido_instrucoes_1`, `pedido_copiaecola_1`, `pedido_registro_1` | `pedido_status_2`, `pedido_suporte_2`, `pedido_banco_2` | `pedido_prazo_3`, `pedido_status_3`, `pedido_copiaecola_3` | `pedido_encerrado_4`, `pedido_cancelado_4`, `pedido_status_4` |
 
 O que a Meta recusou até agora (todos por `INCORRECT_CATEGORY`) e virou regra no topo de
-`src/modelos.js`: frases de carrinho abandonado ("se ainda quiser concluir"), "Aqui é a Sophia" em aviso
+`src/modelos.js`: frases de carrinho abandonado ("se ainda quiser concluir"), "Aqui é a Sophya" em aviso
 de vencimento, valor do Pix dentro de modelo de marketing, "código" repetido ou no cabeçalho (pode
 parecer autenticação) e prazo em destaque com "o pedido é cancelado" (soa como urgência). Passam melhor
 os que parecem status ou comprovante do pedido; a linha `pedido` vai por aí: confirmação e instrução de
@@ -81,7 +81,7 @@ Sem a chave da Kapso, ele usa `WHATSAPP_TOKEN` direto em graph.facebook.com.
 1. **Número na BM** (WhatsApp Manager → Números de telefone → Adicionar): +55 21 92369-7855,
    verificação por SMS ou ligação. Se o número já estiver no app do WhatsApp, apague a conta no app
    antes (Configurações → Conta → Apagar conta), senão o código não chega. Nome de exibição e foto
-   do perfil: os da Sophia (a foto pode ser a mesma `img/avatar.jpg` da página).
+   do perfil: os da Sophya (a foto pode ser a mesma `img/avatar.jpg` da página).
 2. **Token permanente**: Configurações do negócio → Usuários do sistema → (admin) → Atribuir ativos →
    a conta do WhatsApp com controle total → Gerar token, sem validade, com
    `whatsapp_business_messaging` e `whatsapp_business_management`.
@@ -137,7 +137,7 @@ Logs: Cloudflare → `sophya-pix` → Logs.
 | `recuperado` | pagou depois de `enviadas` mensagens |
 | `pago` | pagou antes da primeira mensagem |
 | `cancelado` / `expirado` / `sem_telefone` | nada enviado |
-| `outro_produto` | PIX de produto que não é da Sophia (fora de `PRODUTO_FILTRO`): nada enviado |
+| `outro_produto` | PIX de produto que não é da Sophya (fora de `PRODUTO_FILTRO`): nada enviado |
 | `erro` | a Meta recusou: o motivo fica em `detalhe` |
 
 Fique de olho na nota de qualidade do número (`quality_rating`). Se cair para amarelo/vermelho,
