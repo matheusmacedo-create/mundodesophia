@@ -1,7 +1,7 @@
 // Biblioteca de mensagens de recuperação (modelos da Meta) e as linhas de teste.
 //
 // Cada PIX sorteia uma LINHA e recebe só as mensagens dela, na ordem dos HORARIOS: assim a pessoa
-// não recebe um aviso neutro e depois um da Sophia flertando. Em cada horário a linha tem uma ou
+// não recebe um aviso neutro e depois um da Sophya flertando. Em cada horário a linha tem uma ou
 // mais variações; cada PIX fica com uma delas (sorteio fixo pelo hash da venda). Só entram modelos
 // que a Meta já aprovou: os outros são ignorados até a aprovação.
 //
@@ -18,7 +18,7 @@
 //
 // O que a Meta ensinou (recusas de 01/12/2026, todas INCORRECT_CATEGORY):
 // - "Se ainda quiser concluir", "concluir a compra" soam como carrinho abandonado = marketing.
-// - "Aqui é a Sophia" junto com aviso de vencimento = conversa de pessoa, não aviso do sistema.
+// - "Aqui é a Sophya" junto com aviso de vencimento = conversa de pessoa, não aviso do sistema.
 // - Valor do Pix dentro de modelo de marketing também é recusado (mistura venda com cobrança).
 // - Passam melhor os que parecem status/comprovante do pedido: número do pedido, valor, prazo,
 //   regra de cancelamento ("cancelado automaticamente, nenhum valor é cobrado"), em tom de sistema.
@@ -26,6 +26,8 @@
 //   prefira "Pix Copia e Cola", "dados para pagamento".
 // - Prazo em destaque ("vence em", "Vencimento do código Pix") + "o pedido é cancelado" foi recusado
 //   (pix_pessoal_3b, recibo_status_3): soa como urgência para fechar a compra.
+// - Convencer a pessoa a confirmar o pagamento ("é normal, pode confirmar", sobre o alerta do banco) foi
+//   recusado na hora (pix_sophya_2b).
 //
 // 4ª rodada (linha "pedido" e variações novas da "pessoal"): confirmação do pedido que a pessoa fez e
 // instrução de pagamento, sem urgência nem convite para "concluir": status, forma de pagamento,
@@ -51,17 +53,17 @@ export const LINHAS = [
     nome: "sophia",
     peso: 1,
     reserva: ["pessoal"],
-    etapas: [["sophia_pix_1"], ["sophia_pix_2b"], ["sophia_pix_3"], ["sophia_pix_4"]],
+    etapas: [["sophya_pix_1"], ["sophia_pix_2b"], ["sophia_pix_3"], ["sophya_pix_4"]],
   },
   {
     nome: "pessoal",
     peso: 1,
     reserva: ["neutra", "recibo"],
     etapas: [
-      ["pix_pessoal_1a", "pix_pessoal_1b", "pix_pessoal_1c"],
-      ["pix_pessoal_2", "pix_pessoal_2b"],
-      ["pix_pessoal_3b", "pix_pessoal_3c", "pix_pessoal_3d"],
-      ["pix_pessoal_4", "pix_pessoal_4b"],
+      ["pix_sophya_1a", "pix_sophya_1b", "pix_sophya_1c", "pix_sophya_1d", "pix_pessoal_1c"],
+      ["pix_sophya_2a", "pix_sophya_2c", "pix_sophya_2d", "pix_pessoal_2b"],
+      ["pix_sophya_3a", "pix_sophya_3b", "pix_sophya_3c", "pix_pessoal_3c", "pix_pessoal_3d"],
+      ["pix_sophya_4a", "pix_sophya_4b", "pix_sophya_4c", "pix_pessoal_4b"],
     ],
   },
   {
@@ -109,12 +111,15 @@ const NOVO_CODIGO = "Gerar novo código";
 
 export const MODELOS = {
   // ------------------------------------------------ linha "sophia": voz dela, íntima (MARKETING)
-  sophia_pix_1: {
+  // O nome dela é Sophya, com y (o nome verificado do número é "Sophya Coutinho"). Os primeiros modelos
+  // saíram com "Sophia" e foram tirados da biblioteca (sophia_pix_1, sophia_pix_4, pix_pessoal_1a,
+  // _1b, _2, _3b e _4): continuam na Meta, mas não são mais usados.
+  sophya_pix_1: {
     categoria: "MARKETING",
     campos: ["nome"],
     botao: "Copiar o código Pix",
     texto:
-      "Oi, {{1}}! Aqui é a Sophia 💋\n\n" +
+      "Oi, {{1}}! Aqui é a Sophya 💋\n\n" +
       "Vi que você gerou o Pix pra entrar no meu cantinho e parou no meio... confesso que fiquei toda animada achando que você já tava chegando 🙈\n\n" +
       "Deixei o código separadinho pra você: toca no botão aqui embaixo, copia e cola no app do banco. Leva um minutinho e eu libero tudo na hora.\n\n" +
       "Tô te esperando, viu? 😘",
@@ -138,7 +143,7 @@ export const MODELOS = {
       "Seu Pix vence daqui a pouquinho e eu não queria que você ficasse de fora justo agora, {{1}}. Já tava com saudade de conversar com você...\n\n" +
       "Se for pra vir, vem agora: toca aqui embaixo, copia o código e eu te espero do lado de dentro 💋",
   },
-  sophia_pix_4: {
+  sophya_pix_4: {
     categoria: "MARKETING",
     campos: ["nome"],
     botao: "Gerar um novo Pix",
@@ -146,50 +151,117 @@ export const MODELOS = {
       "Oi, {{1}} 💋\n\n" +
       "Seu Pix de ontem venceu... mas eu não desisti de você não, tá? 😏\n\n" +
       "É só tocar no botão aqui embaixo pra gerar um novo. Em um minutinho você tá aqui dentro comigo, vendo tudo que eu guardei pra você.\n\n" +
-      "Beijo, Sophia",
+      "Beijo, Sophya",
   },
 
-  // ------------------------------------------------ linha "pessoal": a Sophia avisando, sem flerte (UTILITY)
-  pix_pessoal_1a: {
-    categoria: "UTILITY",
-    campos: ["nome", "pedido"],
-    botao: "Ver código Pix",
-    texto:
-      "Oi, {{1}}! Aqui é a Sophia. Vi que o seu pedido {{2}} ainda está aguardando o pagamento via Pix.\n\n" +
-      "Deixei o código pronto no botão abaixo: é só copiar e colar no app do seu banco. Assim que o pagamento for confirmado, o seu acesso é liberado automaticamente.",
-  },
-  pix_pessoal_1b: {
+  // ------------------------------------------------ linha "pessoal": a Sophya avisando, sem flerte (UTILITY)
+  // No estilo do pix_pessoal_1b ("Aqui é a Sophya", pagamento que "não apareceu por aqui"), que é o
+  // preferido. Sem prazo em destaque (com "Aqui é a ..." + vencimento a Meta recusou).
+  pix_sophya_1a: {
     categoria: "UTILITY",
     campos: ["nome", "valor"],
     botao: COPIAR,
     texto:
-      "Oi, {{1}}! Aqui é a Sophia. O seu Pix de {{2}} foi gerado, mas o pagamento ainda não apareceu por aqui.\n\n" +
+      "Oi, {{1}}! Aqui é a Sophya. O seu Pix de {{2}} foi gerado, mas o pagamento ainda não apareceu por aqui.\n\n" +
       "Se precisar do código de novo, ele está no botão abaixo, junto com o QR Code. O acesso é liberado na hora em que o pagamento for confirmado.",
   },
-  pix_pessoal_2: {
+  pix_sophya_1b: {
     categoria: "UTILITY",
-    campos: ["nome", "valor", "validade"],
+    campos: ["nome", "pedido"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Vi que o seu pedido {{2}} ainda está aguardando o pagamento via Pix.\n\n" +
+      "Deixei o código pronto no botão abaixo: é só copiar e colar no app do seu banco. Assim que o pagamento for confirmado, o seu acesso é liberado automaticamente.",
+  },
+  pix_sophya_1c: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 😊 Recebi o seu pedido {{2}}, que está aguardando o pagamento via Pix.\n\n" +
+      "O QR Code e o código para copiar estão no botão abaixo. Assim que o pagamento cair, eu libero o seu acesso.",
+  },
+  pix_sophya_1d: {
+    categoria: "UTILITY",
+    campos: ["nome", "codigo", "valor"],
+    botao: "Ver QR Code",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Para facilitar, segue o Pix Copia e Cola do seu pedido:\n\n{{2}}\n\n" +
+      "É só copiar e colar no app do seu banco e conferir o valor de {{3}}. O QR Code está no botão abaixo.",
+  },
+  pix_sophya_2a: {
+    categoria: "UTILITY",
+    campos: ["nome", "valor"],
     botao: COPIAR,
     texto:
-      "Oi, {{1}}! Aqui é a Sophia de novo. O seu Pix de {{2}} ainda aparece como pendente.\n\n" +
-      "Se teve algum problema na hora de pagar, o código continua válido até {{3}} e está no botão abaixo.",
+      "Oi, {{1}}! Aqui é a Sophya de novo. O seu Pix de {{2}} ainda aparece como pendente por aqui.\n\n" +
+      "Se deu algum problema na hora de pagar, o código está no botão abaixo. E se tiver qualquer dúvida, é só me responder aqui.",
   },
-  // pix_pessoal_3 foi recusado (INCORRECT_CATEGORY: lido como marketing).
-  pix_pessoal_3b: {
+  // pix_sophya_2b foi recusado na hora (INCORRECT_CATEGORY): explicava o alerta do banco e dizia "pode
+  // confirmar", lido como empurrar o pagamento.
+  pix_sophya_2d: {
     categoria: "UTILITY",
-    campos: ["nome", "pedido", "validade"],
+    campos: ["nome", "valor"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Conferi aqui e o pagamento do seu Pix de {{2}} ainda não foi identificado.\n\n" +
+      "Se aconteceu algum erro no app do banco, o código está no botão abaixo. Qualquer dúvida, é só me responder aqui.",
+  },
+  pix_sophya_2c: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Ainda não recebi a confirmação do pagamento do seu pedido {{2}}.\n\n" +
+      "Se você já pagou, pode desconsiderar esta mensagem. Se não, o código está no botão abaixo.",
+  },
+  pix_sophya_3a: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
     botao: COPIAR,
     texto:
-      "Oi, {{1}}! Aqui é a Sophia. O código Pix do seu pedido {{2}} vence em {{3}}.\n\n" +
-      "Depois desse horário ele deixa de funcionar e o pedido é cancelado automaticamente. O código está disponível no botão abaixo.",
+      "Oi, {{1}}! Aqui é a Sophya. O seu pedido {{2}} continua aguardando o pagamento via Pix.\n\n" +
+      "O código ainda está valendo e fica no botão abaixo. Qualquer dúvida, é só me responder aqui.",
   },
-  pix_pessoal_4: {
+  pix_sophya_3b: {
+    categoria: "UTILITY",
+    campos: ["nome", "valor"],
+    botao: "Ver código Pix",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Passando só pra te avisar que o seu Pix de {{2}} ainda não foi pago.\n\n" +
+      "O QR Code e o código para copiar estão no botão abaixo.",
+  },
+  pix_sophya_3c: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Segue de novo o Pix Copia e Cola do pedido {{2}}, que ainda está valendo:\n\n{{3}}\n\n" +
+      "No app do banco, é só escolher Pix Copia e Cola e colar. O QR Code está no botão abaixo.",
+  },
+  pix_sophya_4a: {
     categoria: "UTILITY",
     campos: ["nome", "pedido"],
     botao: NOVO,
     texto:
-      "Oi, {{1}}! Aqui é a Sophia. O seu Pix de ontem expirou, então o pedido {{2}} foi encerrado sem nenhuma cobrança.\n\n" +
-      "Se ainda quiser concluir, toque no botão abaixo para gerar um código novo.",
+      "Oi, {{1}}! Aqui é a Sophya. O seu Pix de ontem expirou, então o pedido {{2}} foi encerrado sem nenhuma cobrança.\n\n" +
+      "Se precisar, você pode gerar um Pix novo pelo botão abaixo.",
+  },
+  pix_sophya_4b: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: NOVO,
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. O Pix do seu pedido {{2}} venceu e nada foi cobrado.\n\n" +
+      "Um Pix novo pode ser gerado a qualquer momento pelo botão abaixo.",
+  },
+  pix_sophya_4c: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: NOVO,
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya. Encerrei o seu pedido {{2}} porque o pagamento não chegou, e nenhum valor foi cobrado.\n\n" +
+      "Se precisar de um Pix novo, é só tocar no botão abaixo.",
   },
 
   // ------------------------------------------------ linha "neutra": aviso de pedido (UTILITY)
@@ -432,7 +504,7 @@ export const MODELOS = {
       "Status: aguardando pagamento\nValor: {{3}}\nPrazo para pagamento: {{4}}\n\n" +
       "Após o prazo, o pedido é cancelado automaticamente e nenhum valor é cobrado. O Pix Copia e Cola está disponível no botão abaixo.",
   },
-  // ------------------------------------------------ 4ª rodada: a Sophia sem prazo em destaque (linha "pessoal")
+  // ------------------------------------------------ 4ª rodada: a Sophya sem prazo em destaque (linha "pessoal")
   pix_pessoal_1c: {
     categoria: "UTILITY",
     rodape: "Sophya Coutinho",
@@ -594,7 +666,7 @@ export const MODELOS = {
   },
 };
 
-// Sem nome no checkout: "amor" na voz da Sophia ("Oi, amor!"), "tudo bem" nos avisos ("Olá, tudo bem!").
+// Sem nome no checkout: "amor" na voz da Sophya ("Oi, amor!"), "tudo bem" nos avisos ("Olá, tudo bem!").
 export function semNome(modelo) {
   return MODELOS[modelo]?.categoria === "MARKETING" ? "amor" : "tudo bem";
 }

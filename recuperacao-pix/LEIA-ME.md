@@ -1,7 +1,7 @@
 # Recuperação de PIX pelo WhatsApp
 
 Worker `sophya-pix` em https://pix.mundodesophya.com. Manda as mensagens de recuperação pelo número
-**(21) 92369-7855**, pela API oficial do WhatsApp (Cloud API, na BM aprovada), na voz da Sophia.
+**(21) 92369-7855**, pela API oficial do WhatsApp (Cloud API, na BM aprovada), na voz da Sophya.
 
 ```
 Unico Pag ──(PIX gerado)──► /unico/<WEBHOOK_SECRET> ──► D1 "sophya-pix"
@@ -17,7 +17,7 @@ Unico Pag ──(PIX gerado)──► /unico/<WEBHOOK_SECRET> ──► D1 "soph
 
 ## As mensagens
 
-Ficam em `src/modelos.js`: são **51 modelos**, em 5 **linhas de teste**. Cada PIX sorteia uma linha
+Ficam em `src/modelos.js`: são **59 modelos**, em 5 **linhas de teste**. Cada PIX sorteia uma linha
 (com peso) e recebe só as mensagens dela, nos 4 horários: 10 min, 1 h, 5 h (com o código) e 24 h
 (PIX vencido, o botão leva ao checkout da mesma oferta). Quando a linha tem mais de uma variação num
 horário, cada PIX fica com uma delas. Só entram modelos **aprovados** pela Meta: os pendentes ou
@@ -25,8 +25,8 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 
 | Linha | Tom | Categoria | 10 min | 1 h | 5 h | 24 h |
 | --- | --- | --- | --- | --- | --- | --- |
-| `sophia` | a Sophia íntima, flertando | marketing | `sophia_pix_1` | `sophia_pix_2b` | `sophia_pix_3` | `sophia_pix_4` |
-| `pessoal` | a Sophia avisando, sem flerte | utility | `pix_pessoal_1a`, `_1b`, `_1c` | `pix_pessoal_2`, `_2b` | `pix_pessoal_3b`, `_3c`, `_3d` | `pix_pessoal_4`, `_4b` |
+| `sophia` | a Sophya íntima, flertando | marketing | `sophya_pix_1` | `sophia_pix_2b` | `sophia_pix_3` | `sophya_pix_4` |
+| `pessoal` | a Sophya avisando ("Aqui é a Sophya"), sem flerte | utility | `pix_sophya_1a`–`_1d`, `pix_pessoal_1c` | `pix_sophya_2a`, `_2c`, `_2d`, `pix_pessoal_2b` | `pix_sophya_3a`–`_3c`, `pix_pessoal_3c`, `_3d` | `pix_sophya_4a`–`_4c`, `pix_pessoal_4b` |
 | `neutra` | aviso de pedido, acesso reservado | utility | `pix_pendente_1`–`_4`, `pix_reserva_1` | `pix_lembrete_1`, `_2`, `pix_naoconcluido_2` | `pix_vence_1b`, `_2`, `pix_reserva_3` | `pix_expirado_1`, `_2` |
 | `recibo` | comprovante/status do pedido, alguns com o Pix Copia e Cola na mensagem | utility | `recibo_pedido_1`, `recibo_codigo_1`, `_1b`, `recibo_status_1` | `recibo_ajuda_2`, `recibo_codigo_2` | `recibo_vence_3`, `recibo_status_3`, `_3b` | `recibo_cancelado_4`, `recibo_status_4` |
 | `pedido` | confirmação do pedido e instrução de pagamento, sem urgência | utility | `pedido_criado_1`, `pedido_instrucoes_1`, `pedido_copiaecola_1`, `pedido_registro_1` | `pedido_status_2`, `pedido_suporte_2`, `pedido_banco_2` | `pedido_prazo_3`, `pedido_status_3`, `pedido_copiaecola_3` | `pedido_encerrado_4`, `pedido_cancelado_4`, `pedido_status_4` |
@@ -55,6 +55,8 @@ pagamento, prazo só como dado ("Pagamento aceito até").
   ninguém recebe a mensagem de 10 min horas depois, nem "seu Pix de ontem" três dias depois.
 - Com `UNICO_API_TOKEN`, cada envio confere antes a venda na Unico Pag (os avisos da Unico Pag não
   têm reenvio: se o "pago" se perder, essa conferência evita cobrar quem já pagou).
+- O nome é **Sophya**, com y (o nome verificado do número é "Sophya Coutinho"). Os primeiros modelos
+  saíram com "Sophia": foram tirados da biblioteca e continuam na Meta sem uso (pode apagar no Gerenciador do WhatsApp).
 - Os textos não falam de conteúdo adulto de propósito: é o que a Meta aprova e o que protege o número.
 - O link de exemplo cadastrado no botão de todos os modelos (`/p/a1b2c3d4e5f6g7h8.1`) abre a página do
   Pix com dados de exemplo: é o que a Meta abre ao revisar o botão. A raiz do domínio mostra uma página

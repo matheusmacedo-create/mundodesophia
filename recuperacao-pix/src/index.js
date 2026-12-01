@@ -1,4 +1,4 @@
-// Recuperação dos PIX da Sophia pelo WhatsApp, com o número próprio na API oficial da Meta (Cloud API).
+// Recuperação dos PIX da Sophya pelo WhatsApp, com o número próprio na API oficial da Meta (Cloud API).
 //
 // 1. A Unico Pag avisa em POST /unico/<WEBHOOK_SECRET> quando um PIX é gerado (transaction.waiting_payment)
 //    e quando a venda muda (paga, cancelada...). Cada PIX vai para o D1.
@@ -81,7 +81,7 @@ async function receberUnico(request, env) {
   const agora = Date.now();
   if (evento === "transaction.waiting_payment" || (status === "waiting_payment" && evento !== "transaction.paid")) {
     const telefone = normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code);
-    // O webhook vale para todas as lojas da conta: só produto da Sophia entra na recuperação.
+    // O webhook vale para todas as lojas da conta: só produto da Sophya entra na recuperação.
     const produto = (ev.products || []).map((p) => p?.title || p?.variation?.title || "").filter(Boolean).join(" | ").slice(0, 300);
     const daSophia = new RegExp(env.PRODUTO_FILTRO || "soph|assinatura digital", "i").test(produto);
     await env.DB.prepare(
@@ -441,6 +441,8 @@ async function sincronizarModelos(env) {
            ON CONFLICT (nome) DO UPDATE SET status = 'NAO_CRIADO', categoria = NULL, motivo = NULL, atualizado_em = excluded.atualizado_em`,
         ).bind(n, agora),
       ),
+    // Modelo tirado da biblioteca (texto trocado, nome corrigido) sai do painel também.
+    env.DB.prepare(`DELETE FROM modelos WHERE nome NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(Object.keys(MODELOS))),
   ]);
 }
 
@@ -568,13 +570,13 @@ b.addEventListener("click", async () => {
 }
 
 function balao(frase) {
-  return `<div class="perfil"><img src="${AVATAR}" alt="" width="76" height="76"><p class="quem">Sophia Coutinho</p></div><p class="balao">${esc(frase)}</p>`;
+  return `<div class="perfil"><img src="${AVATAR}" alt="" width="76" height="76"><p class="quem">Sophya Coutinho</p></div><p class="balao">${esc(frase)}</p>`;
 }
 
 function pagina(titulo, corpo, status = 200) {
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(titulo)} · Sophia</title>
+<title>${esc(titulo)} · Sophya</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fff8f5;color:#2b1a21;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:24px 16px}
 main{width:100%;max-width:420px;background:#fff;border:1px solid #f2dfe3;border-radius:24px;padding:24px 18px;box-shadow:0 30px 60px -40px rgba(200,40,90,.45);text-align:center;position:relative;overflow:hidden}
