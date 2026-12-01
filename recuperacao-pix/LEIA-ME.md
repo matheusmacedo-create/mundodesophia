@@ -56,6 +56,9 @@ pagamento, prazo só como dado ("Pagamento aceito até").
 - Com `UNICO_API_TOKEN`, cada envio confere antes a venda na Unico Pag (os avisos da Unico Pag não
   têm reenvio: se o "pago" se perder, essa conferência evita cobrar quem já pagou).
 - Os textos não falam de conteúdo adulto de propósito: é o que a Meta aprova e o que protege o número.
+- O link de exemplo cadastrado no botão de todos os modelos (`/p/a1b2c3d4e5f6g7h8.1`) abre a página do
+  Pix com dados de exemplo: é o que a Meta abre ao revisar o botão. A raiz do domínio mostra uma página
+  neutra de pagamentos.
 - **Texto novo = nome novo**: a Meta não deixa trocar o texto de um modelo aprovado à vontade. Mude o
   texto, troque o nome (ex.: `pix_pendente_1b`), ponha o nome novo na linha, publique e chame `/modelos`
   (ele só cria os que ainda não existem na Meta).

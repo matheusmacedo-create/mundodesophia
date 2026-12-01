@@ -20,6 +20,10 @@ const PAGINA_PLANOS = "https://meuexclusivo.mundodesophya.com/";
 const RECUSADAS = new Set(["refused", "failed", "antifraud"]); // não adianta insistir
 const LOTE = 15; // por minuto: até 2 chamadas por PIX, abaixo do limite de 50 do plano grátis
 const MIN = 60_000;
+// Link e Pix Copia e Cola de exemplo dos modelos: a Meta abre esse link ao revisar o botão.
+const LINK_EXEMPLO = "a1b2c3d4e5f6g7h8";
+const CODIGO_EXEMPLO =
+  "00020101021226840014br.gov.bcb.pix2562pix.exemplo.com.br/qr/v2/cobv/9d36b84fc70b478fb95c12729b90ca255204000053039865802BR5915ASSINATURA DIG6009SAO PAULO62070503***6304A1B2";
 
 export default {
   async fetch(request, env, ctx) {
@@ -35,7 +39,12 @@ export default {
         if (!(await confere(b, env.ADMIN_SECRET))) return texto("Não encontrado.", 404);
         return await admin(c || "", request, env);
       }
-      if (url.pathname === "/") return Response.redirect("https://bio.mundodesophya.com/", 302);
+      if (url.pathname === "/") {
+        return pagina(
+          "Pagamentos",
+          balao("Aqui ficam os dados de pagamento via Pix dos pedidos. O link de cada pedido chega pelo WhatsApp, junto com o aviso do pagamento."),
+        );
+      }
       return texto("Não encontrado.", 404);
     } catch (erro) {
       console.error("fetch:", erro?.stack || erro);
@@ -397,7 +406,7 @@ function definicao(env, nome) {
     valor: "R$ 29,90",
     pedido: "#K3J9A8B7C6",
     validade: "30/11 às 21:40",
-    codigo: "00020101021226840014br.gov.bcb.pix2562pix.exemplo.com.br/qr/v2/cobv/9d36b84fc70b478fb95c12729b90ca255204000053039865802BR5915ASSINATURA DIG6009SAO PAULO62070503***6304A1B2",
+    codigo: CODIGO_EXEMPLO,
   };
   const componentes = [];
   if (m.cabecalho) componentes.push({ type: "HEADER", format: "TEXT", text: m.cabecalho });
@@ -405,7 +414,7 @@ function definicao(env, nome) {
   if (m.rodape) componentes.push({ type: "FOOTER", text: m.rodape });
   componentes.push({
     type: "BUTTONS",
-    buttons: [{ type: "URL", text: m.botao, url: `${site}/p/{{1}}`, example: [`${site}/p/a1b2c3d4e5f6g7h8.1`] }],
+    buttons: [{ type: "URL", text: m.botao, url: `${site}/p/{{1}}`, example: [`${site}/p/${LINK_EXEMPLO}.1`] }],
   });
   return { name: nome, language: "pt_BR", category: m.categoria, components: componentes };
 }
@@ -492,7 +501,15 @@ async function enviarTeste(env, para, quais, nome) {
 
 async function paginaPix(caminho, env, ctx) {
   const [link, n] = caminho.split(".");
-  const invalido = () => pagina("Link inválido", balao("Esse link não abriu, amor. Confere se veio inteiro da mensagem 🥺"), 404);
+  const invalido = () => pagina("Link inválido", balao("Esse link não abriu. Confira se ele veio inteiro da mensagem."), 404);
+  // O link de exemplo cadastrado nos modelos (definicao): é o que a Meta abre ao revisar o botão, então
+  // mostra a mesma página que o cliente vê, com dados de exemplo, em vez de "link inválido".
+  if (link === LINK_EXEMPLO) {
+    return paginaCodigo(
+      { nome: "Lucas", valor: 2990, codigo: CODIGO_EXEMPLO },
+      "Exemplo: esta é a página que abre pelo botão da mensagem, com os dados do pedido de quem recebeu.",
+    );
+  }
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(link)) return invalido();
   const pix = await env.DB.prepare(`SELECT * FROM pix WHERE link = ?`).bind(link).first();
   if (!pix) return invalido();
@@ -519,8 +536,14 @@ async function paginaPix(caminho, env, ctx) {
     );
   }
 
+  return paginaCodigo(pix);
+}
+
+function paginaCodigo(pix, aviso) {
+  const nome = primeiroNome(pix.nome) || "amor";
   const qr = pix.qr ? `<img class="qr" alt="QR Code do Pix" src="data:image/png;base64,${pix.qr}">` : "";
   const corpo = `
+${aviso ? `<p class="nota">${esc(aviso)}</p>` : ""}
 ${balao(`Falta só isso, ${nome} 😘 Copia o código aqui embaixo e cola no app do banco. Assim que cair, eu libero tudo pra você na hora.`)}
 <p class="valor"><span>Valor</span><strong>${esc(reais(pix.valor))}</strong></p>
 ${qr}
