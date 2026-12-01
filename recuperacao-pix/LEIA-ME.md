@@ -94,6 +94,11 @@ Sem a chave da Kapso, ele usa `WHATSAPP_TOKEN` direto em graph.facebook.com.
      aprovados para o seu celular. Também aceita o nome de um modelo, `"linha:sophia"` (a sequência
      de uma linha) ou `"todos"`.
 
+Cada modelo que a Meta aprova vai **sozinho, uma vez**, para o número do segredo `TESTE_PARA` (com o
+nome "Lucas" e um Pix de teste que não paga nada): é o aviso de que a fila ligou e a prova de como a
+mensagem chega. Para trocar o número: `npx wrangler secret put TESTE_PARA`; para desligar, apague o
+segredo. Para mandar de novo um modelo já testado, use o `/teste` acima.
+
 `WEBHOOK_SECRET` e `ADMIN_SECRET` são segredos do Worker. Perdeu um? Gere outro com
 `npx wrangler secret put ADMIN_SECRET` (e, no caso do webhook, troque a URL na Unico Pag).
 

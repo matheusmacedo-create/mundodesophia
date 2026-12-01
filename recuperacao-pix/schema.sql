@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS modelos (
   status TEXT,
   categoria TEXT,
   motivo TEXT,
+  testado_em INTEGER,               -- ms, quando o modelo aprovado foi para o número de teste (segredo TESTE_PARA)
   atualizado_em INTEGER NOT NULL
 );
 

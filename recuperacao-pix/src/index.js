@@ -193,6 +193,7 @@ async function processarFila(env) {
   if (temWhatsApp(env) && env.WABA_ID && (!ultima?.t || ultima.t < agora - 15 * MIN)) {
     await sincronizarModelos(env).catch((e) => console.error("modelos: falha ao sincronizar", e));
   }
+  await testarAprovados(env).catch((e) => console.error("teste: falha", e));
   const aprovados = await modelosAprovados(env);
 
   // Sem WhatsApp ou sem nenhum modelo aprovado, a fila só espera (quem passar do ponto pula etapas depois).
@@ -439,6 +440,54 @@ async function modelosAprovados(env) {
   return new Set(results.map((l) => l.nome).filter((n) => MODELOS[n]));
 }
 
+// Cada modelo que a Meta aprova vai uma vez para o número de teste (segredo TESTE_PARA), sem ninguém
+// precisar ficar olhando: é o aviso de que a fila ligou e a prova de como a mensagem chega.
+async function testarAprovados(env) {
+  const para = normalizarTelefone(env.TESTE_PARA || "");
+  if (!para || !temWhatsApp(env) || !env.PHONE_NUMBER_ID) return;
+  const { results } = await env.DB.prepare(`SELECT nome FROM modelos WHERE status = 'APPROVED' AND testado_em IS NULL`).all();
+  const quais = [];
+  for (const { nome } of results) {
+    if (!MODELOS[nome]) continue;
+    // Pega o modelo para si antes de mandar: dois crons juntos não mandam o mesmo teste duas vezes.
+    const pego = await env.DB.prepare(`UPDATE modelos SET testado_em = ? WHERE nome = ? AND testado_em IS NULL`).bind(Date.now(), nome).run();
+    if (pego.meta?.changes) quais.push(nome);
+  }
+  if (!quais.length) return;
+  const r = await enviarTeste(env, para, quais, "Lucas");
+  for (const x of r.resultado) if (!x.ok) console.error(`teste: ${x.modelo}: ${x.erro}`);
+}
+
+async function enviarTeste(env, para, quais, nome) {
+  const agora = Date.now();
+  const pix = {
+    hash: `teste${agora.toString(36)}`,
+    link: idAleatorio(),
+    telefone: para,
+    nome,
+    valor: 2990,
+    criado_em: agora,
+    codigo: "00020126360014br.gov.bcb.pix0114TESTE-NAO-PAGUE5204000053039865802BR5905TESTE6009SAO PAULO6304ABCD",
+  };
+  await env.DB.prepare(
+    `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, oferta, criado_em, enviar_em, estado, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'teste', ?)`,
+  )
+    .bind(pix.hash, pix.link, pix.telefone, pix.nome, pix.valor, pix.codigo, "9vojh2ujyf", agora, agora, agora)
+    .run();
+  const saida = [];
+  for (const modelo of quais) {
+    const i = Math.max(0, LINHAS.flatMap((l) => l.etapas.map((p, k) => (p.includes(modelo) ? k : -1))).find((k) => k >= 0) ?? 0);
+    const r = await enviarModelo(env, pix, modelo, i);
+    if (r.ok) {
+      await env.DB.prepare(`INSERT INTO envios (hash, etapa, modelo, wamid, enviado_em, teste) VALUES (?, ?, ?, ?, ?, 1)`)
+        .bind(pix.hash, i, modelo, r.id, Date.now())
+        .run();
+    }
+    saida.push({ modelo, ok: r.ok, ...(r.ok ? {} : { erro: r.erro }) });
+  }
+  return { resultado: saida, pagina: `${env.SITE || ""}/p/${pix.link}` };
+}
+
 // ---------------------------------------------------------------- página do Pix
 
 async function paginaPix(caminho, env, ctx) {
@@ -656,33 +705,7 @@ async function admin(acao, request, env) {
     else if (MODELOS[pedido]) quais = [pedido];
     else return json({ erro: "modelo: nome de um modelo, \"linha:<nome>\", \"aprovados\" ou \"todos\"", modelos: Object.keys(MODELOS) }, 400);
 
-    const agora = Date.now();
-    const pix = {
-      hash: `teste${agora.toString(36)}`,
-      link: idAleatorio(),
-      telefone: para,
-      nome: corpo.nome || "",
-      valor: 2990,
-      criado_em: agora,
-      codigo: "00020126360014br.gov.bcb.pix0114TESTE-NAO-PAGUE5204000053039865802BR5905TESTE6009SAO PAULO6304ABCD",
-    };
-    await env.DB.prepare(
-      `INSERT INTO pix (hash, link, telefone, nome, valor, codigo, oferta, criado_em, enviar_em, estado, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'teste', ?)`,
-    )
-      .bind(pix.hash, pix.link, pix.telefone, pix.nome, pix.valor, pix.codigo, "9vojh2ujyf", agora, agora, agora)
-      .run();
-    const saida = [];
-    for (const nome of quais) {
-      const i = Math.max(0, LINHAS.flatMap((l) => l.etapas.map((p, k) => (p.includes(nome) ? k : -1))).find((k) => k >= 0) ?? 0);
-      const r = await enviarModelo(env, pix, nome, i);
-      if (r.ok) {
-        await env.DB.prepare(`INSERT INTO envios (hash, etapa, modelo, wamid, enviado_em, teste) VALUES (?, ?, ?, ?, ?, 1)`)
-          .bind(pix.hash, i, nome, r.id, Date.now())
-          .run();
-      }
-      saida.push({ modelo: nome, ok: r.ok, ...(r.ok ? {} : { erro: r.erro }) });
-    }
-    return json({ resultado: saida, pagina: `${env.SITE || ""}/p/${pix.link}` });
+    return json(await enviarTeste(env, para, quais, corpo.nome || ""));
   }
   if (acao === "sincronizar") {
     await sincronizarModelos(env);
