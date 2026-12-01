@@ -24,6 +24,13 @@
 //   regra de cancelamento ("cancelado automaticamente, nenhum valor é cobrado"), em tom de sistema.
 // - "Código" repetido (e no cabeçalho, "Código Pix do pedido") pode ser lido como autenticação:
 //   prefira "Pix Copia e Cola", "dados para pagamento".
+// - Prazo em destaque ("vence em", "Vencimento do código Pix") + "o pedido é cancelado" foi recusado
+//   (pix_pessoal_3b, recibo_status_3): soa como urgência para fechar a compra.
+//
+// 4ª rodada (linha "pedido" e variações novas da "pessoal"): confirmação do pedido que a pessoa fez e
+// instrução de pagamento, sem urgência nem convite para "concluir": status, forma de pagamento,
+// "os dados para pagamento estão no botão abaixo", "responda esta mensagem" (atendimento). Prazo só
+// como dado do pedido ("Pagamento aceito até"), nunca como ameaça.
 
 // Quando sai cada mensagem, contando do PIX gerado (o PIX vale VALIDADE_MIN, 6 h no checkout).
 // codigo: true = leva ao código copia e cola, só sai enquanto ele vale.
@@ -50,7 +57,12 @@ export const LINHAS = [
     nome: "pessoal",
     peso: 1,
     reserva: ["neutra", "recibo"],
-    etapas: [["pix_pessoal_1a", "pix_pessoal_1b"], ["pix_pessoal_2"], ["pix_pessoal_3b", "pix_pessoal_3c"], ["pix_pessoal_4"]],
+    etapas: [
+      ["pix_pessoal_1a", "pix_pessoal_1b", "pix_pessoal_1c"],
+      ["pix_pessoal_2", "pix_pessoal_2b"],
+      ["pix_pessoal_3b", "pix_pessoal_3c", "pix_pessoal_3d"],
+      ["pix_pessoal_4", "pix_pessoal_4b"],
+    ],
   },
   {
     nome: "neutra",
@@ -74,6 +86,19 @@ export const LINHAS = [
       ["recibo_ajuda_2", "recibo_codigo_2"],
       ["recibo_vence_3", "recibo_status_3", "recibo_status_3b"],
       ["recibo_cancelado_4", "recibo_status_4"],
+    ],
+  },
+  {
+    // Confirmação do pedido e instrução de pagamento, sem urgência (4ª rodada, a aposta para a Meta
+    // aprovar como utility).
+    nome: "pedido",
+    peso: 1,
+    reserva: ["recibo", "neutra"],
+    etapas: [
+      ["pedido_criado_1", "pedido_instrucoes_1", "pedido_copiaecola_1", "pedido_registro_1"],
+      ["pedido_status_2", "pedido_suporte_2", "pedido_banco_2"],
+      ["pedido_prazo_3", "pedido_status_3", "pedido_copiaecola_3"],
+      ["pedido_encerrado_4", "pedido_cancelado_4", "pedido_status_4"],
     ],
   },
 ];
@@ -406,6 +431,166 @@ export const MODELOS = {
       "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
       "Status: aguardando pagamento\nValor: {{3}}\nPrazo para pagamento: {{4}}\n\n" +
       "Após o prazo, o pedido é cancelado automaticamente e nenhum valor é cobrado. O Pix Copia e Cola está disponível no botão abaixo.",
+  },
+  // ------------------------------------------------ 4ª rodada: a Sophia sem prazo em destaque (linha "pessoal")
+  pix_pessoal_1c: {
+    categoria: "UTILITY",
+    rodape: "Sophya Coutinho",
+    campos: ["nome", "pedido"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Oi, {{1}}! Recebi o seu pedido {{2}} 😊\n\n" +
+      "Ele está aguardando o pagamento via Pix. Os dados para pagamento estão no botão abaixo, e a liberação é automática assim que o pagamento for confirmado.",
+  },
+  pix_pessoal_2b: {
+    categoria: "UTILITY",
+    rodape: "Sophya Coutinho",
+    campos: ["nome", "pedido"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Oi, {{1}}. O pagamento do seu pedido {{2}} ainda não apareceu por aqui.\n\n" +
+      "Se deu algum problema no app do banco, os dados para pagamento estão no botão abaixo. Qualquer dúvida, é só responder esta mensagem.",
+  },
+  pix_pessoal_3d: {
+    categoria: "UTILITY",
+    rodape: "Sophya Coutinho",
+    campos: ["nome", "pedido", "validade"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Oi, {{1}}. O seu pedido {{2}} segue aguardando o pagamento, que é aceito até {{3}}.\n\n" +
+      "Os dados para pagamento estão no botão abaixo. Qualquer dúvida, é só responder esta mensagem.",
+  },
+  pix_pessoal_4b: {
+    categoria: "UTILITY",
+    rodape: "Sophya Coutinho",
+    campos: ["nome", "pedido"],
+    botao: "Gerar novo Pix",
+    texto:
+      "Oi, {{1}}. O seu pedido {{2}} foi encerrado porque o pagamento via Pix não foi identificado no prazo. Nenhum valor foi cobrado.\n\n" +
+      "Se precisar, um novo Pix pode ser gerado no botão abaixo.",
+  },
+
+  // ------------------------------------------------ 4ª rodada: linha "pedido" (confirmação e instrução)
+  pedido_criado_1: {
+    categoria: "UTILITY",
+    cabecalho: "Pedido criado",
+    rodape: "Mensagem automática",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver pedido",
+    texto:
+      "Olá, {{1}}. O seu pedido {{2}} foi criado com sucesso.\n\n" +
+      "Valor: {{3}}\nForma de pagamento: Pix\nStatus: aguardando pagamento\n\n" +
+      "Os dados para pagamento estão disponíveis no botão abaixo.",
+  },
+  pedido_instrucoes_1: {
+    categoria: "UTILITY",
+    cabecalho: "Instruções de pagamento",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver instruções",
+    texto:
+      "Olá, {{1}}. Seguem as instruções de pagamento do pedido {{2}}, no valor de {{3}}.\n\n" +
+      "No app do seu banco, acesse a área Pix, escolha Pix Copia e Cola e cole o texto disponível no botão abaixo. A confirmação do pagamento é automática.",
+  },
+  pedido_copiaecola_1: {
+    categoria: "UTILITY",
+    cabecalho: "Dados para pagamento",
+    rodape: "Mensagem automática",
+    campos: ["nome", "pedido", "valor", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. Seguem os dados para pagamento do pedido {{2}}.\n\n" +
+      "Valor: {{3}}\nForma de pagamento: Pix\nPix Copia e Cola: {{4}}\n\n" +
+      "A confirmação do pagamento é automática.",
+  },
+  pedido_registro_1: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver pedido",
+    texto:
+      "Olá, {{1}}. Registramos o seu pedido {{2}}, com pagamento via Pix. Os detalhes do pedido e os dados para pagamento estão no botão abaixo.",
+  },
+  pedido_status_2: {
+    categoria: "UTILITY",
+    cabecalho: "Atualização do pedido",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver pedido",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: pagamento não identificado\nValor: {{3}}\nForma de pagamento: Pix\n\n" +
+      "Se o pagamento já foi feito, a confirmação pode levar alguns minutos. Os dados para pagamento seguem disponíveis no botão abaixo.",
+  },
+  pedido_suporte_2: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Ver dados do pedido",
+    texto:
+      "Olá, {{1}}. O pagamento via Pix do pedido {{2}} não foi registrado no nosso sistema.\n\n" +
+      "Se aconteceu algum erro no app do banco, os dados para pagamento estão no botão abaixo. Em caso de dúvida, responda esta mensagem.",
+  },
+  pedido_banco_2: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Olá, {{1}}. O pagamento do pedido {{2}} consta como pendente no nosso sistema.\n\n" +
+      "Se o app do banco exibiu um alerta ao pagar {{3}}, isso é comum no primeiro Pix para um novo recebedor. Os dados para pagamento estão no botão abaixo.",
+  },
+  pedido_prazo_3: {
+    categoria: "UTILITY",
+    cabecalho: "Prazo de pagamento",
+    campos: ["nome", "pedido", "validade"],
+    botao: "Ver pedido",
+    texto:
+      "Olá, {{1}}. O pagamento do pedido {{2}} é aceito até {{3}}.\n\n" +
+      "Pedidos sem pagamento dentro do prazo são encerrados sem nenhuma cobrança. Os dados para pagamento estão no botão abaixo.",
+  },
+  pedido_status_3: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pedido",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver pedido",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: aguardando pagamento\nValor: {{3}}\nPagamento aceito até: {{4}}\n\n" +
+      "Os dados para pagamento estão disponíveis no botão abaixo.",
+  },
+  pedido_copiaecola_3: {
+    categoria: "UTILITY",
+    cabecalho: "Dados para pagamento",
+    campos: ["nome", "pedido", "validade", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. Dados para pagamento do pedido {{2}}, aceitos até {{3}}:\n\n" +
+      "Pix Copia e Cola: {{4}}\n\n" +
+      "No app do seu banco, escolha Pix Copia e Cola e cole o texto acima.",
+  },
+  pedido_encerrado_4: {
+    categoria: "UTILITY",
+    cabecalho: "Pedido encerrado",
+    campos: ["nome", "pedido"],
+    botao: "Gerar novo pagamento",
+    texto:
+      "Olá, {{1}}. O pedido {{2}} foi encerrado porque o pagamento via Pix não foi identificado no prazo. Nenhum valor foi cobrado.\n\n" +
+      "Caso o pagamento ainda seja necessário, ele pode ser gerado novamente no botão abaixo.",
+  },
+  pedido_cancelado_4: {
+    categoria: "UTILITY",
+    rodape: "Mensagem automática",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Gerar novo Pix",
+    texto:
+      "Olá, {{1}}. Informamos o cancelamento automático do pedido {{2}}, no valor de {{3}}, por falta de confirmação do pagamento. Nenhuma cobrança foi realizada.\n\n" +
+      "Um novo Pix pode ser gerado pelo botão abaixo.",
+  },
+  pedido_status_4: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pedido",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Novo pagamento",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: encerrado\nMotivo: pagamento não identificado no prazo\nValor: {{3}}\nCobrança: nenhuma\n\n" +
+      "Para pagar novamente, use o botão abaixo.",
   },
 };
 
