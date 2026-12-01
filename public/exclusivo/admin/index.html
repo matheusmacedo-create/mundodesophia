@@ -245,7 +245,8 @@
     c.promocao = c.promocao || {};
     c.links = c.links || {};
     c.antifraude = c.antifraude || {};
-    ["stories", "chat", "previa", "extras", "perguntas", "inclui", "planos"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+    c.obrigado = c.obrigado || {};
+    ["stories", "chat", "previa", "extras", "perguntas", "inclui", "incluiFora", "planos"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
     c.stories.forEach(s => { s.tipo = s.video ? "video" : s.texto ? "texto" : "foto"; });
     c.previa.forEach(p => { p.estado = p.gratis ? "gratis" : p.desfoque === "leve" ? "leve" : "total"; });
     c.planos.forEach(p => { p.precos = p.precos || {}; p.links = p.links || {}; });
@@ -568,7 +569,7 @@
           { k: "duracao", t: "text", l: "Duração do vídeo", ph: "04:12", show: p => p.tipo === "video" },
         ] }] },
     { id: "planos", nome: "Planos e preços",
-      ajuda: "Dólar e euro só aparecem para o visitante quando todos os planos têm preço e link de checkout na moeda. Sem isso, a página fica em reais.",
+      ajuda: "Dólar e euro só aparecem para o visitante quando todos os planos têm preço e link de checkout na moeda. Sem isso, a página fica em reais. Dólar e euro são cobrados no Stripe: o preço daqui tem de ser o mesmo do link, e para mudar o preço é preciso criar um link novo lá.",
       campos: [
         { k: "planos", t: "list", add: "Novo plano",
           titulo: p => `${tx(p.nome) || p.id || "Plano"} · R$ ${p.preco || "?"}`,
@@ -582,12 +583,14 @@
             { k: "selo", t: "i18n", l: "Selo", ph: "Mais escolhido" },
             { k: "bonus", t: "strlist", l: "Bônus deste plano", add: "Adicionar bônus" },
             { k: "precos.USD", t: "money", l: "Preço em dólar" },
-            { k: "links.USD", t: "url", l: "Link do checkout em dólar" },
+            { k: "links.USD", t: "url", l: "Link do checkout em dólar", d: "Payment Link do Stripe, com ?locale={idioma}&client_reference_id={visitante} no fim." },
             { k: "precos.EUR", t: "money", l: "Preço em euro" },
             { k: "links.EUR", t: "url", l: "Link do checkout em euro" },
             { k: "id", t: "text", l: "Código do plano", d: "Sem espaços. Aparece nos relatórios e no script do checkout (checkout/script.html): só mude se souber o que está fazendo." },
           ] },
         { k: "inclui", t: "strlist", l: "O que todo plano inclui", add: "Adicionar linha" },
+        { k: "incluiFora", t: "strlist", l: "O que todo plano inclui, para quem paga em dólar ou euro", add: "Adicionar linha", d: "No cartão, pelo Stripe (que pede e-mail). Vazio = a lista de cima." },
+        { k: "obrigado.acesso", t: "url", l: "Botão da página de obrigado (dólar e euro)", d: "Para onde vai quem pagou no Stripe, para pedir o acesso. {plano} vira o código do plano.", ph: "https://telegram.me/mundodesophya_bot?start=stripe_{plano}" },
         { k: "promocao.texto", t: "i18n", l: "Promoção com contagem regressiva", d: "Aparece acima dos planos e some sozinha quando a data passa. Vazio = sem promoção." },
         { k: "promocao.ate", t: "datetime", l: "Promoção termina em (horário de Brasília)" },
       ] },
@@ -605,6 +608,7 @@
         campos: [
           { k: "p", t: "i18n", l: "Pergunta" },
           { k: "r", t: "i18n", area: true, l: "Resposta" },
+          { k: "rFora", t: "i18n", area: true, l: "Resposta para quem paga em dólar ou euro", d: "No cartão, pelo Stripe. Vazio = a mesma resposta de cima." },
         ] },
       { k: "links.bio", t: "url", l: "Link “Voltar para a bio”" },
       { k: "links.sair", t: "url", l: "Para onde vai quem clica em Sair no aviso 18+" },
