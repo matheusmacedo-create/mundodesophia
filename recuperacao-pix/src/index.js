@@ -834,7 +834,21 @@ function normalizarTelefone(bruto, ddi) {
   const pais = String(ddi || "").replace(/\D/g, "") || "55";
   if (pais !== "55" && d && !d.startsWith(pais)) d = pais + d;
   else if (d.length === 10 || d.length === 11) d = "55" + d; // DDD + número, sem o 55
+  if (telefoneDeMentira(d)) return null;
   return d.length >= 11 && d.length <= 15 ? d : null;
+}
+
+// Número digitado só para passar do checkout ((11) 99999-9999, (11) 00000-0000, 1234-5678): mandar para
+// ele é mandar para um desconhecido (ou para ninguém), e as denúncias queimam o número da Sophya.
+function telefoneDeMentira(d) {
+  if (!d.startsWith("55")) return false;
+  const ddd = d.slice(2, 4);
+  const resto = d.slice(4);
+  if (!/^[1-9][1-9]$/.test(ddd)) return true;
+  if (!/^(9\d{8}|[2-8]\d{7})$/.test(resto)) return true;
+  const assinante = resto.length === 9 ? resto.slice(1) : resto;
+  if (/^(\d)\1+$/.test(assinante)) return true;
+  return "0123456789".includes(assinante) || "9876543210".includes(assinante);
 }
 
 // Primeiro nome com a primeira letra maiúscula, ou "" (cada modelo tem o seu jeito de falar sem nome).
