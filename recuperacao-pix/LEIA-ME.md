@@ -17,7 +17,7 @@ Unico Pag ──(PIX gerado)──► /unico/<WEBHOOK_SECRET> ──► D1 "soph
 
 ## As mensagens
 
-Ficam em `src/modelos.js`: são **19 modelos**, em 3 **linhas de teste**. Cada PIX sorteia uma linha
+Ficam em `src/modelos.js`: são **34 modelos**, em 4 **linhas de teste**. Cada PIX sorteia uma linha
 (com peso) e recebe só as mensagens dela, nos 4 horários: 10 min, 1 h, 5 h (com o código) e 24 h
 (PIX vencido, o botão leva ao checkout da mesma oferta). Quando a linha tem mais de uma variação num
 horário, cada PIX fica com uma delas. Só entram modelos **aprovados** pela Meta: os pendentes ou
@@ -25,16 +25,24 @@ recusados ficam de fora sozinhos, e o sistema confere a situação na Meta a cad
 
 | Linha | Tom | Categoria | 10 min | 1 h | 5 h | 24 h |
 | --- | --- | --- | --- | --- | --- | --- |
-| `sophia` | a Sophia íntima, flertando | marketing | `sophia_pix_1` | `sophia_pix_2` | `sophia_pix_3` | `sophia_pix_4` |
-| `pessoal` | a Sophia avisando, sem flerte | utility | `pix_pessoal_1a`, `_1b` | `pix_pessoal_2` | `pix_pessoal_3` | `pix_pessoal_4` |
-| `neutra` | aviso de pedido, com nº do pedido e validade | utility | `pix_pendente_1` a `_4` | `pix_lembrete_1`, `_2` | `pix_vence_1`, `_2` | `pix_expirado_1`, `_2` |
+| `sophia` | a Sophia íntima, flertando | marketing | `sophia_pix_1` | `sophia_pix_2b` | `sophia_pix_3` | `sophia_pix_4` |
+| `pessoal` | a Sophia avisando, sem flerte | utility | `pix_pessoal_1a`, `_1b` | `pix_pessoal_2` | `pix_pessoal_3b`, `_3c` | `pix_pessoal_4` |
+| `neutra` | aviso de pedido, acesso reservado | utility | `pix_pendente_1`–`_4`, `pix_reserva_1` | `pix_lembrete_1`, `_2`, `pix_naoconcluido_2` | `pix_vence_1b`, `_2`, `pix_reserva_3` | `pix_expirado_1`, `_2` |
+| `recibo` | comprovante/status do pedido, alguns com o Pix Copia e Cola na mensagem | utility | `recibo_pedido_1`, `recibo_codigo_1`, `_1b`, `recibo_status_1` | `recibo_ajuda_2`, `recibo_codigo_2` | `recibo_vence_3`, `recibo_status_3`, `_3b` | `recibo_cancelado_4`, `recibo_status_4` |
+
+O que a Meta recusou até agora (todos por `INCORRECT_CATEGORY`) e virou regra no topo de
+`src/modelos.js`: frases de carrinho abandonado ("se ainda quiser concluir"), "Aqui é a Sophia" em aviso
+de vencimento, valor do Pix dentro de modelo de marketing e "código" repetido ou no cabeçalho (pode
+parecer autenticação). Passam melhor os que parecem status ou comprovante do pedido.
 
 - Variáveis que os modelos usam: nome (sem nome: "amor" na linha sophia, "tudo bem" nas outras),
-  valor ("R$ 29,90"), pedido ("#K3J9A8B7C6") e validade ("30/11 às 21:40").
+  valor ("R$ 29,90"), pedido ("#K3J9A8B7C6"), validade ("30/11 às 21:40") e codigo (o Pix Copia e
+  Cola, só nos modelos que mandam o código na mensagem).
 - **Utility** custa bem menos que marketing e não entra no limite de marketing por pessoa, mas
   precisa soar como aviso do pedido. Se a Meta achar que é marketing, ela muda a categoria sozinha:
   o painel mostra a categoria pedida e a final de cada modelo.
-- Linha sem modelo aprovado num horário usa a `reserva` (neutra ↔ pessoal, sophia → pessoal); nunca
+- Linha sem modelo aprovado num horário usa a `reserva` (neutra → recibo/pessoal, pessoal → neutra/recibo,
+  recibo → neutra, sophia → pessoal); nunca
   cai na linha sophia, para um aviso neutro não virar flerte no meio da conversa.
 - Para mudar a divisão, troque o `peso` da linha (0 desliga). Para tirar uma variação, apague o nome
   da lista da linha.

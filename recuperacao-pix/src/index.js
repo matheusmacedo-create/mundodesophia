@@ -263,7 +263,9 @@ async function avancar(env, pix, aprovados) {
 // Linha do PIX (sorteada uma vez, com peso, entre as que têm modelo aprovado agora) e a variação
 // dessa etapa (sorteio fixo pelo hash). Sem nada aprovado na linha, usa a reserva dela só nesta etapa.
 function escolherModelo(pix, i, aprovados) {
-  const naEtapa = (l) => (l?.etapas[i] || []).filter((m) => aprovados.has(m));
+  // Modelo com o código na mensagem só serve para PIX que tem o código guardado.
+  const serve = (m) => aprovados.has(m) && (pix.codigo || !MODELOS[m]?.campos.includes("codigo"));
+  const naEtapa = (l) => (l?.etapas[i] || []).filter(serve);
   let linha = LINHAS.find((l) => l.nome === pix.linha);
   if (!linha) {
     const elegiveis = LINHAS.filter((l) => l.peso > 0 && naEtapa(l).length);
@@ -309,8 +311,8 @@ function temWhatsApp(env) {
 }
 
 // API da Meta, pela Kapso (com KAPSO_API_KEY) ou direto (com WHATSAPP_TOKEN). Os caminhos são os mesmos.
-async function graph(env, caminho, metodo = "GET", corpo) {
-  const kapso = Boolean(env.KAPSO_API_KEY);
+async function graph(env, caminho, metodo = "GET", corpo, direto = false) {
+  const kapso = Boolean(env.KAPSO_API_KEY) && !(direto && env.WHATSAPP_TOKEN);
   const base = env.GRAPH_BASE || (kapso ? "https://api.kapso.ai/meta/whatsapp" : "https://graph.facebook.com");
   const versao = kapso ? env.KAPSO_GRAPH_VERSION || "v24.0" : env.GRAPH_VERSION || "v23.0";
   const r = await fetch(`${base}/${versao}/${caminho}`, {
@@ -337,6 +339,8 @@ async function enviarModelo(env, pix, nome, i) {
     valor: reais(pix.valor),
     pedido: `#${String(pix.hash).slice(0, 12).toUpperCase()}`,
     validade: validade(env, pix),
+    // A Meta não aceita quebra de linha nem 4+ espaços seguidos dentro de uma variável.
+    codigo: String(pix.codigo || "").replace(/\s+/g, " ").trim(),
   };
   let r;
   try {
@@ -374,7 +378,13 @@ async function enviarModelo(env, pix, nome, i) {
 function definicao(env, nome) {
   const m = MODELOS[nome];
   const site = env.SITE || "https://pix.mundodesophya.com";
-  const exemplos = { nome: "Lucas", valor: "R$ 29,90", pedido: "#K3J9A8B7C6", validade: "30/11 às 21:40" };
+  const exemplos = {
+    nome: "Lucas",
+    valor: "R$ 29,90",
+    pedido: "#K3J9A8B7C6",
+    validade: "30/11 às 21:40",
+    codigo: "00020101021226840014br.gov.bcb.pix2562pix.exemplo.com.br/qr/v2/cobv/9d36b84fc70b478fb95c12729b90ca255204000053039865802BR5915ASSINATURA DIG6009SAO PAULO62070503***6304A1B2",
+  };
   const componentes = [];
   if (m.cabecalho) componentes.push({ type: "HEADER", format: "TEXT", text: m.cabecalho });
   componentes.push({ type: "BODY", text: m.texto, example: { body_text: [m.campos.map((c) => exemplos[c])] } });
@@ -515,7 +525,8 @@ async function admin(acao, request, env) {
   if (request.method === "GET" && acao === "graph") {
     const caminho = new URL(request.url).searchParams.get("caminho") || "";
     if (!/^[A-Za-z0-9_\/?=&,.{}()-]{1,300}$/.test(caminho) || caminho.includes("..")) return json({ erro: "caminho inválido" }, 400);
-    return json(await graph(env, caminho));
+    // &direto=1: vai direto à Meta com WHATSAPP_TOKEN, sem passar pela Kapso.
+    return json(await graph(env, caminho, "GET", undefined, new URL(request.url).searchParams.get("direto") === "1"));
   }
   // Detalhe de um número na Kapso (como foi conectado), sem campos de token: ?id=<phone_number_id>
   // (&saude=1: o teste de saúde da Kapso, que diz se ela ainda consegue falar com a Meta por esse número)

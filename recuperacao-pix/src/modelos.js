@@ -13,6 +13,17 @@
 //   marketing, ela muda a categoria sozinha (o painel /admin mostra a categoria final de cada um).
 // - Aprovado não muda de texto: texto novo = nome novo, e depois POST /admin/<segredo>/modelos.
 // - botao: até 25 letras. cabecalho e rodape: até 60, sem emoji no cabeçalho.
+// - codigo = o Pix copia e cola, para mandar o código dentro da mensagem (sem precisar abrir o botão).
+//   Modelo com codigo só sai para PIX que tem o código guardado.
+//
+// O que a Meta ensinou (recusas de 01/12/2026, todas INCORRECT_CATEGORY):
+// - "Se ainda quiser concluir", "concluir a compra" soam como carrinho abandonado = marketing.
+// - "Aqui é a Sophia" junto com aviso de vencimento = conversa de pessoa, não aviso do sistema.
+// - Valor do Pix dentro de modelo de marketing também é recusado (mistura venda com cobrança).
+// - Passam melhor os que parecem status/comprovante do pedido: número do pedido, valor, prazo,
+//   regra de cancelamento ("cancelado automaticamente, nenhum valor é cobrado"), em tom de sistema.
+// - "Código" repetido (e no cabeçalho, "Código Pix do pedido") pode ser lido como autenticação:
+//   prefira "Pix Copia e Cola", "dados para pagamento".
 
 // Quando sai cada mensagem, contando do PIX gerado (o PIX vale VALIDADE_MIN, 6 h no checkout).
 // codigo: true = leva ao código copia e cola, só sai enquanto ele vale.
@@ -38,24 +49,38 @@ export const LINHAS = [
   {
     nome: "pessoal",
     peso: 1,
-    reserva: ["neutra"],
-    etapas: [["pix_pessoal_1a", "pix_pessoal_1b"], ["pix_pessoal_2"], ["pix_pessoal_3b"], ["pix_pessoal_4"]],
+    reserva: ["neutra", "recibo"],
+    etapas: [["pix_pessoal_1a", "pix_pessoal_1b"], ["pix_pessoal_2"], ["pix_pessoal_3b", "pix_pessoal_3c"], ["pix_pessoal_4"]],
   },
   {
     nome: "neutra",
     peso: 1,
-    reserva: ["pessoal"],
+    reserva: ["recibo", "pessoal"],
     etapas: [
-      ["pix_pendente_1", "pix_pendente_2", "pix_pendente_3", "pix_pendente_4"],
-      ["pix_lembrete_1", "pix_lembrete_2"],
-      ["pix_vence_1b", "pix_vence_2"],
+      ["pix_pendente_1", "pix_pendente_2", "pix_pendente_3", "pix_pendente_4", "pix_reserva_1"],
+      ["pix_lembrete_1", "pix_lembrete_2", "pix_naoconcluido_2"],
+      ["pix_vence_1b", "pix_vence_2", "pix_reserva_3"],
       ["pix_expirado_1", "pix_expirado_2"],
+    ],
+  },
+  {
+    // Formato de comprovante/status do pedido, o mais claramente "utility" para a Meta. Algumas
+    // variações trazem o código copia e cola na própria mensagem.
+    nome: "recibo",
+    peso: 1,
+    reserva: ["neutra"],
+    etapas: [
+      ["recibo_pedido_1", "recibo_codigo_1", "recibo_codigo_1b", "recibo_status_1"],
+      ["recibo_ajuda_2", "recibo_codigo_2"],
+      ["recibo_vence_3", "recibo_status_3", "recibo_status_3b"],
+      ["recibo_cancelado_4", "recibo_status_4"],
     ],
   },
 ];
 
 const COPIAR = "Copiar código Pix";
 const NOVO = "Gerar novo Pix";
+const NOVO_CODIGO = "Gerar novo código";
 
 export const MODELOS = {
   // ------------------------------------------------ linha "sophia": voz dela, íntima (MARKETING)
@@ -233,6 +258,154 @@ export const MODELOS = {
     texto:
       "Olá, {{1}}! O código Pix do seu pedido de {{2}} expirou e nenhum valor foi cobrado.\n\n" +
       "Para gerar um novo código, é só tocar no botão abaixo. Leva menos de um minuto.",
+  },
+  // ------------------------------------------------ linha "recibo": comprovante/status do pedido (UTILITY)
+  recibo_pedido_1: {
+    categoria: "UTILITY",
+    cabecalho: "Pedido recebido",
+    rodape: "Mensagem automática",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver código Pix",
+    texto:
+      "Olá, {{1}}. O seu pedido foi registrado e está aguardando o pagamento.\n\n" +
+      "Pedido: {{2}}\nProduto: Assinatura Digital\nValor: {{3}}\nForma de pagamento: Pix\n\n" +
+      "O código Pix e o QR Code estão disponíveis no botão abaixo. O acesso é liberado automaticamente após a confirmação do pagamento.",
+  },
+  recibo_codigo_1: {
+    categoria: "UTILITY",
+    cabecalho: "Código Pix do pedido",
+    campos: ["nome", "pedido", "valor", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. Este é o código de pagamento do pedido {{2}}.\n\n" +
+      "Valor: {{3}}\nCódigo Pix copia e cola:\n{{4}}\n\n" +
+      "Copie o código acima e cole no app do seu banco, na opção Pix Copia e Cola. O QR Code está disponível no botão abaixo.",
+  },
+  recibo_status_1: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pagamento",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver código Pix",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: aguardando pagamento\nValor: {{3}}\nCódigo Pix válido até: {{4}}\n\n" +
+      "O acesso à Assinatura Digital é liberado automaticamente assim que o pagamento é confirmado. O código está disponível no botão abaixo.",
+  },
+  recibo_ajuda_2: {
+    categoria: "UTILITY",
+    cabecalho: "Como pagar com Pix",
+    campos: ["nome", "pedido", "valor"],
+    botao: "Ver código Pix",
+    texto:
+      "Olá, {{1}}. O pagamento do pedido {{2}} ainda não foi identificado.\n\n" +
+      "Como pagar:\n1. Toque em Ver código Pix e copie o código\n2. No app do seu banco, escolha Pix Copia e Cola\n3. Cole o código, confira o valor de {{3}} e confirme\n\n" +
+      "Se o banco mostrar um alerta de segurança, isso é normal no primeiro Pix para um recebedor novo.",
+  },
+  recibo_codigo_2: {
+    categoria: "UTILITY",
+    cabecalho: "Pagamento pendente",
+    campos: ["nome", "pedido", "valor", "codigo", "validade"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. O pedido {{2}} continua aguardando o pagamento de {{3}}.\n\n" +
+      "Código Pix copia e cola:\n{{4}}\n\n" +
+      "O código é válido até {{5}}. Depois desse horário, o pedido é cancelado automaticamente e nenhum valor é cobrado.",
+  },
+  recibo_vence_3: {
+    categoria: "UTILITY",
+    cabecalho: "Aviso de vencimento",
+    campos: ["nome", "pedido", "validade", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. O código Pix do pedido {{2}} vence em {{3}}.\n\n" +
+      "Código Pix copia e cola:\n{{4}}\n\n" +
+      "Após o vencimento, o pedido é cancelado automaticamente e nenhum valor é cobrado.",
+  },
+  recibo_status_3: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pagamento",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver código Pix",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: aguardando pagamento\nValor: {{3}}\nVencimento do código Pix: {{4}}\n\n" +
+      "Após o vencimento, o pedido é cancelado automaticamente e nenhum valor é cobrado. O código está disponível no botão abaixo.",
+  },
+  recibo_cancelado_4: {
+    categoria: "UTILITY",
+    cabecalho: "Pedido cancelado",
+    campos: ["nome", "pedido"],
+    botao: NOVO_CODIGO,
+    texto:
+      "Olá, {{1}}. O pedido {{2}} foi cancelado automaticamente porque o pagamento não foi identificado dentro do prazo. Nenhum valor foi cobrado.\n\n" +
+      "Um novo código de pagamento pode ser gerado pelo botão abaixo.",
+  },
+  recibo_status_4: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pedido",
+    campos: ["nome", "pedido", "valor"],
+    botao: NOVO_CODIGO,
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: cancelado (código Pix expirado)\nValor: {{3}}\nCobrança: nenhuma\n\n" +
+      "Um novo código de pagamento pode ser gerado pelo botão abaixo.",
+  },
+  // ------------------------------------------------ 3ª rodada (sem "código" no destaque; reserva e status)
+  pix_pessoal_3c: {
+    categoria: "UTILITY",
+    rodape: "Sophya Coutinho",
+    campos: ["nome", "pedido", "validade"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Oi, {{1}}. O prazo para pagamento do seu pedido {{2}} termina em {{3}}.\n\n" +
+      "Após esse horário, o pedido é cancelado automaticamente, sem nenhuma cobrança. Os dados para pagamento estão no botão abaixo.",
+  },
+  pix_reserva_1: {
+    categoria: "UTILITY",
+    cabecalho: "Acesso reservado",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Olá, {{1}}. O seu acesso à Assinatura Digital está reservado e aguardando a confirmação do pagamento do pedido {{2}}, no valor de {{3}}.\n\n" +
+      "A reserva vale até {{4}}. Os dados para pagamento via Pix estão no botão abaixo.",
+  },
+  pix_naoconcluido_2: {
+    categoria: "UTILITY",
+    cabecalho: "Pagamento não concluído",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Olá, {{1}}. O pagamento do pedido {{2}}, no valor de {{3}}, ainda não foi concluído.\n\n" +
+      "Os dados para pagamento via Pix continuam disponíveis até {{4}} no botão abaixo.",
+  },
+  pix_reserva_3: {
+    categoria: "UTILITY",
+    cabecalho: "Prazo da reserva",
+    campos: ["nome", "pedido", "validade"],
+    botao: "Ver dados do Pix",
+    texto:
+      "Olá, {{1}}. A reserva do pedido {{2}} vale até {{3}}.\n\n" +
+      "Depois desse horário, o pedido é cancelado automaticamente e nenhum valor é cobrado. Os dados para pagamento via Pix estão no botão abaixo.",
+  },
+  recibo_codigo_1b: {
+    categoria: "UTILITY",
+    cabecalho: "Pagamento do pedido",
+    campos: ["nome", "pedido", "valor", "codigo"],
+    botao: "Ver QR Code",
+    texto:
+      "Olá, {{1}}. Seguem os dados para o pagamento do pedido {{2}}.\n\n" +
+      "Valor: {{3}}\nPix Copia e Cola:\n{{4}}\n\n" +
+      "No app do seu banco, escolha Pix Copia e Cola e cole o texto acima. O QR Code está disponível no botão abaixo.",
+  },
+  recibo_status_3b: {
+    categoria: "UTILITY",
+    cabecalho: "Status do pedido",
+    campos: ["nome", "pedido", "valor", "validade"],
+    botao: "Ver Pix Copia e Cola",
+    texto:
+      "Olá, {{1}}. Atualização do pedido {{2}}:\n\n" +
+      "Status: aguardando pagamento\nValor: {{3}}\nPrazo para pagamento: {{4}}\n\n" +
+      "Após o prazo, o pedido é cancelado automaticamente e nenhum valor é cobrado. O Pix Copia e Cola está disponível no botão abaixo.",
   },
 };
 
