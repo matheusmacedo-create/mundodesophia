@@ -497,6 +497,9 @@
   .pix-spin{width:42px;height:42px;margin:10px auto 6px;border:4px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:gira .8s linear infinite}
   .pix-spin.sm{width:15px;height:15px;margin:0;border-width:2px;flex:none}
   @keyframes gira{to{transform:rotate(360deg)}}
+  /* Quem recebe o Pix no app do banco (nome do intermediário, não "Sophya"): sem o aviso, parece golpe */
+  .pix-nome{margin:10px 0 0!important;padding:9px 12px;border:1px solid #2f4a6b;border-radius:12px;background:#1b2738;color:#9cc3ef!important;font-size:12.5px!important;text-align:left}
+  .pix-nome b{color:#fff}
   .pix-alerta{margin-top:12px!important;padding:10px 12px;border:1px solid #2f4a6b;border-radius:12px;background:#1b2738;color:#9cc3ef!important;font-size:12.5px!important;text-align:left}
   .pix-ok{display:grid;place-items:center;width:58px;height:58px;margin:8px auto 4px;border-radius:50%;background:#123d22;color:#3ddc84;font-size:28px;font-weight:800}
   .pix-in .btn{margin-top:14px}
@@ -639,6 +642,7 @@
       pixMaking: "Gerando o seu PIX…", pixMakingSub: "Leva só alguns segundos.",
       pixTitle: "Pague com PIX",
       pixHow: "Abra o app do seu banco, escolha PIX e leia o QR Code ou cole o código.",
+      pixNome: "No app do banco, o recebedor aparece como <b>UNICOPAG</b>: é a empresa que processa os pagamentos da Sophya. Pode confirmar tranquilo.",
       pixCopy: "Copiar código PIX", pixCopied: "Código copiado ✓",
       pixWait: "Aguardando o pagamento. Esta página libera sozinha.",
       pixAlert: "Apareceu um alerta de segurança no app do banco? É comum na primeira compra para um recebedor novo. Confira se o valor é o mesmo desta tela e confirme.",
@@ -720,6 +724,7 @@
       pixMaking: "Creating your PIX…", pixMakingSub: "It only takes a few seconds.",
       pixTitle: "Pay with PIX",
       pixHow: "Open your bank app, choose PIX and scan the QR code or paste the code.",
+      pixNome: "Your bank app will show the recipient as <b>UNICOPAG</b>: the company that processes Sophya's payments. It's safe to confirm.",
       pixCopy: "Copy PIX code", pixCopied: "Code copied ✓",
       pixWait: "Waiting for the payment. This page unlocks by itself.",
       pixAlert: "Did your bank app show a security alert? It's common on a first payment to a new recipient. Check the amount matches this screen and confirm.",
@@ -795,6 +800,7 @@
       pixMaking: "Generando tu PIX…", pixMakingSub: "Tarda solo unos segundos.",
       pixTitle: "Paga con PIX",
       pixHow: "Abre la app de tu banco, elige PIX y lee el código QR o pega el código.",
+      pixNome: "En la app del banco, el destinatario aparece como <b>UNICOPAG</b>: la empresa que procesa los pagos de Sophya. Puedes confirmar tranquilo.",
       pixCopy: "Copiar código PIX", pixCopied: "Código copiado ✓",
       pixWait: "Esperando el pago. Esta página se desbloquea sola.",
       pixAlert: "¿Tu banco mostró una alerta de seguridad? Es común en el primer pago a un destinatario nuevo. Revisa que el monto sea el de esta pantalla y confirma.",
@@ -1494,6 +1500,7 @@
       <p class="pix-valor">${money(x.valor)}</p>
       ${x.qr ? `<div class="pix-qr"><img src="data:image/png;base64,${esc(x.qr)}" alt="QR Code PIX"></div>` : ""}
       <p>${esc(L.pixHow)}</p>
+      ${L.pixNome ? `<p class="pix-nome">${L.pixNome}</p>` : ""}
       <textarea class="pix-codigo" readonly rows="3" aria-label="${esc(L.pixCopy)}">${esc(x.codigo)}</textarea>
       <button type="button" class="btn" data-pix-copiar>${esc(L.pixCopy)}</button>
       ${pixZapHtml(x)}

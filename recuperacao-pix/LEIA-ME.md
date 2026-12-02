@@ -92,6 +92,19 @@ PIX). Por isso o WhatsApp é pedido **depois**, na tela do PIX:
 
 O `/admin` mostra em `contatos` quantos números há, quantos aceitam novidades, compraram ou saíram.
 
+## Funil da Meu Exclusivo (contagem própria)
+
+O Pixel da Meta e o GA4 perdem boa parte das visitas (aviso de 18+, bloqueadores), então o Worker da
+página manda para cá, pelo binding `RECUPERACAO`:
+
+- **uma visita por pessoa por dia** (`POST /interno/<CONTATO_SECRET>/visita`), robôs e prévias de link fora;
+- **cada PIX gerado na página**, com quem gerou (`POST /interno/<CONTATO_SECRET>/pix`).
+
+"Pessoa" é um resumo (SHA-256, 16 caracteres) de IP + navegador: nada que identifique alguém fica guardado.
+O `/admin` mostra em `funil`, por dia: visitantes, quantos geraram PIX, PIX gerados, PIX por quem gerou,
+PIX pagos e quantos pagaram. PIX do checkout da Unico Pag (cartão, ofertas abertas direto) não entram
+aqui: só os gerados na página.
+
 ## WhatsApp pela Kapso
 
 O número está conectado na **Kapso** (conta "Sophya Coutinho", WABA `1621820282578742`, número

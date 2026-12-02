@@ -11,7 +11,10 @@
 // Bindings: DADOS (KV). Secret: ADMIN_SENHA.
 // Os caminhos chegam já com o prefixo do site (ex.: /exclusivo/ofertas.js), como em src/index.js.
 
-import { pix } from "./pix.js";
+import { pix, avisarRecuperacao, visitante } from "./pix.js";
+
+// Robôs e prévias de link não contam como visita.
+const ROBO = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless/i;
 import { raspadinha, raspadinhaAdmin } from "./raspadinha.js";
 
 const PRE = "/exclusivo";
@@ -30,6 +33,10 @@ const TIPOS = {
 export async function dinamico(request, env, ctx, path) {
   if (!path.startsWith(PRE + "/")) return null;
   const sub = path.slice(PRE.length);
+  // Uma visita por pessoa por dia na Meu Exclusivo (contagem própria do funil; veja src/pix.js).
+  if (request.method === "GET" && (sub === "/" || sub === "/index.html") && !ROBO.test(request.headers.get("user-agent") || "")) {
+    ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "visita", { visitante: v })));
+  }
   if (sub === "/ofertas.js") return ofertas(request, env, ctx);
   if (sub.startsWith("/m/")) return midia(request, env, ctx, sub.slice(3));
   if (sub.startsWith("/api/admin/")) return api(request, env, ctx, sub.slice("/api/admin/".length));

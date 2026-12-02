@@ -193,6 +193,7 @@ async function criar(request, env, ctx) {
   const t = crypto.randomUUID();
   const valor = (+d.amount_total || centavos(p.preco)) / 100;
   await env.DADOS.put(PIX + d.hash, JSON.stringify({ t, plano: p.id, valor, criado: Date.now(), pago: false }), { expirationTtl: DIAS });
+  ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "pix", { hash: d.hash, visitante: v, visitor_id: curto(meta.visitor_id), plano: p.id, valor })));
   return json(201, { hash: d.hash, t, valor, codigo: qr, qr: d.pix.pix_base64 || null });
 }
 
@@ -233,6 +234,24 @@ async function situacao(request, env, ctx) {
   if (reg.pago && reg.tipo === "raspadinha") return json(200, { status: "pago", valor: reg.valor });
   if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano, hash) });
   return json(200, { status: fimDoPix(reg) ? "cancelado" : "aguardando" });
+}
+
+// Contagem própria do funil (visitas únicas por dia, PIX por visitante, pagos), no banco do Worker da
+// recuperação: o Pixel e o GA4 perdem muita gente (aviso de 18+, bloqueadores). O visitante é um resumo
+// (SHA-256) de IP + navegador: nada que identifique a pessoa fica guardado.
+export async function visitante(request) {
+  const base = (request.headers.get("cf-connecting-ip") || "") + "|" + (request.headers.get("user-agent") || "");
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(base));
+  return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+export function avisarRecuperacao(env, rota, corpo) {
+  if (!env.CONTATO_SECRET) return Promise.resolve();
+  const pedido = new Request(`https://pix.mundodesophya.com/interno/${env.CONTATO_SECRET}/${rota}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(corpo),
+  });
+  return (env.RECUPERACAO ? env.RECUPERACAO.fetch(pedido) : fetch(pedido)).catch(e => console.log("funil:", rota, String(e)));
 }
 
 // WhatsApp deixado na tela do PIX. Só o Worker da recuperação conhece o número da Sophya e as mensagens:

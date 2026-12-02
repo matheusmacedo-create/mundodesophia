@@ -39,9 +39,11 @@ export default {
         return await receberUnico(request, env);
       }
       if (a === "p" && b && request.method === "GET") return await paginaPix(b, env, ctx);
-      if (a === "interno" && c === "contato" && request.method === "POST") {
+      if (a === "interno" && request.method === "POST") {
         if (!env.CONTATO_SECRET || !(await confere(b, env.CONTATO_SECRET))) return texto("Não encontrado.", 404);
-        return await receberContato(request, env);
+        if (c === "contato") return await receberContato(request, env);
+        if (c === "visita" || c === "pix") return await receberFunil(c, request, env);
+        return texto("Não encontrado.", 404);
       }
       if (a === "whatsapp" && request.method === "POST") {
         if (!(await confere(b, env.WEBHOOK_SECRET))) return texto("Não encontrado.", 404);
@@ -603,6 +605,53 @@ async function receberContato(request, env) {
   return json({ ok: true });
 }
 
+// Contagem própria do funil, mandada pelo Worker da Meu Exclusivo (src/pix.js): uma visita por visitante
+// por dia, e cada PIX gerado na página com o visitante que gerou. visitante = resumo de IP + navegador.
+async function receberFunil(tipo, request, env) {
+  let c;
+  try {
+    c = await request.json();
+  } catch {
+    return json({ erro: "corpo inválido" }, 400);
+  }
+  const v = String(c.visitante || "");
+  if (!/^[0-9a-f]{8,32}$/.test(v)) return json({ erro: "visitante inválido" }, 400);
+  const agora = Date.now();
+  const dia = new Date(agora).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  if (tipo === "visita") {
+    await env.DB.prepare(`INSERT OR IGNORE INTO visitas (visitante, dia, criado_em) VALUES (?, ?, ?)`).bind(v, dia, agora).run();
+    return json({ ok: true });
+  }
+  if (!/^[A-Za-z0-9]{4,40}$/.test(String(c.hash || ""))) return json({ erro: "hash inválido" }, 400);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO pix_origem (hash, visitante, visitor_id, plano, valor, dia, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(String(c.hash), v, c.visitor_id ? String(c.visitor_id).slice(0, 64) : null, String(c.plano || "").slice(0, 30), Math.round(Number(c.valor) * 100) || null, dia, agora),
+    // Quem gera PIX também visitou (a visita pode não ter sido contada, ex.: página aberta antes da meia-noite).
+    env.DB.prepare(`INSERT OR IGNORE INTO visitas (visitante, dia, criado_em) VALUES (?, ?, ?)`).bind(v, dia, agora),
+  ]);
+  return json({ ok: true });
+}
+
+// Funil por dia (últimos 14): visitantes, quem gerou PIX, PIX gerados, PIX pagos e quem pagou.
+async function funil(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT v.dia,
+            COUNT(DISTINCT v.visitante) AS visitantes,
+            (SELECT COUNT(DISTINCT o.visitante) FROM pix_origem o WHERE o.dia = v.dia) AS geraram_pix,
+            (SELECT COUNT(*) FROM pix_origem o WHERE o.dia = v.dia) AS pix_gerados,
+            (SELECT COUNT(*) FROM pix_origem o JOIN pix p ON p.hash = o.hash WHERE o.dia = v.dia AND p.estado IN ('pago', 'recuperado')) AS pix_pagos,
+            (SELECT COUNT(DISTINCT o.visitante) FROM pix_origem o JOIN pix p ON p.hash = o.hash WHERE o.dia = v.dia AND p.estado IN ('pago', 'recuperado')) AS pagaram
+     FROM visitas v GROUP BY v.dia ORDER BY v.dia DESC LIMIT 14`,
+  ).all();
+  return results.map((l) => ({
+    ...l,
+    pct_geraram_pix: l.visitantes ? +((100 * l.geraram_pix) / l.visitantes).toFixed(1) : null,
+    pct_pagaram_de_quem_gerou: l.geraram_pix ? +((100 * l.pagaram) / l.geraram_pix).toFixed(1) : null,
+    pix_por_quem_gerou: l.geraram_pix ? +(l.pix_gerados / l.geraram_pix).toFixed(2) : null,
+  }));
+}
+
 // Pago e com WhatsApp conhecido: manda o acesso uma vez (modelo de ACESSO aprovado; sem ele, fica para depois).
 async function acessoPorWhatsApp(env, hash, telefoneDoAviso) {
   if (!linkDeAcesso(env, hash) || !temWhatsApp(env) || !env.PHONE_NUMBER_ID) return;
@@ -1035,6 +1084,7 @@ async function situacao(env) {
     ultimos_30_dias: Object.fromEntries(contagem.results.map((l) => [l.estado, l.n])),
     por_linha: porLinha.results,
     por_modelo: porModelo.results,
+    funil: await funil(env).catch(() => null),
     contatos: await env.DB.prepare(
       `SELECT COUNT(*) AS total, SUM(aceita_novidades) AS aceitam_novidades, SUM(comprou) AS compraram, SUM(saiu_em IS NOT NULL) AS sairam,
               SUM(origem = 'pix') AS da_tela_do_pix, SUM(origem = 'whatsapp') AS do_whatsapp

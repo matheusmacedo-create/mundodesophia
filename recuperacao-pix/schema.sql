@@ -91,3 +91,22 @@ CREATE TABLE IF NOT EXISTS recebidas (
   wamid TEXT PRIMARY KEY,
   recebida_em INTEGER NOT NULL
 );
+
+-- Contagem própria do funil da Meu Exclusivo (mandada pelo Worker da página, src/pix.js). visitante é um
+-- resumo (SHA-256, 16 caracteres) de IP + navegador: nada que identifique a pessoa.
+CREATE TABLE IF NOT EXISTS visitas (
+  visitante TEXT NOT NULL,
+  dia TEXT NOT NULL,               -- AAAA-MM-DD, horário de Brasília
+  criado_em INTEGER NOT NULL,
+  PRIMARY KEY (visitante, dia)
+);
+CREATE TABLE IF NOT EXISTS pix_origem (
+  hash TEXT PRIMARY KEY,           -- o mesmo hash da tabela pix
+  visitante TEXT NOT NULL,
+  visitor_id TEXT,                 -- FingerprintJS da página, quando houver
+  plano TEXT,
+  valor INTEGER,                   -- centavos
+  dia TEXT NOT NULL,
+  criado_em INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pix_origem_dia ON pix_origem (dia);
