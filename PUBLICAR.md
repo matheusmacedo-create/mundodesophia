@@ -297,6 +297,7 @@ Voltar o código não apaga o que foi salvo no painel.
 A versão de antes do visual escuro da página antiga (30/11) é `d84bd9ad-9123-4fbe-b257-f50c6cdd0412`.
 A versão de antes da raspadinha (30/11) é `bbb81eee-6627-43cc-a6e8-3deb5970394b`.
 A versão de antes do modo cartão com 3D Secure (30/11) é `ab435e67-0c02-489d-979d-92d6db9336d1`.
+A versão de antes do WhatsApp na tela do PIX (01/12) é `980d2e64-c38e-42bd-81c9-9a96a1c8b9f5`.
 A versão de antes do Stripe (30/11) é `93977f46-d8dc-4552-9690-f89bdecad805` (publicada a partir de um ramo
 anterior à raspadinha: nela a raspadinha não existe).
 A versão de antes do botão "Assinar com cartão" (01/12, só com o link "Prefere pagar no cartão?") é

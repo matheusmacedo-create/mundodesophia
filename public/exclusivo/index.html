@@ -1524,20 +1524,24 @@
     erro.hidden = true;
     btn.disabled = true;
     const base = window.Rastreio ? window.Rastreio.dados() : {};
-    pixApi("api/pix/whatsapp", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        h: x.hash, t: x.t, telefone: num, novidades: $("[data-pix-zap-novidades]", caixa).checked,
-        visitor_id: base.visitor_id, utm_source: base.utm_source, utm_campaign: base.utm_campaign
-      })
-    }).then(() => {
+    const corpo = JSON.stringify({
+      h: x.hash, t: x.t, telefone: num, novidades: $("[data-pix-zap-novidades]", caixa).checked,
+      visitor_id: base.visitor_id, utm_source: base.utm_source, utm_campaign: base.utm_campaign
+    });
+    // Logo depois de gerar, o PIX pode ainda não ter chegado a todos os servidores (404 por alguns
+    // segundos): tenta de novo sozinho antes de mostrar erro.
+    const enviar = n => pixApi("api/pix/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: corpo }).then(() => {
       x.zap = num.slice(-4);
       pixGuardar(x);
-      caixa.outerHTML = `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`;
+      if (caixa.isConnected) caixa.outerHTML = `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`;
       gaEvent("generate_lead", { method: "whatsapp_pix" });
       try { if (window.Rastreio) window.Rastreio.evento("whatsapp_pix", { plano: x.plano }); } catch (e) {}
-    }, st => { btn.disabled = false; mostrar(st === 400 ? L.pixZapErr : L.pixZapFail); });
+    }, st => {
+      if ((st === 404 || st === 502) && n < 4) return setTimeout(() => enviar(n + 1), 3000);
+      btn.disabled = false;
+      mostrar(st === 400 ? L.pixZapErr : L.pixZapFail);
+    });
+    enviar(1);
   }
   // x.checkout: venda feita no checkout da Unico Pag, que já manda a compra para a Meta pelo pixel da
   // loja; aqui sai só a do GA4 e a do dataLayer.
