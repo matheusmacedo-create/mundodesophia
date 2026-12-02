@@ -611,8 +611,22 @@ async function acessoPorWhatsApp(env, hash, telefoneDoAviso) {
   const telefone =
     pix.telefone || telefoneDoAviso || (await env.DB.prepare(`SELECT telefone FROM contato_pix WHERE hash = ?`).bind(hash).first())?.telefone;
   if (!telefone) return;
-  const saiu = await env.DB.prepare(`SELECT saiu_em FROM contatos WHERE telefone = ?`).bind(telefone).first();
-  if (saiu?.saiu_em) return;
+  const contato = await env.DB.prepare(`SELECT saiu_em, conversou_em, nome FROM contatos WHERE telefone = ?`).bind(telefone).first();
+  if (contato?.saiu_em) return;
+  // A pessoa mandou mensagem nas últimas 24 h ("Me chama no WhatsApp"): o acesso vai como texto livre,
+  // sem depender de modelo aprovado.
+  if (contato?.conversou_em && Date.now() - contato.conversou_em < 23.5 * 60 * MIN) {
+    const pego = await env.DB.prepare(`UPDATE pix SET acesso_em = ?, telefone = ? WHERE hash = ? AND acesso_em IS NULL`).bind(Date.now(), telefone, hash).run();
+    if (!pego.meta?.changes) return;
+    const nome = primeiroNome(pix.nome) || primeiroNome(contato.nome) || "amor";
+    const ok = await enviarTexto(env, telefone, `${nome}, recebi o seu pagamento! ✅💕\n\nSeu acesso tá aqui: ${linkDeAcesso(env, hash)}\n\nGuarda esta mensagem pra entrar de novo quando quiser 😘`);
+    if (!ok) return env.DB.prepare(`UPDATE pix SET acesso_em = NULL WHERE hash = ?`).bind(hash).run();
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO envios (hash, etapa, linha, modelo, wamid, enviado_em) VALUES (?, 8, 'acesso', 'texto_livre', NULL, ?)`).bind(hash, Date.now()),
+      env.DB.prepare(`UPDATE contatos SET comprou = 1, atualizado_em = ? WHERE telefone = ?`).bind(Date.now(), telefone),
+    ]);
+    return console.log(`acesso: PIX ${hash} acesso enviado (texto livre)`);
+  }
   const aprovados = await modelosAprovados(env);
   const opcoes = ACESSO.filter((m) => aprovados.has(m));
   if (!opcoes.length) return console.warn(`acesso: PIX ${hash} pago, mas nenhum modelo de acesso aprovado ainda`);

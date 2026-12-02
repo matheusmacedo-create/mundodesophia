@@ -515,6 +515,9 @@
   .pix-zap-erro{margin:8px 0 0;color:#ff8fa3;font-size:12.5px}
   .pix-zap.ok{text-align:center;color:var(--ink);font-size:14px}
   .pix-wa{display:block;margin-top:10px;color:var(--mut);font-size:13px;text-decoration:underline}
+  .pix-zap.ok b{display:block;font-size:14.5px}
+  .pix-zap .btn-wa{display:block;margin:10px 0 6px;padding:13px 16px;border-radius:99px;background:#25d366;color:#08210f;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 12px 24px -14px rgba(37,211,102,.7)}
+  .pix-zap.ok small{margin:0}
   .gate h1{font-family:var(--serif);font-weight:700}
 
   @media (prefers-reduced-motion:reduce){
@@ -644,7 +647,8 @@
       pixOver: "Este PIX expirou ou foi cancelado.", pixNew: "Gerar um novo PIX",
       pixZap: "📲 Receber meu acesso no WhatsApp", pixZapSub: "Pra não perder o acesso se fechar a página. Te mando o acesso e os avisos do pedido por lá.",
       pixZapPh: "(11) 91234-5678", pixZapBtn: "Enviar", pixZapNews: "Quero receber novidades da Sophya no WhatsApp",
-      pixZapOk: f => `✓ Pronto! Te mando tudo no WhatsApp final ${f} 💕`, pixZapErr: "Confere o número com DDD, por favor.",
+      pixZapOk: f => `✓ Pronto! Anotei o seu WhatsApp final ${f}.`, pixZapErr: "Confere o número com DDD, por favor.",
+      pixZapChama: "💬 Me chama no WhatsApp", pixZapChamaSub: "Manda um oi que eu te respondo na hora com o seu Pix e, quando o pagamento cair, com o seu acesso 💕",
       pixZapFail: "Não consegui salvar agora. Tenta de novo em instantes.",
       pixWa: "Ou receber o Pix direto no WhatsApp da Sophya", pixWaMsg: c => `Oi, Sophya! Quero receber meu Pix por aqui 💕 Meu pedido é o #${c}`,
       vendaConf: "Confirmando o seu pagamento…", vendaEspera: "Estamos confirmando com o banco. Esta página libera sozinha.",
@@ -1501,18 +1505,21 @@
   // recuperação (recuperacao-pix/), que manda o acesso e os avisos do pedido. "Novidades" é a parte de
   // marketing: caixa separada e desmarcada. O link do wa.me abre conversa com a Sophya já com o pedido.
   const WHATS_SOPHYA = "5521923697855";
+  // Depois de deixar o número, o destaque é a pessoa mandar a primeira mensagem: com ela, a Sophya pode
+  // responder na hora com texto livre (24 h), e a recuperação já manda o Pix dela de volta.
+  const pixWaLink = x => `https://wa.me/${WHATS_SOPHYA}?text=${encodeURIComponent(L.pixWaMsg(String(x.hash || "").slice(0, 12).toUpperCase()))}`;
+  const pixZapOkHtml = x => `<div class="pix-zap ok"><b>${esc(L.pixZapOk(x.zap))}</b>
+      <a class="btn-wa" href="${esc(pixWaLink(x))}" target="_blank" rel="noopener" data-pix-wa>${esc(L.pixZapChama)}</a>
+      <small>${esc(L.pixZapChamaSub)}</small></div>`;
   function pixZapHtml(x) {
     if (!L.pixZap) return "";
-    const pedido = String(x.hash || "").slice(0, 12).toUpperCase();
-    const wa = `https://wa.me/${WHATS_SOPHYA}?text=${encodeURIComponent(L.pixWaMsg(pedido))}`;
-    const caixa = x.zap
-      ? `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`
-      : `<div class="pix-zap"><b>${esc(L.pixZap)}</b><small>${esc(L.pixZapSub)}</small>
+    if (x.zap) return pixZapOkHtml(x);
+    const caixa = `<div class="pix-zap"><b>${esc(L.pixZap)}</b><small>${esc(L.pixZapSub)}</small>
         <div class="pix-zap-linha"><input type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="${esc(L.pixZapPh)}" aria-label="${esc(L.pixZap)}" data-pix-zap-fone>
         <button type="button" data-pix-zap>${esc(L.pixZapBtn)}</button></div>
         <label><input type="checkbox" data-pix-zap-novidades>${esc(L.pixZapNews)}</label>
         <p class="pix-zap-erro" hidden></p></div>`;
-    return caixa + `<a class="pix-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-pix-wa>${esc(L.pixWa)}</a>`;
+    return caixa + `<a class="pix-wa" href="${esc(pixWaLink(x))}" target="_blank" rel="noopener" data-pix-wa>${esc(L.pixWa)}</a>`;
   }
   function pixZapEnviar(btn) {
     const caixa = btn.closest(".pix-zap"), x = pixAtual;
@@ -1533,7 +1540,9 @@
     const enviar = n => pixApi("api/pix/whatsapp", { method: "POST", headers: { "content-type": "application/json" }, body: corpo }).then(() => {
       x.zap = num.slice(-4);
       pixGuardar(x);
-      if (caixa.isConnected) caixa.outerHTML = `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`;
+      const link = caixa.parentNode && $(".pix-wa", caixa.parentNode);
+      if (link) link.remove();
+      if (caixa.isConnected) caixa.outerHTML = pixZapOkHtml(x);
       gaEvent("generate_lead", { method: "whatsapp_pix" });
       try { if (window.Rastreio) window.Rastreio.evento("whatsapp_pix", { plano: x.plano }); } catch (e) {}
     }, st => {
