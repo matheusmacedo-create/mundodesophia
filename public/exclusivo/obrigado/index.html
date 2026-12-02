@@ -117,8 +117,8 @@
   const t = v => v == null ? "" : typeof v === "object" ? (v[lang] != null ? v[lang] : v.pt != null ? v.pt : "") : String(v);
 
   const plano = (C.planos || []).find(p => p && p.id === q.get("plano")) || null;
-  // Os links antigos (US$ 4,99 / 9,99 / 19,99, sem "moeda" no retorno) também caem aqui: eles mostram a
-  // página, mas não mandam compra para a Meta e o GA4, porque o valor deles não é o de ofertas.js.
+  // Os links antigos (US$ 4,99 / 9,99 / 19,99, desativados em 01/12) voltavam sem "moeda": sem ela a página
+  // aparece, mas não manda compra para a Meta e o GA4, porque o valor não seria o de ofertas.js.
   const moeda = String(q.get("moeda") || "").toUpperCase();
   const pedido = String(q.get("pedido") || "").slice(0, 255);
   const acesso = String(OB.acesso || "https://telegram.me/mundodesophya_bot").split("{plano}").join(plano ? encodeURIComponent(plano.id) : "");

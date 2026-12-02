@@ -6,7 +6,7 @@
 //   GET  /api/pix/status?h=&t=     situação do PIX; pago, devolve o link de acesso
 //   POST /api/pix/aviso/<segredo>  aviso da Unico Pag (postback_url); o pagamento é sempre
 //                                  conferido em GET /transactions/{hash} antes de liberar
-//   GET  /api/pix/cartao?plano=    "Prefere pagar no cartão?": cria um cadastro de comprador só desta
+//   GET  /api/pix/cartao?plano=    botão "Assinar com cartão": cria um cadastro de comprador só desta
 //                                  visita no checkout da Unico Pag e manda para lá no modo cartão
 //                                  (?ch=<cadastro>&cartao=1), que pede só o CPF do titular e o cartão
 //                                  e depois a confirmação do banco (3D Secure). Veja checkout/script.html.
