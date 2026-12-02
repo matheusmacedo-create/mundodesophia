@@ -65,6 +65,33 @@ pagamento, prazo só como dado ("Pagamento aceito até").
   texto, troque o nome (ex.: `pix_pendente_1b`), ponha o nome novo na linha, publique e chame `/modelos`
   (ele só cria os que ainda não existem na Meta).
 
+## Contatos, respostas e acesso pelo WhatsApp
+
+A Meu Exclusivo gera o PIX direto pela API com um telefone que não existe (ela não pede dados antes do
+PIX). Por isso o WhatsApp é pedido **depois**, na tela do PIX:
+
+- **Campo "Receber meu acesso no WhatsApp"** (com a caixa "Quero receber novidades", desmarcada): o
+  Worker da página (`src/pix.js`, `POST /api/pix/whatsapp`) confere o PIX e passa o número para cá
+  (`POST /interno/<CONTATO_SECRET>/contato`, pelo binding `RECUPERACAO`). O número entra na tabela
+  `contatos` e no PIX: a recuperação passa a valer para ele.
+- Depois de salvar, o destaque é **"Me chama no WhatsApp"** (wa.me para o número da Sophya, já com
+  "Meu pedido é o #<código>"). Quando a pessoa manda a primeira mensagem, a Sophya pode responder com
+  texto livre por 24 h.
+- **Mensagens recebidas**: a Kapso manda tudo o que chega no número para `POST /whatsapp/<WEBHOOK_SECRET>`
+  (webhook "meta" criado com `POST /admin/<ADMIN_SECRET>/kapso-webhook`; `GET` lista).
+  - "SAIR" (parar, cancelar, descadastrar...): a pessoa sai de tudo, inclusive da recuperação, e recebe
+    uma confirmação.
+  - "#<pedido>": liga o número ao PIX e responde com o Pix Copia e Cola e o link do QR Code (ou o
+    acesso, se já pagou).
+  - O resto fica na caixa de entrada da Kapso, para alguém responder.
+- **Acesso**: venda paga com WhatsApp conhecido (campo da tela do PIX, checkout ou conversa) recebe o
+  link de acesso (`ACESSO_LINK`, o mesmo da Meu Exclusivo) uma vez: como texto livre se a pessoa escreveu
+  nas últimas 24 h, senão pelo modelo `acesso_liberado_1`/`_2` (precisa estar aprovado).
+- Telefones de mentira ((11) 99999-9999, (11) 0000-0000, 1234-5678...) não entram na fila.
+- `CONTATO_SECRET` é o mesmo segredo nos Workers `sophya-pix` e `mundodesophia` (e `mundodesophia-teste`).
+
+O `/admin` mostra em `contatos` quantos números há, quantos aceitam novidades, compraram ou saíram.
+
 ## WhatsApp pela Kapso
 
 O número está conectado na **Kapso** (conta "Sophya Coutinho", WABA `1621820282578742`, número
@@ -137,6 +164,7 @@ Logs: Cloudflare → `sophya-pix` → Logs.
 | `recuperado` | pagou depois de `enviadas` mensagens |
 | `pago` | pagou antes da primeira mensagem |
 | `cancelado` / `expirado` / `sem_telefone` | nada enviado |
+| `saiu` | a pessoa mandou "SAIR": nada mais é enviado |
 | `outro_produto` | PIX de produto que não é da Sophya (fora de `PRODUTO_FILTRO`): nada enviado |
 | `erro` | a Meta recusou: o motivo fica em `detalhe` |
 
