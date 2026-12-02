@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS contatos (
   ultimo_hash TEXT,
   conversou_em INTEGER,            -- ms, última mensagem dela (abre 24 h de mensagem livre)
   saiu_em INTEGER,
+  humano_ate INTEGER,              -- ms: até quando a assistente fica quieta (a pessoa pediu alguém da equipe)
   criado_em INTEGER NOT NULL,
   atualizado_em INTEGER NOT NULL
 );
@@ -110,3 +111,14 @@ CREATE TABLE IF NOT EXISTS pix_origem (
   criado_em INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS pix_origem_dia ON pix_origem (dia);
+
+-- Conversa no WhatsApp (o que a pessoa mandou e o que saiu daqui), lida pela assistente (src/assistente.js).
+-- Fica 30 dias.
+CREATE TABLE IF NOT EXISTS conversa (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telefone TEXT NOT NULL,
+  papel TEXT NOT NULL,             -- user (a pessoa) ou assistant (daqui)
+  texto TEXT NOT NULL,
+  em INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS conversa_telefone ON conversa (telefone, em);

@@ -17,6 +17,7 @@
 // O resto fica em "vars" no wrangler.jsonc. Passo a passo em LEIA-ME.md.
 
 import { ACESSO, HORARIOS, LINHAS, MODELOS, semNome } from "./modelos.js";
+import { assistente } from "./assistente.js";
 
 const UNICO_API = "https://api.cloud.unicopag.com.br/public/v1";
 const AVATAR = "https://meuexclusivo.mundodesophya.com/img/avatar.jpg";
@@ -256,6 +257,8 @@ async function processarFila(env) {
     ),
     env.DB.prepare(`DELETE FROM pix WHERE criado_em < ?`).bind(agora - 90 * 24 * 60 * MIN),
     env.DB.prepare(`DELETE FROM envios WHERE enviado_em < ?`).bind(agora - 90 * 24 * 60 * MIN),
+    // Conversas do WhatsApp ficam 30 dias (a assistente só lê as últimas 24 h).
+    env.DB.prepare(`DELETE FROM conversa WHERE em < ?`).bind(agora - 30 * 24 * 60 * MIN),
     // Linha presa em "enviando" (o cron caiu no meio): volta para a fila.
     env.DB.prepare(`UPDATE pix SET estado = 'aguardando' WHERE estado = 'enviando' AND atualizado_em < ?`).bind(agora - 10 * MIN),
     // Batimento: prova no /admin de que o cron está rodando e se a fila está ligada.
@@ -670,6 +673,7 @@ async function acessoPorWhatsApp(env, hash, telefoneDoAviso) {
     const nome = primeiroNome(pix.nome) || primeiroNome(contato.nome) || "amor";
     const ok = await enviarTexto(env, telefone, `${nome}, recebi o seu pagamento! ✅💕\n\nSeu acesso tá aqui: ${linkDeAcesso(env, hash)}\n\nGuarda esta mensagem pra entrar de novo quando quiser 😘`);
     if (!ok) return env.DB.prepare(`UPDATE pix SET acesso_em = NULL WHERE hash = ?`).bind(hash).run();
+    await guardarConversa(env, telefone, "assistant", `[mandei o link do acesso: pagamento confirmado]`);
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO envios (hash, etapa, linha, modelo, wamid, enviado_em) VALUES (?, 8, 'acesso', 'texto_livre', NULL, ?)`).bind(hash, Date.now()),
       env.DB.prepare(`UPDATE contatos SET comprou = 1, atualizado_em = ? WHERE telefone = ?`).bind(Date.now(), telefone),
@@ -740,6 +744,9 @@ async function tratarMensagem(env, m) {
   if (!nova.meta?.changes) return;
   const corpo = String(m.text?.body || m.button?.text || m.interactive?.button_reply?.title || "").trim();
   const agora = Date.now();
+  // Histórico da conversa (o que a assistente lê). Áudio, foto etc. entram como uma nota.
+  const tipos = { audio: "um áudio", image: "uma foto", video: "um vídeo", sticker: "uma figurinha", document: "um arquivo", location: "uma localização" };
+  await guardarConversa(env, telefone, "user", corpo || `[a pessoa mandou ${tipos[m.type] || "uma mensagem que não é texto"}]`);
   await env.DB.prepare(
     `INSERT INTO contatos (telefone, nome, origem, aceita_pedido, conversou_em, criado_em, atualizado_em) VALUES (?, ?, 'whatsapp', 1, ?, ?, ?)
      ON CONFLICT (telefone) DO UPDATE SET nome = COALESCE(contatos.nome, excluded.nome), conversou_em = excluded.conversou_em, atualizado_em = excluded.atualizado_em`,
@@ -755,27 +762,63 @@ async function tratarMensagem(env, m) {
     console.log(`whatsapp: ${telefone.slice(0, 4)}… pediu para sair`);
     return enviarTexto(env, telefone, "Tudo bem! Você não vai mais receber mensagens minhas por aqui. Se mudar de ideia, é só me chamar 💕");
   }
+  return responderPedidoOuAssistente(env, telefone, m, corpo, agora);
+}
 
+async function guardarConversa(env, telefone, papel, texto) {
+  await env.DB.prepare(`INSERT INTO conversa (telefone, papel, texto, em) VALUES (?, ?, ?, ?)`).bind(telefone, papel, String(texto).slice(0, 2000), Date.now()).run();
+}
+
+// Sai e grava no histórico (a assistente lê o que já foi dito).
+async function responder(env, telefone, texto) {
+  const ok = await enviarTexto(env, telefone, texto);
+  if (ok) await guardarConversa(env, telefone, "assistant", texto);
+  return ok;
+}
+
+async function responderPedidoOuAssistente(env, telefone, m, corpo, agora) {
   // "Oi, Sophya! Meu pedido é o #K3J9A8B7C6D5" (botão da tela do PIX): liga o número ao PIX e devolve o código.
   const pedido = corpo.match(/#\s*([A-Za-z0-9]{8,16})/)?.[1]?.toUpperCase();
-  if (!pedido) return;
+  if (!pedido) return conversarComAssistente(env, telefone, m.nome);
   const pix = await env.DB.prepare(`SELECT * FROM pix WHERE UPPER(SUBSTR(hash, 1, ?)) = ? AND estado != 'teste' ORDER BY criado_em DESC LIMIT 1`)
     .bind(pedido.length, pedido)
     .first();
   const nome = primeiroNome(m.nome) || "amor";
-  if (!pix) return enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Não achei esse pedido por aqui. Confere o número pra mim?`);
+  if (!pix) return responder(env, telefone, `Oi, ${nome}! Aqui é a assistente da Sophya 💕 Não achei esse pedido por aqui. Confere o número pra mim?`);
   await ligarContato(env, { telefone, hash: pix.hash, origem: "whatsapp", conversou: true, nome: m.nome ? String(m.nome).slice(0, 120) : null });
   if (pix.estado === "pago" || pix.estado === "recuperado") {
     const acesso = linkDeAcesso(env, pix.hash);
-    return enviarTexto(env, telefone, `Oi, ${nome}! Seu pagamento já foi confirmado ✅${acesso ? `\n\nSeu acesso: ${acesso}` : ""}`);
+    return responder(env, telefone, `Oi, ${nome}! Seu pagamento já foi confirmado ✅${acesso ? `\n\nSeu acesso: ${acesso}` : ""}`);
   }
   const vencido = pix.vencido || agora > pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN;
   if (vencido || !pix.codigo) {
-    return enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Esse Pix já venceu, mas dá pra gerar outro rapidinho aqui: ${env.SITE || ""}/p/${pix.link}.w`);
+    return responder(env, telefone, `Oi, ${nome}! Aqui é a assistente da Sophya 💕 Esse Pix já venceu, mas dá pra gerar outro rapidinho aqui: ${env.SITE || ""}/p/${pix.link}.w`);
   }
-  await enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Prontinho, segue o seu Pix Copia e Cola (é só copiar a próxima mensagem e colar no app do banco):`);
+  await responder(env, telefone, `Oi, ${nome}! Aqui é a assistente da Sophya 💕 Prontinho, segue o seu Pix Copia e Cola (é só copiar a próxima mensagem e colar no app do banco):`);
   await enviarTexto(env, telefone, pix.codigo);
-  return enviarTexto(env, telefone, `Se preferir o QR Code: ${env.SITE || ""}/p/${pix.link}.w\n\nAssim que o pagamento cair, eu te mando o acesso por aqui 😘`);
+  return responder(env, telefone, `Se preferir o QR Code: ${env.SITE || ""}/p/${pix.link}.w\n\nAssim que o pagamento cair, eu te mando o acesso por aqui 😊`);
+}
+
+// Qualquer outra mensagem: a assistente (src/assistente.js) responde, se estiver ligada.
+async function conversarComAssistente(env, telefone, nome) {
+  const r = await assistente(env, telefone, nome);
+  if (!r) return;
+  const agora = Date.now();
+  if (r.acao === "humano") {
+    await env.DB.prepare(`UPDATE contatos SET humano_ate = ?, atualizado_em = ? WHERE telefone = ?`).bind(agora + 24 * 60 * MIN, agora, telefone).run();
+    console.log(`assistente: ${telefone.slice(0, 4)}… pediu alguém da equipe (Kapso)`);
+  } else if (r.acao === "sair" || r.acao === "menor_de_idade") {
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE contatos SET saiu_em = ?, aceita_novidades = 0, atualizado_em = ? WHERE telefone = ?`).bind(agora, agora, telefone),
+      env.DB.prepare(`UPDATE pix SET estado = 'saiu', detalhe = ?, atualizado_em = ? WHERE telefone = ? AND estado IN ('aguardando', 'enviando')`).bind(
+        r.acao === "sair" ? "a pessoa pediu para sair" : "disse ser menor de idade",
+        agora,
+        telefone,
+      ),
+    ]);
+    console.log(`assistente: ${telefone.slice(0, 4)}… ${r.acao === "sair" ? "pediu para sair" : "disse ser menor de idade"}`);
+  }
+  return responder(env, telefone, r.resposta);
 }
 
 // ---------------------------------------------------------------- página do Pix
@@ -1085,6 +1128,14 @@ async function situacao(env) {
     por_linha: porLinha.results,
     por_modelo: porModelo.results,
     funil: await funil(env).catch(() => null),
+    assistente: await env.DB.prepare(
+      `SELECT COUNT(DISTINCT telefone) AS conversas_24h, SUM(papel = 'assistant') AS respostas_24h, SUM(papel = 'user') AS mensagens_recebidas_24h
+       FROM conversa WHERE em > ?`,
+    )
+      .bind(Date.now() - 24 * 60 * MIN)
+      .first()
+      .then((l) => ({ ligada: env.ASSISTENTE === "on" && Boolean(env.ANTHROPIC_API_KEY), ...l }))
+      .catch(() => null),
     contatos: await env.DB.prepare(
       `SELECT COUNT(*) AS total, SUM(aceita_novidades) AS aceitam_novidades, SUM(comprou) AS compraram, SUM(saiu_em IS NOT NULL) AS sairam,
               SUM(origem = 'pix') AS da_tela_do_pix, SUM(origem = 'whatsapp') AS do_whatsapp

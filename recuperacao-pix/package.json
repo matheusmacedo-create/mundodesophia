@@ -1,0 +1,9 @@
+{
+  "name": "sophya-pix",
+  "private": true,
+  "type": "module",
+  "description": "Recuperação de PIX pelo WhatsApp (Worker sophya-pix). Veja LEIA-ME.md.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

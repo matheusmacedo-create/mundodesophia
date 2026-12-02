@@ -92,6 +92,25 @@ PIX). Por isso o WhatsApp é pedido **depois**, na tela do PIX:
 
 O `/admin` mostra em `contatos` quantos números há, quantos aceitam novidades, compraram ou saíram.
 
+## Assistente da Sophya no WhatsApp
+
+`src/assistente.js` responde quem escreve para o número da Sophya (menos "SAIR" e "#pedido", que têm
+resposta própria). Modelo `claude-opus-5-5`, esforço baixo, com o histórico das últimas 24 h da tabela
+`conversa` e a situação do PIX da pessoa.
+
+- **Tom**: carinhosa e bem-humorada, sem flerte nem insinuação (a política do WhatsApp proíbe conteúdo
+  sexualmente sugestivo). Se apresenta como **assistente da Sophya**, nunca como a própria Sophya.
+- **Trabalho**: ajudar com Pix, pagamento e acesso, e levar a pessoa para o Telegram (`TELEGRAM_LINK`),
+  onde ficam as prévias e o chat da Sophya. Só usa os preços do painel da Meu Exclusivo e os links que
+  recebe; não pede dado pessoal.
+- **Fica quieta** quando a pessoa pede alguém da equipe (24 h, `contatos.humano_ate`: responda pela caixa
+  de entrada da Kapso), depois de 15 respostas no dia, quando a pessoa diz ser menor de idade (sai de tudo),
+  ou quando o modelo recusa. "Sair" pedido em conversa vale como "SAIR".
+- **Ligar**: segredo `ANTHROPIC_API_KEY` no Worker (Cloudflare → Workers → `sophya-pix` → Settings →
+  Variables and Secrets → Add → Secret) e `"ASSISTENTE": "on"` no `wrangler.jsonc` (outro valor desliga).
+  O `/admin` mostra em `assistente` se está ligada e quantas conversas e respostas teve em 24 h.
+- Custo aproximado: alguns centavos de dólar por resposta (preço do Claude Opus 5.5).
+
 ## Funil da Meu Exclusivo (contagem própria)
 
 O Pixel da Meta e o GA4 perdem boa parte das visitas (aviso de 18+, bloqueadores), então o Worker da
