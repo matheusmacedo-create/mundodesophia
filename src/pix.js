@@ -10,6 +10,11 @@
 //                                  visita no checkout da Unico Pag e manda para lá no modo cartão
 //                                  (?ch=<cadastro>&cartao=1), que pede só o CPF do titular e o cartão
 //                                  e depois a confirmação do banco (3D Secure). Veja checkout/script.html.
+//   POST /api/pix/whatsapp         WhatsApp deixado na tela do PIX: { h, t, telefone, novidades,
+//                                  visitor_id, utm_source, utm_campaign }. Confere o PIX (t) e passa para
+//                                  o Worker da recuperação (sophya-pix, binding RECUPERACAO, secret
+//                                  CONTATO_SECRET igual nos dois): ele guarda o contato, manda os avisos do
+//                                  PIX e, pago, o acesso por WhatsApp. Veja recuperacao-pix/LEIA-ME.md.
 //   GET  /api/pix/venda?h=         venda feita no checkout da Unico Pag (cartão com 3D Secure ou o
 //                                  PIX de lá). A página de obrigado da loja é a Meu Exclusivo, que
 //                                  recebe ?transaction_reference=<hash> e pergunta aqui; paga,
@@ -56,6 +61,7 @@ export async function pix(request, env, ctx, rota) {
   if (rota.startsWith("/aviso/") && request.method === "POST") return aviso(request, env, ctx, rota.slice(7));
   if (rota === "/venda" && request.method === "GET") return venda(request, env, ctx);
   if (rota === "/cartao" && request.method === "GET") return cartao(request, env, ctx);
+  if (rota === "/whatsapp" && request.method === "POST") return whatsapp(request, env);
   return json(404, { erro: "não encontrado" });
 }
 
@@ -227,6 +233,38 @@ async function situacao(request, env, ctx) {
   if (reg.pago && reg.tipo === "raspadinha") return json(200, { status: "pago", valor: reg.valor });
   if (reg.pago) return json(200, { status: "pago", plano: reg.plano, valor: reg.valor, acesso: acessoDo(env, reg.plano, hash) });
   return json(200, { status: fimDoPix(reg) ? "cancelado" : "aguardando" });
+}
+
+// WhatsApp deixado na tela do PIX. Só o Worker da recuperação conhece o número da Sophya e as mensagens:
+// aqui se confere que o PIX é de quem está com a página aberta (t) e o resto vai para lá.
+async function whatsapp(request, env) {
+  if (!env.DADOS || !env.CONTATO_SECRET) return json(503, { erro: "WhatsApp não configurado" });
+  let c;
+  try { c = await request.json(); } catch (e) { return json(400, { erro: "corpo inválido" }); }
+  const hash = String(c.h || ""), t = String(c.t || "");
+  if (!/^[A-Za-z0-9]{4,40}$/.test(hash)) return json(404, { erro: "não encontrado" });
+  const reg = await env.DADOS.get(PIX + hash, { type: "json" });
+  if (!reg || reg.t !== t) return json(404, { erro: "não encontrado" });
+  if (await passouDoLimite(request.headers.get("cf-connecting-ip") || "", "whatsapp", 10)) return json(429, { erro: "muitas tentativas; tente de novo em alguns minutos" });
+  const curto = v => (v == null ? undefined : String(v).slice(0, 120));
+  const pedido = new Request(`https://pix.mundodesophya.com/interno/${env.CONTATO_SECRET}/contato`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      hash, telefone: curto(c.telefone), novidades: c.novidades === true,
+      visitor_id: curto(c.visitor_id), utm_source: curto(c.utm_source), utm_campaign: curto(c.utm_campaign),
+    }),
+  });
+  try {
+    const r = await (env.RECUPERACAO ? env.RECUPERACAO.fetch(pedido) : fetch(pedido));
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) return json(200, { ok: true });
+    console.log("whatsapp: recuperação respondeu", r.status, d.erro || "");
+    return json(r.status === 400 ? 400 : 502, { erro: d.erro || "não foi possível salvar agora" });
+  } catch (e) {
+    console.log("whatsapp: falha ao falar com a recuperação", String(e));
+    return json(502, { erro: "não foi possível salvar agora" });
+  }
 }
 
 // Cartão no checkout da Unico Pag com só o CPF do titular e os dados do cartão. O checkout exige nome,

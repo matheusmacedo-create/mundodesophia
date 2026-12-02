@@ -20,6 +20,10 @@
   "kv_namespaces": [
     { "binding": "DADOS", "id": "58dffc23b8944aa19af1cf213845366e" }
   ],
+  // WhatsApp da tela do PIX vai para o Worker da recuperação (recuperacao-pix/), sem passar pela internet.
+  "services": [
+    { "binding": "RECUPERACAO", "service": "sophya-pix" }
+  ],
   "routes": [
     { "pattern": "meuexclusivo.mundodesophya.com", "custom_domain": true }
   ]

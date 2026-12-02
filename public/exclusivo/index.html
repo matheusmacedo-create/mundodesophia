@@ -495,6 +495,20 @@
   .pix-ok{display:grid;place-items:center;width:58px;height:58px;margin:8px auto 4px;border-radius:50%;background:#123d22;color:#3ddc84;font-size:28px;font-weight:800}
   .pix-in .btn{margin-top:14px}
   .pix-mini{font-size:12.5px!important}
+  /* WhatsApp na tela do PIX: o acesso e os avisos do pedido (e novidades, se marcar) */
+  .pix-zap{margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);text-align:left}
+  .pix-zap b{display:block;font-size:14.5px}
+  .pix-zap small{display:block;margin:2px 0 10px;color:var(--mut);font-size:12.5px;line-height:1.4}
+  .pix-zap-linha{display:flex;gap:8px}
+  .pix-zap-linha input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px/1.2 system-ui,-apple-system,sans-serif}
+  .pix-zap-linha input:focus{outline:2px solid var(--rose);outline-offset:1px}
+  .pix-zap-linha button{flex:none;padding:0 16px;border:0;border-radius:12px;background:var(--rose);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer}
+  .pix-zap-linha button:disabled{opacity:.6;cursor:default}
+  .pix-zap label{display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--mut);font-size:12.5px;line-height:1.35;cursor:pointer}
+  .pix-zap label input{margin:1px 0 0;accent-color:var(--rose)}
+  .pix-zap-erro{margin:8px 0 0;color:#ff8fa3;font-size:12.5px}
+  .pix-zap.ok{text-align:center;color:var(--ink);font-size:14px}
+  .pix-wa{display:block;margin-top:10px;color:var(--mut);font-size:13px;text-decoration:underline}
   .gate h1{font-family:var(--serif);font-weight:700}
 
   @media (prefers-reduced-motion:reduce){
@@ -621,6 +635,11 @@
       pixPaid: "Pagamento confirmado! 🎉", pixPaidSub: "Seu acesso está liberado. Toque abaixo para entrar.",
       pixEnter: "Entrar no meu acesso", pixKeep: "O link também fica salvo neste aparelho: é só voltar a esta página.",
       pixOver: "Este PIX expirou ou foi cancelado.", pixNew: "Gerar um novo PIX",
+      pixZap: "📲 Receber meu acesso no WhatsApp", pixZapSub: "Pra não perder o acesso se fechar a página. Te mando o acesso e os avisos do pedido por lá.",
+      pixZapPh: "(11) 91234-5678", pixZapBtn: "Enviar", pixZapNews: "Quero receber novidades da Sophya no WhatsApp",
+      pixZapOk: f => `✓ Pronto! Te mando tudo no WhatsApp final ${f} 💕`, pixZapErr: "Confere o número com DDD, por favor.",
+      pixZapFail: "Não consegui salvar agora. Tenta de novo em instantes.",
+      pixWa: "Ou receber o Pix direto no WhatsApp da Sophya", pixWaMsg: c => `Oi, Sophya! Quero receber meu Pix por aqui 💕 Meu pedido é o #${c}`,
       vendaConf: "Confirmando o seu pagamento…", vendaEspera: "Estamos confirmando com o banco. Esta página libera sozinha.",
       vendaNao: "O pagamento não foi aprovado", vendaNaoSub: "Nenhum valor foi cobrado. Tente outro cartão ou pague com PIX.",
       vendaErro: "Não consegui confirmar o pagamento agora.", vendaDeNovo: "Tentar de novo"
@@ -1456,9 +1475,52 @@
       <p>${esc(L.pixHow)}</p>
       <textarea class="pix-codigo" readonly rows="3" aria-label="${esc(L.pixCopy)}">${esc(x.codigo)}</textarea>
       <button type="button" class="btn" data-pix-copiar>${esc(L.pixCopy)}</button>
+      ${pixZapHtml(x)}
       <p class="pix-espera"><span class="pix-spin sm" aria-hidden="true"></span>${esc(L.pixWait)}</p>
       <p class="pix-alerta">${esc(L.pixAlert)}</p>
       <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+  }
+  // WhatsApp na tela do PIX (só em português: o número é brasileiro). O Worker passa o número para a
+  // recuperação (recuperacao-pix/), que manda o acesso e os avisos do pedido. "Novidades" é a parte de
+  // marketing: caixa separada e desmarcada. O link do wa.me abre conversa com a Sophya já com o pedido.
+  const WHATS_SOPHYA = "5521923697855";
+  function pixZapHtml(x) {
+    if (!L.pixZap) return "";
+    const pedido = String(x.hash || "").slice(0, 12).toUpperCase();
+    const wa = `https://wa.me/${WHATS_SOPHYA}?text=${encodeURIComponent(L.pixWaMsg(pedido))}`;
+    const caixa = x.zap
+      ? `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`
+      : `<div class="pix-zap"><b>${esc(L.pixZap)}</b><small>${esc(L.pixZapSub)}</small>
+        <div class="pix-zap-linha"><input type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="${esc(L.pixZapPh)}" aria-label="${esc(L.pixZap)}" data-pix-zap-fone>
+        <button type="button" data-pix-zap>${esc(L.pixZapBtn)}</button></div>
+        <label><input type="checkbox" data-pix-zap-novidades>${esc(L.pixZapNews)}</label>
+        <p class="pix-zap-erro" hidden></p></div>`;
+    return caixa + `<a class="pix-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-pix-wa>${esc(L.pixWa)}</a>`;
+  }
+  function pixZapEnviar(btn) {
+    const caixa = btn.closest(".pix-zap"), x = pixAtual;
+    if (!caixa || !x) return;
+    const campo = $("[data-pix-zap-fone]", caixa), erro = $(".pix-zap-erro", caixa);
+    const num = String(campo.value || "").replace(/\D/g, "").replace(/^0+/, "").replace(/^55(?=\d{10,11}$)/, "");
+    const mostrar = t => { erro.textContent = t; erro.hidden = false; };
+    if (!/^[1-9]{2}9?\d{8}$/.test(num)) { mostrar(L.pixZapErr); campo.focus(); return; }
+    erro.hidden = true;
+    btn.disabled = true;
+    const base = window.Rastreio ? window.Rastreio.dados() : {};
+    pixApi("api/pix/whatsapp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        h: x.hash, t: x.t, telefone: num, novidades: $("[data-pix-zap-novidades]", caixa).checked,
+        visitor_id: base.visitor_id, utm_source: base.utm_source, utm_campaign: base.utm_campaign
+      })
+    }).then(() => {
+      x.zap = num.slice(-4);
+      pixGuardar(x);
+      caixa.outerHTML = `<div class="pix-zap ok">${esc(L.pixZapOk(x.zap))}</div>`;
+      gaEvent("generate_lead", { method: "whatsapp_pix" });
+      try { if (window.Rastreio) window.Rastreio.evento("whatsapp_pix", { plano: x.plano }); } catch (e) {}
+    }, st => { btn.disabled = false; mostrar(st === 400 ? L.pixZapErr : L.pixZapFail); });
   }
   // x.checkout: venda feita no checkout da Unico Pag, que já manda a compra para a Meta pelo pixel da
   // loja; aqui sai só a do GA4 e a do dataLayer.
@@ -1684,6 +1746,8 @@
       antifraude(e, cta, p); leave(e, cta); return;
     }
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));
+    if (tg.closest("[data-pix-zap]")) return pixZapEnviar(tg.closest("[data-pix-zap]"));
+    if (tg.closest("[data-pix-wa]")) gaEvent("select_content", { content_type: "pix", content_id: "whatsapp" });
     if (tg.closest("[data-pix-novo]")) { pixGuardar(null); const p = planById(sel); closeOverlay(); return pixComecar(p); }
     const cartao = tg.closest("[data-cartao]");
     if (cartao) { const p = planById(cartao.dataset.plan); track(p); antifraude(e, cartao, p, cartaoURL); leave(e, cartao); return; }
@@ -1695,6 +1759,7 @@
     if (e.target.matches('input[name="plano"],input[name="plano-m"]')) { select(e.target.value); pickPlan(planById(e.target.value)); }
   });
   doc.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches && e.target.matches("[data-pix-zap-fone]")) { e.preventDefault(); const b = e.target.closest(".pix-zap") && $("[data-pix-zap]", e.target.closest(".pix-zap")); if (b) pixZapEnviar(b); return; }
     if (e.key === "Escape") return closeOverlay();
     if (openEl && openEl.classList.contains("stories") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) showStory(stI + (e.key === "ArrowRight" ? 1 : -1));
   });
