@@ -110,11 +110,34 @@ export const LINHAS = [
   },
 ];
 
+// Acesso por WhatsApp: sai uma vez, quando a venda é paga e o WhatsApp da pessoa é conhecido (deixado na tela
+// do PIX, digitado no checkout ou mandado no botão "Receber o Pix no WhatsApp"). O botão leva a /p/<link>,
+// que, pago, abre o link de acesso (ACESSO_LINK no wrangler.jsonc).
+export const ACESSO = ["acesso_liberado_1", "acesso_liberado_2"];
+
 const COPIAR = "Copiar código Pix";
 const NOVO = "Gerar novo Pix";
 const NOVO_CODIGO = "Gerar novo código";
 
 export const MODELOS = {
+  // ------------------------------------------------ acesso liberado (UTILITY, fora das linhas de teste)
+  acesso_liberado_1: {
+    categoria: "UTILITY",
+    cabecalho: "Pagamento confirmado",
+    campos: ["nome", "pedido"],
+    botao: "Acessar agora",
+    texto:
+      "Olá, {{1}}! O pagamento do pedido {{2}} foi confirmado ✅\n\n" +
+      "O seu acesso já está liberado no botão abaixo. Guarde esta mensagem para entrar de novo quando quiser.",
+  },
+  acesso_liberado_2: {
+    categoria: "UTILITY",
+    campos: ["nome", "pedido"],
+    botao: "Acessar agora",
+    texto:
+      "Oi, {{1}}! Aqui é a Sophya 💕 Recebi o pagamento do seu pedido {{2}}.\n\n" +
+      "O seu acesso está no botão abaixo. Guarde esta mensagem para entrar de novo quando quiser 😘",
+  },
   // ------------------------------------------------ linha "sophia": voz dela, íntima (MARKETING)
   // O nome dela é Sophya, com y (o nome verificado do número é "Sophya Coutinho"). Os primeiros modelos
   // saíram com "Sophia" e foram tirados da biblioteca (sophia_pix_1, sophia_pix_4, pix_pessoal_1a,

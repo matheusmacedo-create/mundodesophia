@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS pix (
   tentativas INTEGER NOT NULL DEFAULT 0,
   detalhe TEXT,                    -- id da última mensagem ou o erro
   abriu_em INTEGER,                -- ms, primeira vez que abriu a página do Pix
+  acesso_em INTEGER,               -- ms, quando o acesso foi mandado pelo WhatsApp (modelo de ACESSO)
   atualizado_em INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS pix_fila ON pix (estado, enviar_em);
@@ -56,4 +57,37 @@ CREATE TABLE IF NOT EXISTS sistema (
   chave TEXT PRIMARY KEY,
   valor TEXT,
   atualizado_em INTEGER NOT NULL
+);
+
+-- Quem deixou o WhatsApp (tela do PIX da Meu Exclusivo, mensagem para a Sophya) e o que aceitou receber.
+-- aceita_pedido: avisos do pedido e o acesso. aceita_novidades: marketing (caixa marcada pela pessoa).
+-- saiu_em: mandou "SAIR"; não recebe mais nada, nem a recuperação.
+CREATE TABLE IF NOT EXISTS contatos (
+  telefone TEXT PRIMARY KEY,
+  nome TEXT,
+  origem TEXT,                     -- pix (tela do PIX), whatsapp (mandou mensagem)
+  aceita_pedido INTEGER NOT NULL DEFAULT 0,
+  aceita_novidades INTEGER NOT NULL DEFAULT 0,
+  comprou INTEGER NOT NULL DEFAULT 0,
+  visitor_id TEXT,
+  utm_source TEXT,
+  utm_campaign TEXT,
+  ultimo_hash TEXT,
+  conversou_em INTEGER,            -- ms, última mensagem dela (abre 24 h de mensagem livre)
+  saiu_em INTEGER,
+  criado_em INTEGER NOT NULL,
+  atualizado_em INTEGER NOT NULL
+);
+
+-- WhatsApp deixado para um PIX antes de o aviso da Unico Pag chegar (o aviso pega o número daqui).
+CREATE TABLE IF NOT EXISTS contato_pix (
+  hash TEXT PRIMARY KEY,
+  telefone TEXT NOT NULL,
+  criado_em INTEGER NOT NULL
+);
+
+-- Mensagens recebidas já tratadas (o webhook pode repetir a mesma).
+CREATE TABLE IF NOT EXISTS recebidas (
+  wamid TEXT PRIMARY KEY,
+  recebida_em INTEGER NOT NULL
 );

@@ -24,6 +24,9 @@
     "VALIDADE_MIN": "360",
     "GRAPH_VERSION": "v23.0",
     "SITE": "https://pix.mundodesophya.com",
+    // Link do acesso de uma venda paga ({hash} = código da venda): o mesmo que a Meu Exclusivo mostra
+    // (ACESSO_PADRAO em src/pix.js, na raiz do repositório). Vazio = não manda acesso pelo WhatsApp.
+    "ACESSO_LINK": "https://telegram.me/mundodesophya_bot?start=pago_{hash}",
     // Hash da loja na Unico Pag, para ignorar PIX de outras lojas da conta. Vazio = todas.
     "LOJA": "",
     // Só entra na recuperação PIX cujo produto bate com isto (expressão regular, sem diferenciar maiúsculas).

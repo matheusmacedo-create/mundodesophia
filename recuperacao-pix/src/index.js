@@ -5,6 +5,10 @@
 // 2. A cada minuto (cron), quem segue sem pagar recebe a próxima mensagem da sua linha de teste
 //    (src/modelos.js), com um botão para /p/<link>: QR Code e botão de copiar (ou o checkout, se venceu).
 // 3. /admin/<ADMIN_SECRET> mostra a fila, os resultados por modelo e fala com a API da Meta.
+// 4. Contatos: o WhatsApp que a pessoa deixa na tela do PIX da Meu Exclusivo chega do Worker da página em
+//    POST /interno/<CONTATO_SECRET>/contato; as mensagens que ela manda para a Sophya chegam da Kapso em
+//    POST /whatsapp/<WEBHOOK_SECRET> ("SAIR" tira a pessoa de tudo; "#<pedido>" devolve o Pix dela).
+//    Pago com WhatsApp conhecido, sai o modelo de acesso (ACESSO em src/modelos.js) com o link do acesso.
 //
 // Segredos (Cloudflare → Worker → Settings → Variables and Secrets): KAPSO_API_KEY (ou WHATSAPP_TOKEN,
 // token da Meta), WEBHOOK_SECRET, ADMIN_SECRET e UNICO_API_TOKEN (confere a venda antes de enviar).
@@ -12,7 +16,7 @@
 // da Meta e já tem o número conectado; sem ela, vão direto para graph.facebook.com com WHATSAPP_TOKEN.
 // O resto fica em "vars" no wrangler.jsonc. Passo a passo em LEIA-ME.md.
 
-import { HORARIOS, LINHAS, MODELOS, semNome } from "./modelos.js";
+import { ACESSO, HORARIOS, LINHAS, MODELOS, semNome } from "./modelos.js";
 
 const UNICO_API = "https://api.cloud.unicopag.com.br/public/v1";
 const AVATAR = "https://meuexclusivo.mundodesophya.com/img/avatar.jpg";
@@ -35,6 +39,14 @@ export default {
         return await receberUnico(request, env);
       }
       if (a === "p" && b && request.method === "GET") return await paginaPix(b, env, ctx);
+      if (a === "interno" && c === "contato" && request.method === "POST") {
+        if (!env.CONTATO_SECRET || !(await confere(b, env.CONTATO_SECRET))) return texto("Não encontrado.", 404);
+        return await receberContato(request, env);
+      }
+      if (a === "whatsapp" && request.method === "POST") {
+        if (!(await confere(b, env.WEBHOOK_SECRET))) return texto("Não encontrado.", 404);
+        return await receberWhatsApp(request, env, ctx);
+      }
       if (a === "admin") {
         if (!(await confere(b, env.ADMIN_SECRET))) return texto("Não encontrado.", 404);
         return await admin(c || "", request, env);
@@ -80,7 +92,10 @@ async function receberUnico(request, env) {
 
   const agora = Date.now();
   if (evento === "transaction.waiting_payment" || (status === "waiting_payment" && evento !== "transaction.paid")) {
-    const telefone = normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code);
+    const telefone =
+      normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code) ||
+      (await env.DB.prepare(`SELECT telefone FROM contato_pix WHERE hash = ?`).bind(hash).first())?.telefone ||
+      null;
     // O webhook vale para todas as lojas da conta: só produto da Sophya entra na recuperação.
     const produto = (ev.products || []).map((p) => p?.title || p?.variation?.title || "").filter(Boolean).join(" | ").slice(0, 300);
     const daSophia = new RegExp(env.PRODUTO_FILTRO || "soph|assinatura digital", "i").test(produto);
@@ -118,6 +133,9 @@ async function receberUnico(request, env) {
       .bind(hash, idAleatorio(), agora, agora, agora)
       .run();
     console.log(`unico: PIX ${hash} pago`);
+    await acessoPorWhatsApp(env, hash, normalizarTelefone(ev.customer?.phone_number, ev.customer?.phone_coutry_code)).catch((e) =>
+      console.error(`acesso: PIX ${hash}`, e),
+    );
   } else if (status === "cancelled") {
     // PIX cancelado = código sem valor. As mensagens com código param; a de "gerar outro" ainda sai.
     await env.DB.prepare(`UPDATE pix SET vencido = 1, atualizado_em = ? WHERE hash = ?`).bind(agora, hash).run();
@@ -146,9 +164,11 @@ function ofertaDe(ev) {
   return /^[A-Za-z0-9]{4,40}$/.test(v) ? v : null;
 }
 
-async function kapso(env, caminho) {
+async function kapso(env, caminho, metodo = "GET", corpo) {
   const r = await fetch(`https://api.kapso.ai/platform/v1${caminho}`, {
-    headers: { "x-api-key": env.KAPSO_API_KEY, accept: "application/json" },
+    method: metodo,
+    headers: { "x-api-key": env.KAPSO_API_KEY, accept: "application/json", ...(corpo ? { "content-type": "application/json" } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
   });
   let dados = null;
   try {
@@ -246,6 +266,8 @@ async function processarFila(env) {
 
 async function avancar(env, pix, aprovados) {
   const agora = Date.now();
+  const contato = await env.DB.prepare(`SELECT saiu_em FROM contatos WHERE telefone = ?`).bind(pix.telefone).first();
+  if (contato?.saiu_em) return atualizar(env, pix.hash, { estado: "saiu", detalhe: "a pessoa pediu para sair" });
   const status = await statusNaUnico(env, pix.hash);
   if (status === "paid") return atualizar(env, pix.hash, { estado: pix.enviadas > 0 ? "recuperado" : "pago", detalhe: "pago (conferido na Unico Pag)" });
   if (status && RECUSADAS.has(status)) return atualizar(env, pix.hash, { estado: "cancelado", detalhe: `${status} (conferido na Unico Pag)` });
@@ -499,6 +521,200 @@ async function enviarTeste(env, para, quais, nome) {
   return { resultado: saida, pagina: `${env.SITE || ""}/p/${pix.link}` };
 }
 
+// ---------------------------------------------------------------- contatos
+
+// Link do acesso de uma venda paga ({hash} = código da venda), o mesmo que a Meu Exclusivo mostra.
+function linkDeAcesso(env, hash) {
+  return env.ACESSO_LINK ? env.ACESSO_LINK.replace("{hash}", encodeURIComponent(hash)) : null;
+}
+
+// Guarda o contato e liga o WhatsApp ao PIX (a linha pode ainda não existir: o aviso da Unico Pag chega
+// depois e pega o número em contato_pix). Pedir para receber o acesso também desfaz um "SAIR" antigo.
+async function ligarContato(env, c) {
+  const agora = Date.now();
+  const comandos = [
+    env.DB.prepare(
+      `INSERT INTO contatos (telefone, nome, origem, aceita_pedido, aceita_novidades, visitor_id, utm_source, utm_campaign, ultimo_hash, conversou_em, criado_em, atualizado_em)
+       VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (telefone) DO UPDATE SET
+         nome = COALESCE(excluded.nome, contatos.nome),
+         aceita_pedido = 1,
+         aceita_novidades = MAX(contatos.aceita_novidades, excluded.aceita_novidades),
+         visitor_id = COALESCE(contatos.visitor_id, excluded.visitor_id),
+         utm_source = COALESCE(contatos.utm_source, excluded.utm_source),
+         utm_campaign = COALESCE(contatos.utm_campaign, excluded.utm_campaign),
+         ultimo_hash = COALESCE(excluded.ultimo_hash, contatos.ultimo_hash),
+         conversou_em = COALESCE(excluded.conversou_em, contatos.conversou_em),
+         saiu_em = NULL,
+         atualizado_em = excluded.atualizado_em`,
+    ).bind(
+      c.telefone,
+      c.nome || null,
+      c.origem,
+      c.novidades ? 1 : 0,
+      c.visitor_id || null,
+      c.utm_source || null,
+      c.utm_campaign || null,
+      c.hash || null,
+      c.conversou ? agora : null,
+      agora,
+      agora,
+    ),
+  ];
+  if (c.hash) {
+    comandos.push(
+      env.DB.prepare(
+        `INSERT INTO contato_pix (hash, telefone, criado_em) VALUES (?, ?, ?) ON CONFLICT (hash) DO UPDATE SET telefone = excluded.telefone`,
+      ).bind(c.hash, c.telefone, agora),
+      env.DB.prepare(
+        `UPDATE pix SET telefone = ?, estado = CASE WHEN estado IN ('sem_telefone', 'saiu') THEN 'aguardando' ELSE estado END, atualizado_em = ?
+         WHERE hash = ? AND estado IN ('sem_telefone', 'saiu', 'aguardando')`,
+      ).bind(c.telefone, agora, c.hash),
+    );
+  }
+  await env.DB.batch(comandos);
+}
+
+// Da Meu Exclusivo (Worker da página, que já conferiu que o PIX é de quem está na tela):
+// {hash, telefone, novidades, visitor_id, utm_source, utm_campaign}
+async function receberContato(request, env) {
+  let c;
+  try {
+    c = await request.json();
+  } catch {
+    return json({ erro: "corpo inválido" }, 400);
+  }
+  const telefone = normalizarTelefone(c.telefone);
+  if (!telefone) return json({ erro: "telefone inválido" }, 400);
+  const hash = /^[A-Za-z0-9]{4,40}$/.test(String(c.hash || "")) ? String(c.hash) : null;
+  const curto = (v) => (v == null ? null : String(v).slice(0, 120));
+  await ligarContato(env, {
+    telefone,
+    hash,
+    origem: "pix",
+    novidades: c.novidades === true,
+    visitor_id: curto(c.visitor_id),
+    utm_source: curto(c.utm_source),
+    utm_campaign: curto(c.utm_campaign),
+  });
+  // Já pago (a pessoa deixou o número depois de pagar): manda o acesso agora.
+  if (hash) await acessoPorWhatsApp(env, hash).catch((e) => console.error(`acesso: PIX ${hash}`, e));
+  console.log(`contato: WhatsApp deixado na tela do PIX ${hash || "-"}${c.novidades === true ? " (aceita novidades)" : ""}`);
+  return json({ ok: true });
+}
+
+// Pago e com WhatsApp conhecido: manda o acesso uma vez (modelo de ACESSO aprovado; sem ele, fica para depois).
+async function acessoPorWhatsApp(env, hash, telefoneDoAviso) {
+  if (!linkDeAcesso(env, hash) || !temWhatsApp(env) || !env.PHONE_NUMBER_ID) return;
+  const pix = await env.DB.prepare(`SELECT * FROM pix WHERE hash = ?`).bind(hash).first();
+  if (!pix || pix.acesso_em || !["pago", "recuperado"].includes(pix.estado)) return;
+  const telefone =
+    pix.telefone || telefoneDoAviso || (await env.DB.prepare(`SELECT telefone FROM contato_pix WHERE hash = ?`).bind(hash).first())?.telefone;
+  if (!telefone) return;
+  const saiu = await env.DB.prepare(`SELECT saiu_em FROM contatos WHERE telefone = ?`).bind(telefone).first();
+  if (saiu?.saiu_em) return;
+  const aprovados = await modelosAprovados(env);
+  const opcoes = ACESSO.filter((m) => aprovados.has(m));
+  if (!opcoes.length) return console.warn(`acesso: PIX ${hash} pago, mas nenhum modelo de acesso aprovado ainda`);
+  // Pega o envio para si: dois avisos de "pago" juntos não mandam o acesso duas vezes.
+  const pego = await env.DB.prepare(`UPDATE pix SET acesso_em = ?, telefone = ? WHERE hash = ? AND acesso_em IS NULL`)
+    .bind(Date.now(), telefone, hash)
+    .run();
+  if (!pego.meta?.changes) return;
+  const modelo = opcoes[sorteio(hash) % opcoes.length];
+  const r = await enviarModelo(env, { ...pix, telefone }, modelo, 8);
+  if (!r.ok) {
+    await env.DB.prepare(`UPDATE pix SET acesso_em = NULL WHERE hash = ?`).bind(hash).run();
+    return console.error(`acesso: PIX ${hash}: ${r.erro}`);
+  }
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO envios (hash, etapa, linha, modelo, wamid, enviado_em) VALUES (?, 8, 'acesso', ?, ?, ?)`).bind(hash, modelo, r.id, Date.now()),
+    env.DB.prepare(`UPDATE contatos SET comprou = 1, atualizado_em = ? WHERE telefone = ?`).bind(Date.now(), telefone),
+  ]);
+  console.log(`acesso: PIX ${hash} acesso enviado (${modelo})`);
+}
+
+// Texto livre (só vale dentro das 24 h depois da última mensagem da pessoa).
+async function enviarTexto(env, para, texto) {
+  const r = await graph(env, `${env.PHONE_NUMBER_ID}/messages`, "POST", {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: para,
+    type: "text",
+    text: { body: texto, preview_url: true },
+  });
+  if (r.status !== 200) console.error(`whatsapp: resposta para ${para.slice(0, 4)}… falhou`, r.status, JSON.stringify(r.dados).slice(0, 300));
+  return r.status === 200;
+}
+
+const PALAVRAS_SAIR = /^\s*(sair|parar|pare|stop|cancelar|descadastrar|remover|nao quero|não quero)\b/i;
+
+// Mensagens que chegam no número da Sophya (Kapso, webhook no formato da Meta). Responde 200 na hora.
+async function receberWhatsApp(request, env, ctx) {
+  let corpo;
+  try {
+    corpo = await request.json();
+  } catch {
+    return texto("ok");
+  }
+  const mensagens = [];
+  for (const entrada of corpo?.entry || []) {
+    for (const mudanca of entrada?.changes || []) {
+      const v = mudanca?.value || {};
+      const nomes = Object.fromEntries((v.contacts || []).map((c) => [c.wa_id, c.profile?.name]));
+      for (const m of v.messages || []) mensagens.push({ ...m, nome: nomes[m.from] });
+    }
+  }
+  if (mensagens.length) ctx.waitUntil(Promise.all(mensagens.map((m) => tratarMensagem(env, m).catch((e) => console.error("whatsapp:", e)))));
+  return texto("ok");
+}
+
+async function tratarMensagem(env, m) {
+  const telefone = normalizarTelefone(m.from);
+  if (!telefone || !m.id) return;
+  // A mesma mensagem pode chegar de novo (reenvio do webhook): trata uma vez só.
+  const nova = await env.DB.prepare(`INSERT OR IGNORE INTO recebidas (wamid, recebida_em) VALUES (?, ?)`).bind(m.id, Date.now()).run();
+  if (!nova.meta?.changes) return;
+  const corpo = String(m.text?.body || m.button?.text || m.interactive?.button_reply?.title || "").trim();
+  const agora = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO contatos (telefone, nome, origem, aceita_pedido, conversou_em, criado_em, atualizado_em) VALUES (?, ?, 'whatsapp', 1, ?, ?, ?)
+     ON CONFLICT (telefone) DO UPDATE SET nome = COALESCE(contatos.nome, excluded.nome), conversou_em = excluded.conversou_em, atualizado_em = excluded.atualizado_em`,
+  )
+    .bind(telefone, m.nome ? String(m.nome).slice(0, 120) : null, agora, agora, agora)
+    .run();
+
+  if (PALAVRAS_SAIR.test(corpo)) {
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE contatos SET saiu_em = ?, aceita_novidades = 0, atualizado_em = ? WHERE telefone = ?`).bind(agora, agora, telefone),
+      env.DB.prepare(`UPDATE pix SET estado = 'saiu', detalhe = 'a pessoa pediu para sair', atualizado_em = ? WHERE telefone = ? AND estado IN ('aguardando', 'enviando')`).bind(agora, telefone),
+    ]);
+    console.log(`whatsapp: ${telefone.slice(0, 4)}… pediu para sair`);
+    return enviarTexto(env, telefone, "Tudo bem! Você não vai mais receber mensagens minhas por aqui. Se mudar de ideia, é só me chamar 💕");
+  }
+
+  // "Oi, Sophya! Meu pedido é o #K3J9A8B7C6D5" (botão da tela do PIX): liga o número ao PIX e devolve o código.
+  const pedido = corpo.match(/#\s*([A-Za-z0-9]{8,16})/)?.[1]?.toUpperCase();
+  if (!pedido) return;
+  const pix = await env.DB.prepare(`SELECT * FROM pix WHERE UPPER(SUBSTR(hash, 1, ?)) = ? AND estado != 'teste' ORDER BY criado_em DESC LIMIT 1`)
+    .bind(pedido.length, pedido)
+    .first();
+  const nome = primeiroNome(m.nome) || "amor";
+  if (!pix) return enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Não achei esse pedido por aqui. Confere o número pra mim?`);
+  await ligarContato(env, { telefone, hash: pix.hash, origem: "whatsapp", conversou: true, nome: m.nome ? String(m.nome).slice(0, 120) : null });
+  if (pix.estado === "pago" || pix.estado === "recuperado") {
+    const acesso = linkDeAcesso(env, pix.hash);
+    return enviarTexto(env, telefone, `Oi, ${nome}! Seu pagamento já foi confirmado ✅${acesso ? `\n\nSeu acesso: ${acesso}` : ""}`);
+  }
+  const vencido = pix.vencido || agora > pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN;
+  if (vencido || !pix.codigo) {
+    return enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Esse Pix já venceu, mas dá pra gerar outro rapidinho aqui: ${env.SITE || ""}/p/${pix.link}.w`);
+  }
+  await enviarTexto(env, telefone, `Oi, ${nome}! Aqui é a Sophya 💕 Prontinho, segue o seu Pix Copia e Cola (é só copiar a próxima mensagem e colar no app do banco):`);
+  await enviarTexto(env, telefone, pix.codigo);
+  return enviarTexto(env, telefone, `Se preferir o QR Code: ${env.SITE || ""}/p/${pix.link}.w\n\nAssim que o pagamento cair, eu te mando o acesso por aqui 😘`);
+}
+
 // ---------------------------------------------------------------- página do Pix
 
 async function paginaPix(caminho, env, ctx) {
@@ -526,7 +742,9 @@ async function paginaPix(caminho, env, ctx) {
 
   const nome = primeiroNome(pix.nome) || "amor";
   if (pix.estado === "pago" || pix.estado === "recuperado") {
-    return pagina("Pagamento confirmado", balao(`Recebi, ${nome}! 😍 Seu acesso já tá chegando no WhatsApp que você informou. Que bom que você veio 💕`));
+    const acesso = linkDeAcesso(env, pix.hash);
+    if (acesso) return Response.redirect(acesso, 302);
+    return pagina("Pagamento confirmado", balao(`Recebi, ${nome}! 😍 Que bom que você veio 💕`));
   }
   const vencido = pix.vencido || agora > pix.criado_em + num(env.VALIDADE_MIN, 360) * MIN;
   if (vencido || !pix.codigo || pix.estado === "cancelado" || pix.estado === "expirado") {
@@ -617,6 +835,15 @@ async function admin(acao, request, env) {
   }
   // Detalhe de um número na Kapso (como foi conectado), sem campos de token: ?id=<phone_number_id>
   // (&saude=1: o teste de saúde da Kapso, que diz se ela ainda consegue falar com a Meta por esse número)
+  // Webhook da Kapso para as mensagens que chegam no número (formato da Meta): GET lista, POST cria.
+  if (acao === "kapso-webhook" && (request.method === "GET" || request.method === "POST")) {
+    const caminho = `/whatsapp/phone_numbers/${env.PHONE_NUMBER_ID}/webhooks`;
+    if (request.method === "GET") return json(await kapso(env, caminho));
+    const url = `${env.SITE}/whatsapp/${env.WEBHOOK_SECRET}`;
+    // A Kapso exige uma chave de assinatura; quem protege a rota é o segredo no caminho (como no aviso da Unico Pag).
+    const secret_key = idAleatorio() + idAleatorio();
+    return json(await kapso(env, caminho, "POST", { whatsapp_webhook: { url, kind: "meta", secret_key, active: true } }));
+  }
   if (request.method === "GET" && acao === "kapso-numero") {
     const id = new URL(request.url).searchParams.get("id") || env.PHONE_NUMBER_ID || "";
     if (!/^\d{5,25}$/.test(id)) return json({ erro: "id inválido" }, 400);
@@ -794,6 +1021,13 @@ async function situacao(env) {
     ultimos_30_dias: Object.fromEntries(contagem.results.map((l) => [l.estado, l.n])),
     por_linha: porLinha.results,
     por_modelo: porModelo.results,
+    contatos: await env.DB.prepare(
+      `SELECT COUNT(*) AS total, SUM(aceita_novidades) AS aceitam_novidades, SUM(comprou) AS compraram, SUM(saiu_em IS NOT NULL) AS sairam,
+              SUM(origem = 'pix') AS da_tela_do_pix, SUM(origem = 'whatsapp') AS do_whatsapp
+       FROM contatos`,
+    )
+      .first()
+      .catch(() => null),
     modelos: await situacaoModelos(env),
     ultimos: ultimos.results.map((l) => ({
       ...l,
