@@ -495,6 +495,11 @@
   .pix-codigo{display:block;width:100%;margin:12px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all}
   .pix-espera{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px!important}
   .pix-spin{width:42px;height:42px;margin:10px auto 6px;border:4px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:gira .8s linear infinite}
+  /* Barra da espera do PIX (a Unico Pag leva uns 6 s para criar a cobrança): enche devagar até quase o fim */
+  .pix-barra{max-width:260px;height:6px;margin:14px auto 4px;border-radius:99px;background:var(--line);overflow:hidden}
+  .pix-barra i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rose),var(--rose2));animation:pixbarra 9s cubic-bezier(.25,.7,.35,1) forwards}
+  @keyframes pixbarra{to{width:92%}}
+  @media (prefers-reduced-motion:reduce){.pix-barra i{animation:none;width:60%}}
   .pix-spin.sm{width:15px;height:15px;margin:0;border-width:2px;flex:none}
   @keyframes gira{to{transform:rotate(360deg)}}
   /* Quem recebe o Pix no app do banco (nome do intermediário, não "Sophya"): sem o aviso, parece golpe */
@@ -640,7 +645,8 @@
       cardCta: v => `Assinar com cartão · ${v}`,
       cardNote: "Crédito · confirmação do seu banco (3D Secure)",
       pixMaking: "Gerando o seu PIX…", pixMakingSub: "Leva só alguns segundos.",
-      pixMakingPix: "O banco leva uns 5 a 10 segundos para criar o código. Não feche esta tela.",
+      pixMakingPix: "Seu código Pix leva uns 5 a 10 segundos para ficar pronto. Não feche esta tela 💕",
+      pixMakingSlow: "Está levando um pouquinho mais que o normal… só mais alguns segundos, já está quase pronto.",
       pixTitle: "Pague com PIX",
       pixHow: "Abra o app do seu banco, escolha PIX e leia o QR Code ou cole o código.",
       pixNome: "No app do banco, o recebedor aparece como <b>UNICOPAG</b>: é a empresa que processa os pagamentos da Sophya. Pode confirmar tranquilo.",
@@ -1498,8 +1504,12 @@
   function pixTela(html) { const el = pixEl(); if (el) $(".pix-in", el).innerHTML = html; }
   function pixParar() { clearTimeout(pixTimer); pixTimer = 0; }
 
+  // Espera do PIX: barra que enche e, se passar de 11 s, um aviso de que está quase pronto.
+  let pixDemora = 0;
   function pixGerando() {
-    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.pixMaking)}</h3><p>${esc(L.pixMakingPix || L.pixMakingSub)}</p>`);
+    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.pixMaking)}</h3><p data-pix-espera>${esc(L.pixMakingPix || L.pixMakingSub)}</p><div class="pix-barra" aria-hidden="true"><i></i></div>`);
+    clearTimeout(pixDemora);
+    pixDemora = setTimeout(() => { const t = $("[data-pix-espera]", app); if (t && L.pixMakingSlow) t.textContent = L.pixMakingSlow; }, 11000);
   }
   // A Unico Pag manda o QR Code como link de imagem (desde 02/12/2026) ou, antes, como PNG em base64.
   // Se a imagem não abrir, o quadro some e fica o copia e cola.
