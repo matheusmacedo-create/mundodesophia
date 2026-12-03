@@ -43,7 +43,7 @@ export default {
       if (a === "interno" && request.method === "POST") {
         if (!env.CONTATO_SECRET || !(await confere(b, env.CONTATO_SECRET))) return texto("Não encontrado.", 404);
         if (c === "contato") return await receberContato(request, env);
-        if (c === "visita" || c === "pix") return await receberFunil(c, request, env);
+        if (c === "visita" || c === "pix" || c === "evento") return await receberFunil(c, request, env);
         return texto("Não encontrado.", 404);
       }
       if (a === "whatsapp" && request.method === "POST") {
@@ -622,7 +622,26 @@ async function receberFunil(tipo, request, env) {
   const agora = Date.now();
   const dia = new Date(agora).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   if (tipo === "visita") {
-    await env.DB.prepare(`INSERT OR IGNORE INTO visitas (visitante, dia, criado_em) VALUES (?, ?, ?)`).bind(v, dia, agora).run();
+    // Abertura automática do app (prefetch) não vira visita de verdade; se a pessoa abrir depois, passa a ser.
+    await env.DB.prepare(
+      `INSERT INTO visitas (visitante, dia, origem, ref, prefetch, criado_em) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (visitante, dia) DO UPDATE SET prefetch = MIN(visitas.prefetch, excluded.prefetch),
+         origem = COALESCE(visitas.origem, excluded.origem), ref = COALESCE(visitas.ref, excluded.ref)`,
+    )
+      .bind(v, dia, String(c.origem || "").slice(0, 40) || null, c.ref ? String(c.ref).slice(0, 60) : null, c.prefetch ? 1 : 0, agora)
+      .run();
+    return json({ ok: true });
+  }
+  if (tipo === "evento") {
+    const etapa = String(c.etapa || "");
+    if (!["18", "assinar"].includes(etapa)) return json({ erro: "etapa inválida" }, 400);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT OR IGNORE INTO etapas (visitante, dia, etapa, criado_em) VALUES (?, ?, ?, ?)`).bind(v, dia, etapa, agora),
+      // Passou pelo 18+ ou tocou em assinar: é visita de verdade, mesmo que a primeira tenha sido automática.
+      env.DB.prepare(
+        `INSERT INTO visitas (visitante, dia, prefetch, criado_em) VALUES (?, ?, 0, ?) ON CONFLICT (visitante, dia) DO UPDATE SET prefetch = 0`,
+      ).bind(v, dia, agora),
+    ]);
     return json({ ok: true });
   }
   if (!/^[A-Za-z0-9]{4,40}$/.test(String(c.hash || ""))) return json({ erro: "hash inválido" }, 400);
@@ -636,11 +655,15 @@ async function receberFunil(tipo, request, env) {
   return json({ ok: true });
 }
 
-// Funil por dia (últimos 14): visitantes, quem gerou PIX, PIX gerados, PIX pagos e quem pagou.
+// Funil por dia (últimos 14): visitantes (sem as aberturas automáticas), quem passou pelo 18+, quem tocou em
+// assinar, quem gerou PIX, PIX gerados, PIX pagos e quem pagou.
 async function funil(env) {
   const { results } = await env.DB.prepare(
     `SELECT v.dia,
-            COUNT(DISTINCT v.visitante) AS visitantes,
+            SUM(v.prefetch = 0) AS visitantes,
+            SUM(v.prefetch = 1) AS aberturas_automaticas,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = '18') AS passaram_18,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'assinar') AS tocaram_assinar,
             (SELECT COUNT(DISTINCT o.visitante) FROM pix_origem o WHERE o.dia = v.dia) AS geraram_pix,
             (SELECT COUNT(*) FROM pix_origem o WHERE o.dia = v.dia) AS pix_gerados,
             (SELECT COUNT(*) FROM pix_origem o JOIN pix p ON p.hash = o.hash WHERE o.dia = v.dia AND p.estado IN ('pago', 'recuperado')) AS pix_pagos,
@@ -649,6 +672,7 @@ async function funil(env) {
   ).all();
   return results.map((l) => ({
     ...l,
+    pct_passaram_18: l.visitantes ? +((100 * l.passaram_18) / l.visitantes).toFixed(1) : null,
     pct_geraram_pix: l.visitantes ? +((100 * l.geraram_pix) / l.visitantes).toFixed(1) : null,
     pct_pagaram_de_quem_gerou: l.geraram_pix ? +((100 * l.pagaram) / l.geraram_pix).toFixed(1) : null,
     pix_por_quem_gerou: l.geraram_pix ? +(l.pix_gerados / l.geraram_pix).toFixed(2) : null,
@@ -1128,6 +1152,15 @@ async function situacao(env) {
     por_linha: porLinha.results,
     por_modelo: porModelo.results,
     funil: await funil(env).catch(() => null),
+    // De onde vieram as visitas dos últimos 2 dias e quantas passaram pelo 18+.
+    origens: await env.DB.prepare(
+      `SELECT COALESCE(v.origem, '?') AS origem, COALESCE(v.ref, '-') AS veio_de, SUM(v.prefetch = 0) AS visitantes, SUM(v.prefetch = 1) AS automaticas,
+              SUM(EXISTS (SELECT 1 FROM etapas e WHERE e.visitante = v.visitante AND e.dia = v.dia AND e.etapa = '18')) AS passaram_18
+       FROM visitas v WHERE v.dia >= date('now', '-1 day', '-3 hours') GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 20`,
+    )
+      .all()
+      .then((r) => r.results)
+      .catch(() => null),
     assistente: await env.DB.prepare(
       `SELECT COUNT(DISTINCT telefone) AS conversas_24h, SUM(papel = 'assistant') AS respostas_24h, SUM(papel = 'user') AS mensagens_recebidas_24h
        FROM conversa WHERE em > ?`,

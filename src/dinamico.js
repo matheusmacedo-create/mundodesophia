@@ -15,6 +15,18 @@ import { pix, avisarRecuperacao, visitante } from "./pix.js";
 
 // Robôs e prévias de link não contam como visita.
 const ROBO = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl|wget|python|headless/i;
+
+// De onde veio a visita, sem guardar nada da pessoa: app (navegador do Instagram, do Facebook...) e aparelho,
+// o site de origem e se foi uma abertura automática (o app carrega o link antes de a pessoa tocar).
+function origemDaVisita(request) {
+  const ua = request.headers.get("user-agent") || "";
+  const app = /Instagram/i.test(ua) ? "instagram" : /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua) ? "facebook" : /TikTok|musical_ly|Bytedance/i.test(ua) ? "tiktok" : "navegador";
+  const aparelho = /Mobi|Android|iPhone|iPad/i.test(ua) ? "celular" : "computador";
+  let ref = "";
+  try { ref = new URL(request.headers.get("referer") || "").hostname.replace(/^www\./, "").slice(0, 60); } catch (e) {}
+  const sinais = ["sec-purpose", "purpose", "x-purpose", "x-moz"].map(h => request.headers.get(h) || "").join(" ");
+  return { origem: app + "/" + aparelho, ref: ref || null, prefetch: /prefetch|preview|prerender/i.test(sinais) };
+}
 import { raspadinha, raspadinhaAdmin } from "./raspadinha.js";
 
 const PRE = "/exclusivo";
@@ -35,7 +47,16 @@ export async function dinamico(request, env, ctx, path) {
   const sub = path.slice(PRE.length);
   // Uma visita por pessoa por dia na Meu Exclusivo (contagem própria do funil; veja src/pix.js).
   if (request.method === "GET" && (sub === "/" || sub === "/index.html") && !ROBO.test(request.headers.get("user-agent") || "")) {
-    ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "visita", { visitante: v })));
+    ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "visita", { visitante: v, ...origemDaVisita(request) })));
+  }
+  // Etapas do funil mandadas pela página (passou pelo 18+, tocou em assinar).
+  if (sub === "/api/funil" && request.method === "POST") {
+    let etapa = "";
+    try { etapa = String((await request.json()).etapa || ""); } catch (e) {}
+    if (["18", "assinar"].includes(etapa) && !ROBO.test(request.headers.get("user-agent") || "")) {
+      ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "evento", { visitante: v, etapa })));
+    }
+    return new Response(null, { status: 204 });
   }
   if (sub === "/ofertas.js") return ofertas(request, env, ctx);
   if (sub.startsWith("/m/")) return midia(request, env, ctx, sub.slice(3));

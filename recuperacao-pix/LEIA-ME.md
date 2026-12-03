@@ -120,9 +120,18 @@ página manda para cá, pelo binding `RECUPERACAO`:
 - **uma visita por pessoa por dia** (`POST /interno/<CONTATO_SECRET>/visita`), robôs e prévias de link fora;
 - **cada PIX gerado na página**, com quem gerou (`POST /interno/<CONTATO_SECRET>/pix`).
 
+- **as etapas que a página manda** (`POST /api/funil` → `/interno/<CONTATO_SECRET>/evento`): `18` (passou pelo
+  aviso de 18+, ou já tinha passado antes) e `assinar` (tocou num botão de assinar).
+
 "Pessoa" é um resumo (SHA-256, 16 caracteres) de IP + navegador: nada que identifique alguém fica guardado.
-O `/admin` mostra em `funil`, por dia: visitantes, quantos geraram PIX, PIX gerados, PIX por quem gerou,
-PIX pagos e quantos pagaram. PIX do checkout da Unico Pag (cartão, ofertas abertas direto) não entram
+Cada visita guarda também o app e o aparelho (`instagram/celular`...), o site de onde veio e se foi uma
+**abertura automática** (o app carrega o link antes de a pessoa tocar: cabeçalhos `Sec-Purpose`/`Purpose`).
+O `/admin` mostra em `funil`, por dia: visitantes (sem as automáticas), aberturas automáticas, quantos
+passaram pelo 18+, tocaram em assinar, geraram PIX, PIX gerados, PIX por quem gerou, PIX pagos e quantos
+pagaram; e em `origens`, de onde vieram as visitas dos últimos 2 dias.
+
+Até 03/12, nenhum PIX de R$ 29,90 ou mais tinha sido pago (0 de 39), contra 7 de 46 até R$ 25,80: por isso
+a página abre no plano mais barato e mostra as prévias grátis primeiro. PIX do checkout da Unico Pag (cartão, ofertas abertas direto) não entram
 aqui: só os gerados na página.
 
 ## WhatsApp pela Kapso

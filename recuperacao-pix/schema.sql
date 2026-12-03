@@ -98,8 +98,19 @@ CREATE TABLE IF NOT EXISTS recebidas (
 CREATE TABLE IF NOT EXISTS visitas (
   visitante TEXT NOT NULL,
   dia TEXT NOT NULL,               -- AAAA-MM-DD, horário de Brasília
+  origem TEXT,                     -- app/aparelho: instagram/celular, navegador/computador...
+  ref TEXT,                        -- site de onde veio (bio.mundodesophya.com, l.instagram.com...)
+  prefetch INTEGER NOT NULL DEFAULT 0, -- 1 = o app carregou a página sozinho, a pessoa não abriu
   criado_em INTEGER NOT NULL,
   PRIMARY KEY (visitante, dia)
+);
+-- Etapas que a página manda: "18" (passou pelo aviso de 18+), "assinar" (tocou num botão de assinar).
+CREATE TABLE IF NOT EXISTS etapas (
+  visitante TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  etapa TEXT NOT NULL,
+  criado_em INTEGER NOT NULL,
+  PRIMARY KEY (visitante, dia, etapa)
 );
 CREATE TABLE IF NOT EXISTS pix_origem (
   hash TEXT PRIMARY KEY,           -- o mesmo hash da tabela pix

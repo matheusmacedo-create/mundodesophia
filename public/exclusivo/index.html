@@ -832,7 +832,11 @@
   /* ---------- dados ---------- */
   const P = C.perfil || {};
   const plans = (C.planos || []).filter(p => p && p.id && p.preco > 0);
-  const tiles = C.previa || [];
+  // Prévias grátis (com foto) primeiro: são o que mais convence, e no fim da grade quase ninguém chegava.
+  const tiles = (() => {
+    const todas = (C.previa || []).filter(Boolean), gratis = x => x.gratis && x.img;
+    return [...todas.filter(gratis), ...todas.filter(x => !gratis(x))];
+  })();
   const stories = (C.stories || []).filter(x => x && (x.img || x.video || x.texto));
   const chatMsgs = (C.chat || []).filter(x => x && x.texto);
   const base = plans.find(p => p.dias > 0);
@@ -874,7 +878,9 @@
   const priceOf = p => cur === "BRL" ? p.preco : p.precos[cur];
   const linkOf = p => (cur !== "BRL" && p.links && p.links[cur]) || p.link || C.checkout || "#";
   const baseDay = () => base ? priceOf(base) / base.dias : 0;
-  let sel = (plans.find(p => p.destaque) || plans[0] || {}).id;
+  // Abre no plano mais barato: PIX de R$ 29,90 ou mais quase nunca é pago (veja recuperacao-pix/LEIA-ME.md,
+  // "Funil"). O destaque ("mais escolhido") continua só como selo no plano dele.
+  let sel = (plans.reduce((m, p) => (m && priceOf(m) <= priceOf(p) ? m : p), null) || {}).id;
   let tab = "all", openEl = null, lastFocus = null, io = null;
   const seen = new Map();
 
@@ -1725,7 +1731,17 @@
     if (!RASCUNHO && !vendaRetomada) { vendaRetomada = true; vendaRetomar(); }
   }
 
+  // Funil próprio (recuperacao-pix): quem passou pelo aviso de 18+ e quem tocou em assinar. Uma vez por
+  // etapa nesta página; a pré-visualização do painel não conta.
+  const funilFeito = new Set();
+  function funil(etapa) {
+    if (RASCUNHO || funilFeito.has(etapa)) return;
+    funilFeito.add(etapa);
+    try { fetch("api/funil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ etapa }), keepalive: true, credentials: "same-origin" }).catch(() => {}); } catch (e) {}
+  }
+
   function enter() {
+    funil("18");
     store.set("ms18", "1");
     loadTags();
     ROOT.classList.add("ok18");
@@ -1778,6 +1794,7 @@
     if (cta) {
       const p = planById(cta.dataset.plan);
       cta.href = checkoutURL(p);
+      funil("assinar");
       const pix = pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
       track(p, pix ? "pix" : "checkout");
       if (pix) { e.preventDefault(); pixComecar(p); return; }
@@ -1807,6 +1824,7 @@
 
   meta();
   if (ROOT.classList.contains("ok18")) {
+    funil("18");
     gate.hidden = true;
     app.hidden = false;
     loadTags();
