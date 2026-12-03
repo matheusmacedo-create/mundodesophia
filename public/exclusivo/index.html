@@ -640,6 +640,7 @@
       cardCta: v => `Assinar com cartão · ${v}`,
       cardNote: "Crédito · confirmação do seu banco (3D Secure)",
       pixMaking: "Gerando o seu PIX…", pixMakingSub: "Leva só alguns segundos.",
+      pixMakingPix: "O banco leva uns 5 a 10 segundos para criar o código. Não feche esta tela.",
       pixTitle: "Pague com PIX",
       pixHow: "Abra o app do seu banco, escolha PIX e leia o QR Code ou cole o código.",
       pixNome: "No app do banco, o recebedor aparece como <b>UNICOPAG</b>: é a empresa que processa os pagamentos da Sophya. Pode confirmar tranquilo.",
@@ -1463,12 +1464,12 @@
       .catch(() => null);
   }
   // Identifica na Fingerprint Pro (no máximo 1,5 s) e devolve o requestId ("" sem resposta).
-  function identificar(p) {
+  function identificar(p, limite = 1500) {
     if (!fpPro) return Promise.resolve("");
     const base = window.Rastreio ? window.Rastreio.dados() : {};
     const tag = { plano: p.id, valor: priceOf(p), moeda: cur, utm_source: base.utm_source || "", utm_campaign: base.utm_campaign || "", pagina: location.hostname };
     const pede = fpPro.then(ag => ag && ag.get({ linkedId: base.visitor_id || undefined, tag }));
-    const espera = new Promise(ok => setTimeout(ok, 1500, null));
+    const espera = new Promise(ok => setTimeout(ok, limite, null));
     return Promise.race([pede, espera]).catch(() => null).then(r => {
       const d = { plano: p.id, fp_request_id: (r && r.requestId) || null, fp_visitor_id: (r && r.visitorId) || null, fp_confianca: r && r.confidence ? r.confidence.score : null };
       try { if (window.Rastreio) window.Rastreio.evento("antifraude", d); else if (window.dataLayer) window.dataLayer.push(Object.assign({ event: "antifraude" }, d)); } catch (err) {}
@@ -1498,13 +1499,16 @@
   function pixParar() { clearTimeout(pixTimer); pixTimer = 0; }
 
   function pixGerando() {
-    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.pixMaking)}</h3><p>${esc(L.pixMakingSub)}</p>`);
+    pixTela(`<div class="pix-spin" aria-hidden="true"></div><h3 id="pix-t">${esc(L.pixMaking)}</h3><p>${esc(L.pixMakingPix || L.pixMakingSub)}</p>`);
   }
+  // A Unico Pag manda o QR Code como link de imagem (desde 02/12/2026) ou, antes, como PNG em base64.
+  // Se a imagem não abrir, o quadro some e fica o copia e cola.
+  const pixQrSrc = q => /^https:\/\/[\w.-]+\//.test(q || "") ? q : /^[A-Za-z0-9+/]+=*$/.test(q || "") ? "data:image/png;base64," + q : "";
   function pixMostrar(x) {
     pixAtual = x;
     pixTela(`<h3 id="pix-t">${esc(L.pixTitle)}</h3>
       <p class="pix-valor">${money(x.valor)}</p>
-      ${x.qr ? `<div class="pix-qr"><img src="data:image/png;base64,${esc(x.qr)}" alt="QR Code PIX"></div>` : ""}
+      ${pixQrSrc(x.qr) ? `<div class="pix-qr"><img src="${esc(pixQrSrc(x.qr))}" alt="QR Code PIX" width="220" height="220" onerror="this.parentNode.remove()"></div>` : ""}
       <p>${esc(L.pixHow)}</p>
       ${L.pixNome ? `<p class="pix-nome">${L.pixNome}</p>` : ""}
       <textarea class="pix-codigo" readonly rows="3" aria-label="${esc(L.pixCopy)}">${esc(x.codigo)}</textarea>
@@ -1607,7 +1611,8 @@
     pixGerando();
     const base = window.Rastreio ? window.Rastreio.dados() : {};
     try {
-      const fp = await identificar(p);
+      // No PIX, o antifraude espera no máximo 0,6 s: a Unico Pag já leva uns 6 s para gerar a cobrança.
+      const fp = await identificar(p, 600);
       const d = await pixApi("api/pix", {
         method: "POST",
         headers: { "content-type": "application/json" },

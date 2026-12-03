@@ -891,7 +891,8 @@ async function paginaPix(caminho, env, ctx) {
 
 function paginaCodigo(pix, aviso) {
   const nome = primeiroNome(pix.nome) || "amor";
-  const qr = pix.qr ? `<img class="qr" alt="QR Code do Pix" src="data:image/png;base64,${pix.qr}">` : "";
+  const qrSrc = pix.qr ? (pix.qr.startsWith("https://") ? esc(pix.qr) : `data:image/png;base64,${pix.qr}`) : "";
+  const qr = qrSrc ? `<img class="qr" alt="QR Code do Pix" src="${qrSrc}" width="200" height="200" onerror="this.remove()">` : "";
   const corpo = `
 ${aviso ? `<p class="nota">${esc(aviso)}</p>` : ""}
 ${balao(`Falta só isso, ${nome} 😘 Copia o código aqui embaixo e cola no app do banco. Assim que cair, eu libero tudo pra você na hora.`)}
@@ -1262,8 +1263,11 @@ function sorteio(s) {
   return h;
 }
 
+// QR Code do aviso: a Unico Pag manda um link de imagem (desde 02/12/2026) ou, antes, um PNG em base64.
 function qrBase64(v) {
-  const s = String(v || "").replace(/^data:image\/png;base64,/, "").replace(/\s/g, "");
+  const bruto = String(v || "").trim();
+  if (/^https:\/\/[\w.-]+\/\S{1,400}$/.test(bruto)) return bruto;
+  const s = bruto.replace(/^data:image\/png;base64,/, "").replace(/\s/g, "");
   return s && s.length < 200_000 && /^[A-Za-z0-9+/]+=*$/.test(s) ? s : null;
 }
 
