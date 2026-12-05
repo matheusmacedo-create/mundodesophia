@@ -9,6 +9,8 @@
   "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
   "workers_dev": true,
   "preview_urls": false,
+  // Logs do Worker (Cloudflare → Workers → Observability): erros, recusas do PIX e tempo da Unico Pag.
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
   "kv_namespaces": [
     { "binding": "DADOS", "id": "58dffc23b8944aa19af1cf213845366e" }
   ],

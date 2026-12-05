@@ -7,6 +7,8 @@
   "account_id": "085790afcfc10c94ad8b1ea442e0a52d",
   "workers_dev": false,
   "preview_urls": false,
+  // Logs do Worker (Cloudflare → Workers → Observability): erros, recusas do PIX e tempo da Unico Pag.
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
   // Painel /admin (src/dinamico.js): conteúdo salvo, histórico e fotos/vídeos enviados.
   // A senha fica no secret ADMIN_SENHA (Cloudflare → Workers → mundodesophia → Settings → Variables and Secrets).
   "kv_namespaces": [

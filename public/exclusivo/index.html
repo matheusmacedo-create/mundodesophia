@@ -1238,6 +1238,7 @@
   function openStories() {
     const el = stBox();
     if (!el) return;
+    funil("stories");
     openOverlay(el);
     store.set("msstories", storiesKey());
     const b = $("[data-stories]", app);
@@ -1340,7 +1341,7 @@
     el.hidden = true;
     if (el.classList.contains("viewer")) $(".vbox", el).innerHTML = "";
     if (el.classList.contains("stories")) stopStory();
-    if (el.classList.contains("pix-bg")) pixParar();
+    if (el.classList.contains("pix-bg")) { pixParar(); if (pixEsperando) funil("saiu_gerando"); }
     doc.body.classList.remove("noscroll");
     updateSticky();
     if (lastFocus && doc.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
@@ -1351,6 +1352,7 @@
     if (!it) return;
     const open = it.gratis && el.classList.contains("has-img");
     gaEvent("select_content", { content_type: open ? "previa_gratis" : "previa_bloqueada", content_id: String(+el.dataset.i + 1) });
+    funil(open ? "previa" : "bloqueada");
     if (open) {
       const v = $(".viewer", app);
       $(".vbox", v).innerHTML = it.video
@@ -1417,6 +1419,7 @@
   function viewPlans() {
     if (viewed) return;
     viewed = true;
+    funil("planos");
     fbEvent("ViewContent", { content_type: "product", content_ids: plans.map(p => p.id) });
     gaEvent("view_item_list", { currency: cur, item_list_id: "planos", item_list_name: "Planos", items: plans.map(item) });
   }
@@ -1496,7 +1499,8 @@
   /* ---------- PIX direto: QR Code e copia e cola na própria página (src/pix.js) ---------- */
   // O PIX em andamento fica neste aparelho (ms_pix): quem volta à página vê o mesmo PIX ou o acesso.
   const PIX_KEY = "ms_pix", PIX_REUSO = 30 * 60e3, PIX_VALIDADE = 6 * 36e5;
-  let pixTimer = 0, pixAtual = null, pixIndisponivel = false;
+  let pixTimer = 0, pixAtual = null, pixIndisponivel = false, pixEsperando = false;
+  const funilFeito = new Set();
   const pixEl = () => $(".pix-bg", app);
   const pixLer = () => { try { const x = JSON.parse(store.get(PIX_KEY)); return x && x.hash && x.t ? x : null; } catch (e) { return null; } };
   const pixGuardar = x => store.set(PIX_KEY, x ? JSON.stringify(x) : "");
@@ -1527,6 +1531,8 @@
       <p class="pix-espera"><span class="pix-spin sm" aria-hidden="true"></span>${esc(L.pixWait)}</p>
       <p class="pix-alerta">${esc(L.pixAlert)}</p>
       <button type="button" class="later" data-close>${esc(L.sheetLater)}</button>`);
+    const qrImg = $(".pix-qr img", app);
+    if (qrImg) qrImg.addEventListener("error", () => funil("qr_falhou"), { once: true });
   }
   // WhatsApp na tela do PIX (só em português: o número é brasileiro). O Worker passa o número para a
   // recuperação (recuperacao-pix/), que manda o acesso e os avisos do pedido. "Novidades" é a parte de
@@ -1614,11 +1620,12 @@
   }
   async function pixComecar(p) {
     const el = pixEl();
-    if (!el) return (location.href = checkoutURL(p));
+    if (!el) { funil("checkout"); return (location.href = checkoutURL(p)); }
     openOverlay(el);
     const salvo = pixLer();
     if (salvo && salvo.plano === p.id && Date.now() - salvo.criado < PIX_REUSO) { pixMostrar(salvo); return pixConferir(salvo); }
     pixGerando();
+    pixEsperando = true;
     const base = window.Rastreio ? window.Rastreio.dados() : {};
     try {
       // No PIX, o antifraude espera no máximo 0,6 s: a Unico Pag já leva uns 6 s para gerar a cobrança.
@@ -1632,6 +1639,7 @@
           metadata: { visitor_id: base.visitor_id, fp_request_id: fp }
         })
       });
+      pixEsperando = false;
       const x = { hash: d.hash, t: d.t, valor: d.valor, codigo: d.codigo, qr: d.qr, plano: p.id, criado: Date.now() };
       pixGuardar(x);
       fbEvent("AddPaymentInfo", { content_ids: [p.id], content_type: "product", value: x.valor, currency: "BRL" });
@@ -1641,11 +1649,15 @@
       // Sem PIX direto (não configurado ou falha): segue para o checkout da Unico Pag e, nesta visita,
       // os próximos cliques já vão direto para lá.
       if (e === 503) pixIndisponivel = true;
+      pixEsperando = false;
+      funil("falha_" + (typeof e === "number" ? e : "rede"));
+      funil("checkout");
       closeOverlay();
       location.href = checkoutURL(p);
     }
   }
   function pixCopiar(btn) {
+    funil("copiou");
     const ta = $(".pix-codigo", app), code = pixAtual ? pixAtual.codigo : "";
     const feito = () => { btn.textContent = L.pixCopied; setTimeout(() => { if (btn.isConnected) btn.textContent = L.pixCopy; }, 2200); };
     (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(code) : Promise.reject())
@@ -1746,14 +1758,18 @@
     if (!RASCUNHO && !vendaRetomada) { vendaRetomada = true; vendaRetomar(); }
   }
 
-  // Funil próprio (recuperacao-pix): quem passou pelo aviso de 18+ e quem tocou em assinar. Uma vez por
-  // etapa nesta página; a pré-visualização do painel não conta.
-  const funilFeito = new Set();
+  // Funil próprio (recuperacao-pix): cada etapa uma vez nesta página; a pré-visualização do painel não conta.
+  // Etapas: 18, previa, stories, bloqueada, planos, assinar, checkout, saiu_gerando, falha_<status>|falha_rede,
+  // qr_falhou, copiou (significado em recuperacao-pix/LEIA-ME.md).
   function funil(etapa) {
     if (RASCUNHO || funilFeito.has(etapa)) return;
     funilFeito.add(etapa);
     try { fetch("api/funil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ etapa }), keepalive: true, credentials: "same-origin" }).catch(() => {}); } catch (e) {}
   }
+
+  // Saiu da página (trocou de app, fechou a aba) enquanto o PIX ainda estava sendo gerado.
+  doc.addEventListener("visibilitychange", () => { if (pixEsperando && doc.visibilityState === "hidden") funil("saiu_gerando"); });
+  window.addEventListener("pagehide", () => { if (pixEsperando) funil("saiu_gerando"); });
 
   function enter() {
     funil("18");
@@ -1813,6 +1829,7 @@
       const pix = pixOn() && !pixIndisponivel && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
       track(p, pix ? "pix" : "checkout");
       if (pix) { e.preventDefault(); pixComecar(p); return; }
+      funil("checkout");
       antifraude(e, cta, p); leave(e, cta); return;
     }
     if (tg.closest("[data-pix-copiar]")) return pixCopiar(tg.closest("[data-pix-copiar]"));

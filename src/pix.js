@@ -149,26 +149,29 @@ export async function avisoURL(request, env) {
 }
 
 async function criar(request, env, ctx) {
-  if (!pronto(env)) return json(503, { erro: "PIX direto não configurado" });
+  // Toda recusa vai para os logs do Worker (observability em wrangler.inline.jsonc), com o motivo.
+  const recusa = (status, corpo) => { console.warn("pix: recusado", status, corpo.erro, corpo.motivo || ""); return json(status, corpo); };
+  if (!pronto(env)) return recusa(503, { erro: "PIX direto não configurado" });
   let corpo;
-  try { corpo = await request.json(); } catch (e) { return json(400, { erro: "corpo inválido" }); }
+  try { corpo = await request.json(); } catch (e) { return recusa(400, { erro: "corpo inválido" }); }
   const lista = await planos(env);
   const p = lista.find(x => x && x.id === corpo.plano && x.preco > 0);
-  if (!p) return json(400, { erro: "plano inválido" });
-  if (centavos(p.preco) !== centavos(corpo.preco)) return json(409, { erro: "preço mudou" });
+  if (!p) return recusa(400, { erro: "plano inválido", motivo: String(corpo.plano || "").slice(0, 30) });
+  if (centavos(p.preco) !== centavos(corpo.preco)) return recusa(409, { erro: "preço mudou", motivo: `${p.id}: página ${corpo.preco}, painel ${p.preco}` });
   const oferta = String(p.link || "").match(/^https:\/\/pay\.unicopag\.com\.br\/([A-Za-z0-9]+)/);
-  if (!oferta) return json(503, { erro: "plano sem oferta na Unico Pag" });
+  if (!oferta) return recusa(503, { erro: "plano sem oferta na Unico Pag" });
   const ip = request.headers.get("cf-connecting-ip") || "";
-  if (await passouDoLimite(ip)) return json(429, { erro: "muitos PIX gerados; tente de novo em alguns minutos" });
+  if (await passouDoLimite(ip)) return recusa(429, { erro: "muitos PIX gerados; tente de novo em alguns minutos" });
 
   const cliente = await comprador(env);
-  if (!cliente || cliente.erro) return json(503, { erro: "não foi possível ler a conta da Unico Pag", motivo: cliente && cliente.erro });
+  if (!cliente || cliente.erro) return recusa(503, { erro: "não foi possível ler a conta da Unico Pag", motivo: cliente && cliente.erro });
   // A Unico Pag exige CPF ou CNPJ em todo PIX (API e checkout). Sem documento na loja nem no secret
   // UNICO_CLIENTE_DOC, nem tenta: a página segue na hora para o checkout da Unico Pag.
-  if (!cliente.document) return json(503, { erro: "sem CPF/CNPJ do comprador fixo (secret UNICO_CLIENTE_DOC)" });
+  if (!cliente.document) return recusa(503, { erro: "sem CPF/CNPJ do comprador fixo (secret UNICO_CLIENTE_DOC)" });
   const tr = corpo.tracking && typeof corpo.tracking === "object" ? corpo.tracking : {};
   const curto = v => (v == null ? undefined : String(v).slice(0, 200));
   const meta = corpo.metadata && typeof corpo.metadata === "object" ? corpo.metadata : {};
+  const inicio = Date.now();
   const r = await unico(env, "POST", "/payments", {
     payment_method: "pix",
     installments: 1,
@@ -184,11 +187,12 @@ async function criar(request, env, ctx) {
   });
   const d = r.dados || {};
   const qr = d.pix && d.pix.pix_qr_code;
+  console.log("pix: unico pag respondeu", r.status, "em", Date.now() - inicio, "ms", p.id);
   if (r.status >= 300 || d.errors || !d.hash || !qr) {
     console.log("pix: falha ao criar", r.status, JSON.stringify(d).slice(0, 500));
     // Só a mensagem da Unico Pag (sem dados do comprador), para entender a falha.
     const motivo = [d.message, d.error, typeof d.errors === "string" ? d.errors : d.errors && Object.keys(d.errors).join(",")].filter(Boolean).join(" | ").slice(0, 200);
-    return json(502, { erro: "não foi possível gerar o PIX", status: r.status, motivo });
+    return recusa(502, { erro: "não foi possível gerar o PIX", status: r.status, motivo });
   }
   const t = crypto.randomUUID();
   const valor = (+d.amount_total || centavos(p.preco)) / 100;

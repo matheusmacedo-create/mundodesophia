@@ -608,6 +608,9 @@ async function receberContato(request, env) {
   return json({ ok: true });
 }
 
+// Etapas da página (a mesma lista de src/dinamico.js da Meu Exclusivo; significado no LEIA-ME.md).
+const ETAPA = /^(18|assinar|previa|stories|bloqueada|planos|checkout|saiu_gerando|qr_falhou|copiou|falha_[a-z0-9]{1,8})$/;
+
 // Contagem própria do funil, mandada pelo Worker da Meu Exclusivo (src/pix.js): uma visita por visitante
 // por dia, e cada PIX gerado na página com o visitante que gerou. visitante = resumo de IP + navegador.
 async function receberFunil(tipo, request, env) {
@@ -634,7 +637,7 @@ async function receberFunil(tipo, request, env) {
   }
   if (tipo === "evento") {
     const etapa = String(c.etapa || "");
-    if (!["18", "assinar"].includes(etapa)) return json({ erro: "etapa inválida" }, 400);
+    if (!ETAPA.test(etapa)) return json({ erro: "etapa inválida" }, 400);
     await env.DB.batch([
       env.DB.prepare(`INSERT OR IGNORE INTO etapas (visitante, dia, etapa, criado_em) VALUES (?, ?, ?, ?)`).bind(v, dia, etapa, agora),
       // Passou pelo 18+ ou tocou em assinar: é visita de verdade, mesmo que a primeira tenha sido automática.
@@ -655,17 +658,26 @@ async function receberFunil(tipo, request, env) {
   return json({ ok: true });
 }
 
-// Funil por dia (últimos 14): visitantes (sem as aberturas automáticas), quem passou pelo 18+, quem tocou em
-// assinar, quem gerou PIX, PIX gerados, PIX pagos e quem pagou.
+// Funil por dia (últimos 14), em pessoas: visitantes (sem as aberturas automáticas), passaram pelo 18+, viram
+// prévia ou stories, viram os planos, tocaram em assinar, foram para o checkout, saíram enquanto o PIX era
+// gerado, tiveram falha ao gerar, geraram PIX (e quantos), QR que não abriu, copiaram o código, pagaram.
 async function funil(env) {
   const { results } = await env.DB.prepare(
     `SELECT v.dia,
             SUM(v.prefetch = 0) AS visitantes,
             SUM(v.prefetch = 1) AS aberturas_automaticas,
             (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = '18') AS passaram_18,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa IN ('previa', 'stories')) AS viram_previa,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'planos') AS viram_planos,
             (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'assinar') AS tocaram_assinar,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'checkout') AS foram_checkout,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'saiu_gerando') AS sairam_gerando,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa LIKE 'falha%') AS pix_falhou,
+            (SELECT GROUP_CONCAT(DISTINCT e.etapa) FROM etapas e WHERE e.dia = v.dia AND e.etapa LIKE 'falha%') AS motivos_falha,
             (SELECT COUNT(DISTINCT o.visitante) FROM pix_origem o WHERE o.dia = v.dia) AS geraram_pix,
             (SELECT COUNT(*) FROM pix_origem o WHERE o.dia = v.dia) AS pix_gerados,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'qr_falhou') AS qr_falhou,
+            (SELECT COUNT(DISTINCT e.visitante) FROM etapas e WHERE e.dia = v.dia AND e.etapa = 'copiou') AS copiaram,
             (SELECT COUNT(*) FROM pix_origem o JOIN pix p ON p.hash = o.hash WHERE o.dia = v.dia AND p.estado IN ('pago', 'recuperado')) AS pix_pagos,
             (SELECT COUNT(DISTINCT o.visitante) FROM pix_origem o JOIN pix p ON p.hash = o.hash WHERE o.dia = v.dia AND p.estado IN ('pago', 'recuperado')) AS pagaram
      FROM visitas v GROUP BY v.dia ORDER BY v.dia DESC LIMIT 14`,

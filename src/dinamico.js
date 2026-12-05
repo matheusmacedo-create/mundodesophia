@@ -42,6 +42,11 @@ const TIPOS = {
   "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
 };
 
+// Etapas que a página pode mandar: 18+, prévia grátis, stories, prévia bloqueada, viu os planos, tocou em
+// assinar, foi para o checkout, saiu enquanto o PIX era gerado, falha ao gerar (falha_<status> ou falha_rede),
+// QR que não abriu e copiou o código. A mesma lista está em recuperacao-pix/src/index.js.
+const ETAPA = /^(18|assinar|previa|stories|bloqueada|planos|checkout|saiu_gerando|qr_falhou|copiou|falha_[a-z0-9]{1,8})$/;
+
 export async function dinamico(request, env, ctx, path) {
   if (!path.startsWith(PRE + "/")) return null;
   const sub = path.slice(PRE.length);
@@ -49,11 +54,11 @@ export async function dinamico(request, env, ctx, path) {
   if (request.method === "GET" && (sub === "/" || sub === "/index.html") && !ROBO.test(request.headers.get("user-agent") || "")) {
     ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "visita", { visitante: v, ...origemDaVisita(request) })));
   }
-  // Etapas do funil mandadas pela página (passou pelo 18+, tocou em assinar).
+  // Etapas do funil mandadas pela página (lista e significado em recuperacao-pix/LEIA-ME.md).
   if (sub === "/api/funil" && request.method === "POST") {
     let etapa = "";
     try { etapa = String((await request.json()).etapa || ""); } catch (e) {}
-    if (["18", "assinar"].includes(etapa) && !ROBO.test(request.headers.get("user-agent") || "")) {
+    if (ETAPA.test(etapa) && !ROBO.test(request.headers.get("user-agent") || "")) {
       ctx.waitUntil(visitante(request).then(v => avisarRecuperacao(env, "evento", { visitante: v, etapa })));
     }
     return new Response(null, { status: 204 });
