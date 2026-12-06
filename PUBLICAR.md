@@ -5,6 +5,7 @@
 | meuexclusivo.mundodesophya.com | Worker `mundodesophia` (domínio próprio do Worker) | `public/exclusivo/` |
 | bio.mundodesophya.com | Projeto Pages `sophya-bio` | `public/bio/` |
 | meularanjinha.mundodesophya.com | Projeto Pages `sophya-meularanjinha` ("Em breve" antigo, sem uso) | — |
+| ainda sem endereço | — | `public/sobre/` (quem é a Sophia, redes oficiais e contato para publicidade; sem pixel nem rastreio) |
 
 Conta Cloudflare: `085790afcfc10c94ad8b1ea442e0a52d` (zona mundodesophya.com).
 
